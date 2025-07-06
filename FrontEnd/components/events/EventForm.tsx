@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -17,6 +17,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useToast } from "@/components/ui/use-toast"
 import { cn } from "@/lib/utils"
 import { createEvent } from "@/lib/api"
+import { getAllOrganizerThunk } from "../ReduxSlices/UserSlice"
+import { useAppDispatch,useAppSelector } from "@/lib/store"
+import { all } from "axios"
 
 const formSchema = z.object({
   title: z.string().min(3, {
@@ -57,9 +60,20 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>
 
 export default function EventForm() {
+  
   const [isSubmitting, setIsSubmitting] = useState(false)
   const router = useRouter()
   const { toast } = useToast()
+
+    const dispatch = useAppDispatch();
+    const { allOrganizer } = useAppSelector((state) => state.user);
+
+
+    useEffect(()=>{
+      dispatch(getAllOrganizerThunk());
+    },[])
+
+          
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -264,16 +278,30 @@ export default function EventForm() {
             )}
           />
 
-          <FormField
+
+           <FormField
             control={form.control}
             name="organizer"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Organizer</FormLabel>
-                <FormControl>
-                  <Input placeholder="Organizer name" {...field} />
-                </FormControl>
-                <FormDescription>Enter the name of the person or organization hosting this event.</FormDescription>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a Organizer" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                     {
+                      allOrganizer?.data?.map((organizer) => (
+                        <SelectItem key={organizer.id} value={organizer.id}>
+                          {organizer.name}
+                        </SelectItem>
+                      ))
+                     }
+                  </SelectContent>
+                </Select>
+                <FormDescription>Select the category that best describes your event.</FormDescription>
                 <FormMessage />
               </FormItem>
             )}

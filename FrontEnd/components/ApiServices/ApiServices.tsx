@@ -67,3 +67,20 @@ export const putData = async(formData:any,url:string)=>{
      }
   }
 
+  export const getAllOrganizer = async()=>{
+      try {
+          const response = await getData("/user/allorganizer")
+          return response
+      } catch (error) {
+          throw error
+      }
+  }
+
+  export const craeteEvents = async(formData:any)=>{
+     try {
+         const response = await postData("/event/create",formData,)
+         return response
+     } catch (error) {
+         throw error
+     }
+  }

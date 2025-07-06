@@ -6,6 +6,7 @@ import bcrypt from "bcrypt";
 import { createAccessToken } from "../utils/AccessToken/AccessToken.js";
 import { createRefreshToken } from "../utils/RefreshToken/RefreshToken.js";
 
+
 export const registerUser = asynchandler(async (req, res) => {
   try {
     const { name, email, password, role } = req.body;
@@ -33,6 +34,18 @@ export const registerUser = asynchandler(async (req, res) => {
     throw new ApiError(400,error.message);
   }
 });
+
+export const getAllOrganizer = asynchandler(async (req, res) => {
+          try {
+             const getAllOrganizer = await User.find({ role: "organizer" }); 
+             if(!getAllOrganizer){
+                throw new ApiError(400,"Organizer not found");
+             }
+             return res.status(201).json(new ApiResponse(201,getAllOrganizer,"Organizer found successfully"));
+          } catch (error) {
+            throw new ApiError(400,error.message);
+          }
+})
 
 export const loginUser = asynchandler(async (req, res) => {
   try {

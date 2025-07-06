@@ -1,11 +1,13 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
 import UserSlice from "@/components/ReduxSlices/UserSlice";
+import createEventSlice from "@/components/ReduxSlices/CreateEventSlice";
   
 export const makeStore = () => {
     return configureStore({
         reducer: {
-            user: UserSlice  
+            user: UserSlice,
+            createEvents: createEventSlice
         },
         devTools: process.env.NODE_ENV !== "production",  
     });

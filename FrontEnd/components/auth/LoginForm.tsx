@@ -148,12 +148,14 @@ export default function LoginForm() {
             const userString = localStorage.getItem("user")
                if(userString){
                 const user = JSON.parse(userString)
-                switch (user?.name) {
+
+                 console.log("organizer",user)
+                switch (user?.role) {
                 case  "admin":
                   router.push("/dashboard")
                   break;
                 case "organizer":
-                  router.push("/organizer");
+                  router.push("/dashboard");
                   break;
                 case "attendee":
                   router.push("/attendee");

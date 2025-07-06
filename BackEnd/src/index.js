@@ -8,10 +8,20 @@ import  express from "express"
 import { connectDB } from "./dbconfig/ConnectDb.js"
 import cookieParser from "cookie-parser"
 import cors from "cors"
+import {v2 as cloudinary} from 'cloudinary';
+import fs from "fs"
+import path from "path"
  
 const PORT = process.env.PORT || 6000
 const app = express();
 
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
+  });
+
+  
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 app.use(cookieParser())
@@ -21,6 +31,11 @@ app.use(cors(
         credentials:true
     }
 ))
+
+const uploadPath = path.join("uploads");
+if(!fs.existsSync(uploadPath)){
+   fs.mkdirSync(uploadPath)
+}
 
 app.use("/api/v1/user",userRouter)
 app.use((err, req, res, next) => {

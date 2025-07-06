@@ -2,6 +2,7 @@ import { createAsyncThunk,createSlice } from "@reduxjs/toolkit";
 import { registerUser } from "../ApiServices/ApiServices";
 import { loginUser } from "../ApiServices/ApiServices";
 import { logoutUser } from "../ApiServices/ApiServices";
+import {getAllOrganizer} from "../ApiServices/ApiServices";
 
 export const registerUserThunk = createAsyncThunk(
   'user/registerUserThunk',
@@ -47,9 +48,26 @@ export const loginUserThunk = createAsyncThunk(
   }
 );
 
+ export const getAllOrganizerThunk = createAsyncThunk(
+  'user/getAllOrganizerThunk',
+  async (_, thunkAPI) => {
+    try {
+      const response = await getAllOrganizer();
+      return response; // or response.data if using Axios
+    } catch (error: any) {
+      const message =
+        error.response?.data?.message || error.message || 'Something went wrong';
+      return thunkAPI.rejectWithValue(message);
+    }
+  }
+);
+
+
+
 
 const InitialsState = {
       users:[],
+      allOrganizer:[],
       loading:false,
       error:"",
       formdata:{
@@ -126,7 +144,19 @@ const UserSlice = createSlice({
             state.error = action.error.message
         })
 
+        // =================get All Organizer ==============
 
+          builder.addCase(getAllOrganizerThunk.pending,(state)=>{
+            state.loading = true
+        }),
+        builder.addCase(getAllOrganizerThunk.fulfilled,(state,action)=>{
+            state.loading = false
+            state.allOrganizer = action.payload
+        }),
+        builder.addCase(getAllOrganizerThunk.rejected,(state,action)=>{
+            state.loading = false
+            state.error = action.error.message
+        })
     }
 })
 
