@@ -2,61 +2,47 @@
 
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
-import type { User } from "@/lib/types"
-import { loginUser, logoutUser, getCurrentUser } from "@/lib/api"
+import { getCurrentUser } from "@/components/ApiServices/ApiServices" 
+ 
+ 
+ 
 
+interface User{
+  id: string,
+  name: string,
+  email: string,
+  role: string
+}
 interface AuthContextType {
-  user: User | null
-  login: (email: string, password: string) => Promise<void>
-  logout: () => Promise<void>
-  isLoading: boolean
+  auth:null,
+  setAuth:()=>void,
+  loading: boolean
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null)
+  const [auth, setAuth] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const router = useRouter()
 
-  useEffect(() => {
-    const initAuth = async () => {
-      try {
-        const userData = await getCurrentUser()
-        setUser(userData)
-      } catch (error) {
-        setUser(null)
-      } finally {
-        setIsLoading(false)
+  useEffect(()=>{
+      const authUser = async()=>{
+         try {
+             setIsLoading(true);
+             const userData = await getCurrentUser()
+             setAuth(userData)
+         } catch (error) {
+            setAuth(null)
+         }finally{
+           setIsLoading(false)
+         }
       }
-    }
-
-    initAuth()
-  }, [])
-
-  const login = async (email: string, password: string,role: string) => {
-    setIsLoading(true)
-    try {
-      const userData = await loginUser(email, password,role)
-      setUser(userData)
-    } finally {
-      setIsLoading(false)
-    }
-  }
+      authUser()
+  },[])
 
 
-  const logout = async () => {
-    setIsLoading(true)
-    try {
-      await logoutUser()
-      setUser(null)
-      router.push("/")
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
-  return <AuthContext.Provider value={{ user, login, logout, isLoading }}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{ auth, setAuth, isLoading }}>{children}</AuthContext.Provider>
 }
 
 export function useAuth() {

@@ -7,7 +7,7 @@ import Footer from "@/components/layout/Footer"
 import { Toaster } from "@/components/ui/toaster"
 import { AuthProvider } from "@/lib/auth/auth-provider"
 import StoreProvider from "@/components/provider/storeprovider"
-
+import { UserProvider } from "@/components/context/auth"
 const poppins = Poppins({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
@@ -35,7 +35,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${poppins.variable} ${satisfy.variable} font-poppins`}>
          <StoreProvider> 
-              <AuthProvider>
+            <AuthProvider>
           <Navbar />
           <main className="min-h-screen">{children}</main>
           <Footer />

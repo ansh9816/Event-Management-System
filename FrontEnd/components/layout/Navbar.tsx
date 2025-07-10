@@ -29,6 +29,7 @@ export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const pathname = usePathname()
+  const[users, setUsers] = useState(null)
   const { user, logout } = useAuth()
 
   const dispatch = useAppDispatch();
@@ -48,10 +49,19 @@ export default function Navbar() {
     return pathname === path
   }
 
-  const users  = JSON.parse(localStorage.getItem("user"))
+  // const users  = JSON.parse(localStorage.getItem("user"))
 
   const canCreateEvent = user && (user.role === "admin" || user.role === "organizer")
 
+
+     useEffect(()=>{
+       const user =  localStorage.getItem("user")
+       if(!user){
+        router.push("/login")
+       }else{
+        setUsers(JSON.parse(user))
+       }
+     },[user])
   //  const userLogout = ()=>{
   //    localStorage.removeItem("user")
   //    router.push("/login")

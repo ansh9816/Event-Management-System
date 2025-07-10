@@ -2,7 +2,7 @@
  import { v2 as cloudinary } from "cloudinary";
 
 
- export const uploadImageOnCloudinery = async(localfilepath)=>{
+ export const uploadOnCloudinery = async(localfilepath)=>{
         try {
                 if(!localfilepath) return;
                  const response = await cloudinary.uploader.upload(localfilepath,{

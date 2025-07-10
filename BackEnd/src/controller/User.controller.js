@@ -6,7 +6,6 @@ import bcrypt from "bcrypt";
 import { createAccessToken } from "../utils/AccessToken/AccessToken.js";
 import { createRefreshToken } from "../utils/RefreshToken/RefreshToken.js";
 
-
 export const registerUser = asynchandler(async (req, res) => {
   try {
     const { name, email, password, role } = req.body;
@@ -109,5 +108,8 @@ export const getprofile = asynchandler(async (req, res) => {
     throw new ApiError(error.message, 400);
   }
 });
+
+
+
 
  
