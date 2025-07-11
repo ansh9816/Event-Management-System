@@ -3,7 +3,7 @@ dotenv.config({
     path:"./.env"
 }) 
 import ApiError from "./utils/ApiError/ApiError.js"
-import userRouter from "./router/user.router.js"
+ 
 import  express from "express"
 import { connectDB } from "./dbconfig/ConnectDb.js"
 import cookieParser from "cookie-parser"
@@ -11,6 +11,10 @@ import cors from "cors"
 import {v2 as cloudinary} from 'cloudinary';
 import fs from "fs"
 import path from "path"
+import userRouter from "./router/user.router.js"
+import createEventRouter from "./router/event.router.js"
+import CategoryRouter from "./router/category.router.js"
+
  
 const PORT = process.env.PORT || 6000
 const app = express();
@@ -27,7 +31,7 @@ app.use(express.urlencoded({ extended: true }))
 app.use(cookieParser())
 app.use(cors(
     {
-        origin:"http://localhost:3000",
+        origin:"http://localhost:3001",
         credentials:true
     }
 ))
@@ -38,6 +42,10 @@ if(!fs.existsSync(uploadPath)){
 }
 
 app.use("/api/v1/user",userRouter)
+app.use('/api/v1/event',createEventRouter)
+app.use('/api/v1/category',CategoryRouter)
+
+
 app.use((err, req, res, next) => {
   if (err instanceof ApiError) {
     return res.status(err.statusCode).json({

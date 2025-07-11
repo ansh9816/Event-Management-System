@@ -1,3 +1,4 @@
+ 
 import api from "../axiosIntance/axiosinstance";
 
 export const getData = async (url: string) => {
@@ -88,6 +89,47 @@ export const craeteEvents = async (formData: any) => {
 export const getCurrentUser = async () => {
    try {
       const response = await getData("/user/getprofile")
+      return response
+   } catch (error) {
+      throw error
+   }
+}
+
+// ================Category================
+
+export const createCategory = async (formData: any) => {
+   try {
+      const response = await postData("/category/create-category", formData,)
+      return response
+   } catch (error) {
+      throw error
+   }
+}
+
+export const updateCategory = async (formData: any) => {
+   try {
+      const response = await putData("/category/update-category", formData,)
+      return response
+   } catch (error) {
+      throw error
+   }
+}
+
+
+
+export const deleteCategory = async (id: string) => {
+   try {
+      const response = await deleteDataWithId(`${id}`, "/category/delete-category")
+      return response
+   } catch (error) {
+      throw error
+   }
+}
+
+
+export const getAllCategory = async () => {
+   try {
+      const response = await getData("/category/get-all-category")
       return response
    } catch (error) {
       throw error

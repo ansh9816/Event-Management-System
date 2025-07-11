@@ -5,12 +5,12 @@
    import ApiResponse from "../utils/ApiResponse/ApiResponse.js";
    import ApiError from "../utils/ApiError/ApiError.js";
     import { uploadOnCloudinery } from "../utils/Cloudinery/uploadCloudinery.js";
+    import { Category } from "../models/Category.model.js";
    
-
      export const createEvent =  asynchandler(async (req, res) => {
            try {
-               const { Event_title, Description, Date,Time,location,Category,Price,Organizer } = req.body;
-               if(!Event_title || !Description || !Date || !Time || !location || !Category || !Price || !Organizer){
+               const { Event_title, Description, eventdate,Time,location,Category,Price,Organizer } = req.body;
+               if(!Event_title || !Description || !eventdate || !Time || !location || !Category || !Price || !Organizer){
                   throw new ApiError(400,"All fields are required");
                }
                if(!req.file || !req.file.path){
@@ -22,10 +22,16 @@
                if(!fileUrl){
                   throw new ApiError(400,"Image not uploaded");
                }
+
+                const findCategory = await Category.findOne({Category_name:Category});
+                if(!findCategory){
+                   throw new ApiError(400,"Category not found");
+                }
+
                const event = await Event.create({
                   Event_title,
                   Description,
-                  Date,
+                  Date:eventdate,
                   Time,
                   location,
                   Category,
@@ -41,6 +47,7 @@
            }
      })
 
+     
      export const updateEvenets = asynchandler(async (req, res) => {
           try {
 

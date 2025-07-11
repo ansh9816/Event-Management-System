@@ -1,34 +1,34 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 import { useRouter } from "next/navigation"
 import AdminDashboard from "@/components/dashboard/AdminDashboard"
 import OrganizerDashboard from "@/components/dashboard/OrganizerDashboard"
 import AttendeeDashboard from "@/components/dashboard/AttendeeDashboard"
+import { useAuth } from "@/lib/auth/auth-provider"
 
 export default function DashboardPage() {
-  const router = useRouter()
-  const [user, setUser] = useState(null)
+    const router = useRouter()
+    const{auth} = useAuth()
+      
 
   useEffect(() => {
-    const storedUser = localStorage.getItem("user")
-    if (!storedUser) {
+    // const storedUser = localStorage.getItem("user")
+    if (!auth) {
       router.push("/login")
-    } else {
-      setUser(JSON.parse(storedUser))
-    }
+    }  
   }, [router])
 
-  if (!user) return null 
+  if (!auth) return null 
 
-   console.log("user",user)
+   
 
   return (
     <div className="pt-24 pb-16">
       <div className="container mx-auto px-4">
-        {user.role === "admin" && <AdminDashboard />}
-        {user.role === "organizer" && <OrganizerDashboard />}
-        {user.role === "attendee" && <AttendeeDashboard />}
+        {auth?.role === "admin" && <AdminDashboard />}
+        {auth?.role === "organizer" && <OrganizerDashboard />}
+        {auth?.role === "attendee" && <AttendeeDashboard />}
       </div>
     </div>
   )
