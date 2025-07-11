@@ -31,8 +31,8 @@ const EventSchema = new Schema({
         required:true
      },
      Organizer:{
-        type:String,
-        required:true
+        type:mongoose.Schema.Types.ObjectId,
+        ref:"User"
      },
      image:{
         type:String,

@@ -18,7 +18,7 @@ import CategoryRouter from "./router/category.router.js"
  
 const PORT = process.env.PORT || 6000
 const app = express();
-
+ 
 cloudinary.config({
     cloud_name: process.env.CLOUDINARY_NAME,
     api_key: process.env.CLOUDINARY_API_KEY,

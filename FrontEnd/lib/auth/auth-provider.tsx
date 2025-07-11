@@ -3,7 +3,7 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import { getCurrentUser } from "@/components/ApiServices/ApiServices" 
-import { set } from "date-fns"
+ 
  
 
 interface User{
@@ -23,7 +23,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [auth, setAuth] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
-  const router = useRouter()
+  
 
   useEffect(()=>{
       const authUser = async()=>{

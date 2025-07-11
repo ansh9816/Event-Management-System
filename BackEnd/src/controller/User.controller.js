@@ -109,6 +109,19 @@ export const getprofile = asynchandler(async (req, res) => {
   }
 });
 
+export const getAllUsers = asynchandler(async (req, res) => {
+  try {
+     const user = req.user;
+     if(user.role !== "admin"){
+      throw new ApiError(400,"You are not authorized to access this route");
+     }
+     const getAllUsers = await User.find();
+     return res.status(201).json(new ApiResponse(201,getAllUsers,"Users fetched successfully"));
+  } catch (error) {
+     throw new  ApiError(400,error.message);
+  }
+})
+
 
 
 

@@ -5,6 +5,9 @@ import { User, UserPlus, MoreHorizontal, Edit, Trash2, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import {getAllUsersThunk} from "../ReduxSlices/UserSlice"
+import { useAppDispatch, useAppSelector } from "@/lib/store"
+import { useAuth } from "@/lib/auth/auth-provider"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -82,6 +85,12 @@ export default function UsersTable() {
   const [selectedUser, setSelectedUser] = useState<string | null>(null)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const [showAddUserDialog, setShowAddUserDialog] = useState(false)
+  const {auth} = useAuth();
+  const dispatch = useAppDispatch();
+  const {allUsers} = useAppSelector((state) => state.user);
+
+  // console.log("allUsers",allUsers)
+
   const [newUser, setNewUser] = useState({
     name: "",
     email: "",
@@ -89,6 +98,10 @@ export default function UsersTable() {
     password: "",
   })
   const { toast } = useToast()
+
+  useEffect(() => {
+    dispatch(getAllUsersThunk())
+  }, [dispatch, auth])
 
   useEffect(() => {
     // Simulate API call
@@ -218,18 +231,18 @@ export default function UsersTable() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {users.map((user) => (
-                <TableRow key={user.id}>
+              {allUsers?.map((user) => (
+                <TableRow key={user?._id}>
                   <TableCell className="font-medium">
                     <div className="flex items-center">
                       <div className="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center mr-2">
                         <User className="h-4 w-4 text-gray-500" />
                       </div>
-                      {user.name}
+                      {user?.name}
                     </div>
                   </TableCell>
-                  <TableCell>{user.email}</TableCell>
-                  <TableCell>{getRoleBadge(user.role)}</TableCell>
+                  <TableCell>{user?.email}</TableCell>
+                  <TableCell>{getRoleBadge(user?.role)}</TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
@@ -244,7 +257,7 @@ export default function UsersTable() {
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           className="text-destructive focus:text-destructive"
-                          onClick={() => confirmDelete(user.id)}
+                          onClick={() => confirmDelete(user?._id)}
                         >
                           <Trash2 className="mr-2 h-4 w-4" />
                           <span>Delete</span>

@@ -1,12 +1,15 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, use } from "react"
 import Link from "next/link"
 import { format } from "date-fns"
 import { Calendar, MapPin, Edit, Trash2, Eye, MoreHorizontal } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { getAllEventsThunk } from "../ReduxSlices/CreateEventSlice"
+import { useAppDispatch,useAppSelector } from "@/lib/store"
+import { useAuth } from "@/lib/auth/auth-provider"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,6 +31,17 @@ export default function EventsTable() {
   const [selectedEvent, setSelectedEvent] = useState<string | null>(null)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const { toast } = useToast()
+  const{auth} = useAuth()
+  const dispatch = useAppDispatch();
+
+  const {allevents} = useAppSelector((state) => state.createEvents);
+
+  console.log("allevents",allevents)
+
+
+  useEffect(() => {
+    dispatch(getAllEventsThunk());
+  }, [dispatch,auth]);
 
   useEffect(() => {
     const getEvents = async () => {
@@ -40,7 +54,6 @@ export default function EventsTable() {
         setIsLoading(false)
       }
     }
-
     getEvents()
   }, [])
 
@@ -104,23 +117,23 @@ export default function EventsTable() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {events.map((event) => (
-                <TableRow key={event.id}>
-                  <TableCell className="font-medium">{event.title}</TableCell>
+              {allevents?.map((event) => (
+                <TableRow key={event._id}>
+                  <TableCell className="font-medium">{event?.Event_title}</TableCell>
                   <TableCell>
                     <div className="flex items-center">
                       <Calendar className="h-4 w-4 mr-1 text-gray-500" />
-                      {format(new Date(event.date), "MMM dd, yyyy")}
+                      {format(new Date(event?.Date), "MMM dd, yyyy")}
                     </div>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center">
                       <MapPin className="h-4 w-4 mr-1 text-gray-500" />
-                      {event.location}
+                      {event?.location}
                     </div>
                   </TableCell>
-                  <TableCell>{event.organizer}</TableCell>
-                  <TableCell>{getStatusBadge(event.date)}</TableCell>
+                  <TableCell>{event?.Organizer}</TableCell>
+                  <TableCell>{getStatusBadge(event?.Date)}</TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>

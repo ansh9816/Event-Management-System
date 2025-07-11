@@ -202,9 +202,15 @@ export default function AdminDashboard() {
               Categories
             </TabsTrigger>
           </TabsList>
+
+          
           <TabsContent value="events">
             <EventsTable />
           </TabsContent>
+
+
+
+
           <TabsContent value="users">
             <UsersTable />
           </TabsContent>

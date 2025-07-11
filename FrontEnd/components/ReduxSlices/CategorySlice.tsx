@@ -134,7 +134,7 @@ const UserSlice = createSlice({
         }),
         builder.addCase(getAllCategoryThunk.fulfilled,(state,action)=>{
             state.loading = false
-            state.category = action.payload
+            state.category = action.payload.data
         }),
         builder.addCase(getAllCategoryThunk.rejected,(state,action)=>{
             state.loading = false

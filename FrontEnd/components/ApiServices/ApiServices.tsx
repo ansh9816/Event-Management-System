@@ -29,9 +29,9 @@ export const putData = async (formData: any, url: string) => {
 }
 
 
-export const deleteDataWithId = async (id: string, url: string) => {
+export const deleteDataWithId = async (url: string) => {
    try {
-      const response = await api.delete(`${url}/${id}`)
+      const response = await api.delete(`${url}`)
       return response?.data
    } catch (error) {
       throw error
@@ -77,9 +77,47 @@ export const getAllOrganizer = async () => {
    }
 }
 
+export const getAllUsers = async () => {
+   try {
+      const response = await getData("/user/get-all-users")
+      return response
+   } catch (error) {
+      throw error
+   }
+}
+
+// =================Event================
+
 export const craeteEvents = async (formData: any) => {
    try {
-      const response = await postData("/event/create", formData,)
+      const response = await postData("/event/create-event", formData,)
+      return response
+   } catch (error) {
+      throw error
+   }
+}
+
+export const updateEvents = async (formData: any) => {
+   try {
+      const response = await putData("event/update-event", formData,)
+      return response
+   } catch (error) {
+      throw error
+   }
+}
+
+export const getEvents = async () => {
+   try {
+      const response = await getData("/event/get-events")
+      return response
+   } catch (error) {
+      throw error
+   }
+}
+
+export const deleteEvent = async (id: string) => {
+   try {
+      const response = await deleteDataWithId(`/event/delete-event?eventId=${id}`)
       return response
    } catch (error) {
       throw error
@@ -119,7 +157,7 @@ export const updateCategory = async (formData: any) => {
 
 export const deleteCategory = async (id: string) => {
    try {
-      const response = await deleteDataWithId(`${id}`, "/category/delete-category")
+      const response = await deleteDataWithId(`/category/delete-category?categoryId=${id}`)
       return response
    } catch (error) {
       throw error
@@ -135,3 +173,5 @@ export const getAllCategory = async () => {
       throw error
    }
 }
+
+
