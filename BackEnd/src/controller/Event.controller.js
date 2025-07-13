@@ -3,6 +3,7 @@ import { Event } from "../models/Event.model.js";
 import ApiResponse from "../utils/ApiResponse/ApiResponse.js";
 import ApiError from "../utils/ApiError/ApiError.js";
 import { uploadOnCloudinery } from "../utils/Cloudinery/uploadCloudinery.js";
+import { User } from "../models/User.model.js";
 
 export const createEvent = asynchandler(async (req, res) => {
   try {
@@ -284,3 +285,40 @@ export const filterEvents = asynchandler(async (req, res) => {
   }
 });
 
+
+export const Registed_Attendees = asynchandler(async (req, res) => {
+  try {
+    const { eventId } = req.query;
+    const user = req.user;
+
+    // Check if user is an attendee
+    if (user.role !== "attendee") {
+      throw new ApiError(403, "Only attendees can register for events");
+    }
+    
+     const existingUser = await User.findById(user._id);
+    
+    const event = await Event.findById(eventId);
+    if (!event) {
+      throw new ApiError(404, "Event not found");
+    }
+
+      const checkedIn = existingUser.registered_attendees.includes(eventId);
+
+      if (checkedIn) {
+        throw new ApiError(400, "You have already registered for this event");
+      }else{
+        const updatedUser = await User.findByIdAndUpdate(
+          existingUser._id,
+          { $push: { registered_attendees: eventId } },
+          { new: true }
+        ).populate("registered_attendees");
+
+         return res.status(201).json(new ApiResponse(201, updatedUser, "Event Registration successful"));
+      }
+      
+    
+  } catch (error) {
+    throw new ApiError(400, error.message);
+  }
+});

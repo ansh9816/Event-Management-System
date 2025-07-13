@@ -21,30 +21,30 @@ const data = [
 const COLORS = ["#8b5cf6", "#6366f1"]
 
 export default function AttendeeDashboard() {
-  const { user } = useAuth()
+  const { auth } = useAuth()
   const [stats, setStats] = useState({
     upcomingEvents: 0,
     pastEvents: 0,
     totalBookings: 0,
   })
-  const [isLoading, setIsLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(false)
 
-  useEffect(() => {
-    const getStats = async () => {
-      if (!user) return
+  // useEffect(() => {
+  //   const getStats = async () => {
+  //     if (!auth) return
 
-      try {
-        const data = await fetchAttendeeStats(user.id)
-        setStats(data)
-      } catch (error) {
-        console.error("Error fetching stats:", error)
-      } finally {
-        setIsLoading(false)
-      }
-    }
+  //     try {
+  //       const data = await fetchAttendeeStats(user.id)
+  //       setStats(data)
+  //     } catch (error) {
+  //       console.error("Error fetching stats:", error)
+  //     } finally {
+  //       setIsLoading(false)
+  //     }
+  //   }
 
-    getStats()
-  }, [user])
+  //   getStats()
+  // }, [user])
 
   const container = {
     hidden: { opacity: 0 },
@@ -99,7 +99,7 @@ export default function AttendeeDashboard() {
         />
         <StatsCard
           title="Total Bookings"
-          value={stats.totalBookings}
+          value={auth?.registered_attendees?.length}
           icon={CheckCircle}
           description="All your event registrations"
           change="+2 this month"

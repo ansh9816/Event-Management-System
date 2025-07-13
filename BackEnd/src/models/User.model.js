@@ -22,7 +22,12 @@ const UserSchema = new Schema({
      favorate_events:[{
         type:Schema.Types.ObjectId,
         ref:"Event"
-     }]
+     }],
+     registered_attendees:[{
+             type:mongoose.Schema.Types.ObjectId,
+             ref:"Event"
+          }]
 },{timestamps:true})
+
 
 export const User = mongoose.model("User",UserSchema)

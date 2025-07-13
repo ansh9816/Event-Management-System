@@ -128,6 +128,15 @@ export const getEvents = async () => {
    }
 }
 
+export const addRegisterEvent = async(id: string) => {
+   try {
+      const response = await getData(`/event/add-register-event?eventId=${id}`)
+      return response
+   } catch (error) {
+      throw error
+   }
+}
+
  export const getEventById = async (id: string) => {
    try {
       const response = await getData(`/event/get-event-byid?eventId=${id}`)
@@ -214,5 +223,7 @@ export const getAllCategory = async () => {
          throw error
       }
    }
+
+
 
 

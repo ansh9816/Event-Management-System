@@ -101,9 +101,7 @@ export const logoutUser = asynchandler(async (req, res) => {
 export const getprofile = asynchandler(async (req, res) => {
   try {
     const user = req.user;
-     
-    const authenticatedUser = await User.findById(user._id).populate({path:"favorate_events"})
-      
+    const authenticatedUser = await User.findById(user._id).populate({path:"favorate_events"}).populate("registered_attendees");
     return res
       .status(200)
       .json(new ApiResponse(201, authenticatedUser, "User profile fetched successfully"));

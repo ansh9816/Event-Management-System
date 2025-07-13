@@ -37,8 +37,7 @@ const EventSchema = new Schema({
      image:{
         type:String,
         required:true
-     }
+     },
 },{timestamps:true  })
-
 
 export const Event = mongoose.model("Event",EventSchema)

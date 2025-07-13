@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { format } from "date-fns"
+import { format, set } from "date-fns"
 import { Calendar, MapPin, Users, Clock, Tag, Edit, Trash2, Share2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -12,6 +12,7 @@ import { useParams } from "next/navigation"
 import { useAuth } from "@/lib/auth/auth-provider"
 import { getEventById } from "@/components/ApiServices/ApiServices"
 import { Loader2 } from "lucide-react"
+import { addRegisterEvent } from "@/components/ApiServices/ApiServices"
 
 import {
   AlertDialog,
@@ -26,8 +27,9 @@ import {
 import { useToast } from "@/components/ui/use-toast"
 // import { fetchEvent, deleteEvent } from "@/lib/api"
 
- 
+
 import { useRouter } from "next/navigation"
+
 
 interface EventDetailProps {
   id: string,
@@ -35,30 +37,58 @@ interface EventDetailProps {
 }
 
 export default function EventDetail() {
-   const[eventdata, setEventData] = useState<any>({})
+  const [eventdata, setEventData] = useState<any>({})
   const params = useParams()
   const id = params.id
+  const [loader, setloader] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const { toast } = useToast()
   const router = useRouter()
 
+  const { auth, setAuth } = useAuth()
 
-  useEffect(()=>{
+
+  useEffect(() => {
     getEventById(id).then((data) => {
       setEventData(data?.data)
       setIsLoading(false)
     })
-  },[params.id])
+  }, [params.id])
 
 
-   console.log("eventdata", eventdata)
 
- 
+  const handleRegisterEvent = async (id: string) => {
+    try {
+      setloader(true)
+      const response = await addRegisterEvent(id)
+      if (response?.data) {
+        toast({
+          title: "Event Registered",
+          description: "You have successfully registered for the event.",
+        })
+        setloader(false)
+      } else {
+        setloader(false)
+        toast({
+          title: "Error",
+          description: "Failed to register for the event. Please try again.",
+        })
+      }
+      return response?.data
+    } catch (error) {
+      setloader(false)
+      console.log("error", error)
+    }
+  }
+
+
+
+
 
   if (isLoading) {
     return <div className="min-h-screen flex items-center justify-center">
-      <Loader2 className="animate-spin h-16 w-16" /> 
+      <Loader2 className="animate-spin h-16 w-16" />
     </div>
   }
 
@@ -133,24 +163,8 @@ export default function EventDetail() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-4 mb-8">
-                <Button asChild>
-                  <Link href={`/events/register/${eventdata?._id}`}>Register Now</Link>
-                </Button>
-                {/* <Button variant="outline" asChild>
-                  <Link href={`/events/edit/${eventdata?._id}`}>
-                    <Edit className="mr-2 h-4 w-4" />
-                    Edit Event
-                  </Link>
-                </Button> */}
-                {/* <Button
-                  variant="outline"
-                  className="text-destructive border-destructive hover:bg-destructive hover:text-destructive-foreground"
-                  onClick={() => setShowDeleteDialog(true)}
-                >
-                  <Trash2 className="mr-2 h-4 w-4" />
-                  Delete Event
-                </Button> */}
+              <div className="flex flex-wrap gap-4 mb-8 cursor-pointer">
+
                 <Button variant="outline">
                   <Share2 className="mr-2 h-4 w-4" />
                   Share
@@ -182,7 +196,23 @@ export default function EventDetail() {
 
               <Separator className="my-6" />
 
-              <Button className="w-full">Register Now</Button>
+              <Button
+                onClick={() => handleRegisterEvent(eventdata?._id)}
+                disabled={auth?.favorate_events?.some((event) => event._id === eventdata?._id)}
+                className="w-full"
+              >
+                {loader ? (
+                  <div className="flex items-center justify-center gap-2">
+                    <Loader2 className="animate-spin h-4 w-4" />
+                    <span>Registering...</span>
+                  </div>
+                ) : auth?.favorate_events?.some((event) => event._id === eventdata?._id) ? (
+                  <span className="text-muted">Registered</span>
+                ) : (
+                  <span className="text-primary text-white">Register</span>
+                )}
+              </Button>
+
             </div>
           </div>
         </div>
@@ -199,7 +229,7 @@ export default function EventDetail() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction  className="bg-destructive text-destructive-foreground">
+            <AlertDialogAction className="bg-destructive text-destructive-foreground">
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
