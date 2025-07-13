@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next"
 import FavoritesHeader from "@/components/favorites/FavoritesHeader"
 import FavoritesList from "@/components/favorites/FavoritesList"

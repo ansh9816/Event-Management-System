@@ -34,9 +34,9 @@ import {getAllCategory,createCategory,updateCategory,deleteCategory} from "../Ap
 
    export const updateCategoryThunk = createAsyncThunk(
      'category/updateCategoryThunk',
-     async (id: any, { rejectWithValue }) => {
+     async (formData: any, { rejectWithValue }) => {
        try {
-         const response = await updateCategory(id);
+         const response = await updateCategory(formData);
          return response // ✅ If using Axios, return response.data instead of response
        } catch (error: any) {
          // ✅ Proper error structure for known error formats
@@ -64,6 +64,7 @@ import {getAllCategory,createCategory,updateCategory,deleteCategory} from "../Ap
 
 const InitialsState = {
       category:[],
+      allcategory:[],
       loading:false,
       error:"",
       categoryFormData:{
@@ -134,7 +135,7 @@ const UserSlice = createSlice({
         }),
         builder.addCase(getAllCategoryThunk.fulfilled,(state,action)=>{
             state.loading = false
-            state.category = action.payload.data
+            state.allcategory = action.payload.data
         }),
         builder.addCase(getAllCategoryThunk.rejected,(state,action)=>{
             state.loading = false

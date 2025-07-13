@@ -10,6 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { getAllEventsThunk } from "../ReduxSlices/CreateEventSlice"
 import { useAppDispatch,useAppSelector } from "@/lib/store"
 import { useAuth } from "@/lib/auth/auth-provider"
+import Image from "next/image"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,39 +24,24 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { useToast } from "@/components/ui/use-toast"
 import type { Event } from "@/lib/types"
-import { fetchEvents, deleteEvent } from "@/lib/api"
+import { deleteEvent } from "@/lib/api"
 
 export default function EventsTable() {
   const [events, setEvents] = useState<Event[]>([])
-  const [isLoading, setIsLoading] = useState(true)
+ 
   const [selectedEvent, setSelectedEvent] = useState<string | null>(null)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const { toast } = useToast()
   const{auth} = useAuth()
   const dispatch = useAppDispatch();
 
-  const {allevents} = useAppSelector((state) => state.createEvents);
-
-  console.log("allevents",allevents)
-
+  const {allevents,loading} = useAppSelector((state) => state.createEvents);
 
   useEffect(() => {
     dispatch(getAllEventsThunk());
   }, [dispatch,auth]);
 
-  useEffect(() => {
-    const getEvents = async () => {
-      try {
-        const data = await fetchEvents()
-        setEvents(data)
-      } catch (error) {
-        console.error("Error fetching events:", error)
-      } finally {
-        setIsLoading(false)
-      }
-    }
-    getEvents()
-  }, [])
+  
 
   const handleDelete = async () => {
     if (!selectedEvent) return
@@ -97,7 +83,7 @@ export default function EventsTable() {
 
   return (
     <div className="bg-white rounded-lg shadow-sm border">
-      {isLoading ? (
+      {loading ? (
         <div className="p-8 space-y-4">
           {[...Array(5)].map((_, index) => (
             <div key={index} className="h-12 bg-gray-200 rounded animate-pulse"></div>
@@ -108,6 +94,7 @@ export default function EventsTable() {
           <Table>
             <TableHeader>
               <TableRow>
+                   <TableHead>Image</TableHead>
                 <TableHead>Event</TableHead>
                 <TableHead>Date</TableHead>
                 <TableHead>Location</TableHead>
@@ -119,6 +106,16 @@ export default function EventsTable() {
             <TableBody>
               {allevents?.map((event) => (
                 <TableRow key={event._id}>
+                   <TableCell>
+                    <div className="relative h-10 w-16 rounded overflow-hidden">
+                      <Image
+                        src={event?.image || "/placeholder.svg"}
+                        alt={event?.Event_title}
+                        fill
+                        className="object-cover"
+                      />
+                    </div>
+                  </TableCell>
                   <TableCell className="font-medium">{event?.Event_title}</TableCell>
                   <TableCell>
                     <div className="flex items-center">
@@ -132,7 +129,7 @@ export default function EventsTable() {
                       {event?.location}
                     </div>
                   </TableCell>
-                  <TableCell>{event?.Organizer}</TableCell>
+                  <TableCell>{event?.Organizer?.name}</TableCell>
                   <TableCell>{getStatusBadge(event?.Date)}</TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>
@@ -143,20 +140,25 @@ export default function EventsTable() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem asChild>
-                          <Link href={`/events/${event.id}`} className="flex items-center">
+                          <Link href={`/events/${event._id}`} className="flex items-center">
                             <Eye className="mr-2 h-4 w-4" />
                             <span>View</span>
                           </Link>
                         </DropdownMenuItem>
+
+
                         <DropdownMenuItem asChild>
-                          <Link href={`/events/edit/${event.id}`} className="flex items-center">
+                          <Link href={`/events/edit/${event._id}`} className="flex items-center">
                             <Edit className="mr-2 h-4 w-4" />
                             <span>Edit</span>
                           </Link>
                         </DropdownMenuItem>
+
+
+
                         <DropdownMenuItem
                           className="text-destructive focus:text-destructive"
-                          onClick={() => confirmDelete(event.id)}
+                          onClick={() => confirmDelete(event._id)}
                         >
                           <Trash2 className="mr-2 h-4 w-4" />
                           <span>Delete</span>

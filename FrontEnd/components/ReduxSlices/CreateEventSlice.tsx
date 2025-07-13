@@ -18,9 +18,9 @@ import {craeteEvents,updateEvents,deleteEvent,getEvents} from "../ApiServices/Ap
 
    export const updateEventsThunk = createAsyncThunk(
      'createEvents/updateEventsThunk',
-     async (formData: any, { rejectWithValue }) => {
+     async ({id,formData}:{id:string,formData:FormData}, { rejectWithValue }) => {
        try {
-         const response = await updateEvents(formData);
+         const response = await updateEvents(id,formData);
          return response // ✅ If using Axios, return response.data instead of response
        } catch (error: any) {
          // ✅ Proper error structure for known error formats

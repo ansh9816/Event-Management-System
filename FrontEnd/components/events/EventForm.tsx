@@ -75,11 +75,11 @@ export default function EventForm() {
 
     const dispatch = useAppDispatch();
     const { allOrganizer } = useAppSelector((state) => state.user);
-    const { category } = useAppSelector((state) => state.category);
+    const { category,allcategory } = useAppSelector((state) => state.category);
     const { events,createEventFormData,loading } = useAppSelector((state) => state.createEvents);
 
 
-   console.log("imagefile",imagefile)
+       
     useEffect(()=>{
       dispatch(getAllOrganizerThunk());
       dispatch(getAllCategoryThunk());
@@ -305,7 +305,7 @@ console.log("createEventFormData",createEventFormData)
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                     {category?.map((category:{id:string,Category_name:string}) => (
+                     {allcategory?.map((category:{id:string,Category_name:string}) => (
                        <SelectItem key={category?.id} value={category?._id}>
                          {category?.Category_name}
                        </SelectItem>

@@ -23,19 +23,18 @@ export const  CreateCategry = asynchandler(async(req,res)=>{
 
 export const UpdateCategory = asynchandler(async(req,res)=>{
     try {
-         const {categoryId} = req.query;
-         const {name} = req.body;
+         const {categoryId,name} = req.body;
         if(!categoryId){
             throw new ApiError(400,"categoryId is required")
         }
         
-        const category = await Category.findByIdAndUpdate(categoryId,{name},{new:true});
+        const category = await Category.findByIdAndUpdate(categoryId,{Category_name:name},{new:true});
         if(!category){
             throw new ApiError(400,"Category not found")
         }
-        return res.status(201).json(new ApiResponse(true,category,"Category updated successfully"))
+        return res.status(201).json(new ApiResponse(201,category,"Category updated successfully"))
     } catch (error) {
-        throw new ApiError(error.message,400)
+        throw new ApiError(400,error.message)
     }
 })
 

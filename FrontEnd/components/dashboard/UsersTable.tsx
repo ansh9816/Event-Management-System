@@ -87,7 +87,7 @@ export default function UsersTable() {
   const [showAddUserDialog, setShowAddUserDialog] = useState(false)
   const {auth} = useAuth();
   const dispatch = useAppDispatch();
-  const {allUsers} = useAppSelector((state) => state.user);
+  const {allUsers,loading} = useAppSelector((state) => state.user);
 
   // console.log("allUsers",allUsers)
 
@@ -102,17 +102,18 @@ export default function UsersTable() {
   useEffect(() => {
     dispatch(getAllUsersThunk())
   }, [dispatch, auth])
+   
 
-  useEffect(() => {
-    // Simulate API call
-    const getUsers = async () => {
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-      setUsers(mockUsers)
-      setIsLoading(false)
-    }
+  // useEffect(() => {
+  //   // Simulate API call
+  //   const getUsers = async () => {
+  //     await new Promise((resolve) => setTimeout(resolve, 1000))
+  //     setUsers(mockUsers)
+  //     setIsLoading(false)
+  //   }
 
-    getUsers()
-  }, [])
+  //   getUsers()
+  // }, [])
 
   const handleDelete = async () => {
     if (!selectedUser) return
@@ -213,7 +214,7 @@ export default function UsersTable() {
           Add User
         </Button>
       </div>
-      {isLoading ? (
+      {loading ? (
         <div className="p-8 space-y-4">
           {[...Array(5)].map((_, index) => (
             <div key={index} className="h-12 bg-gray-200 rounded animate-pulse"></div>

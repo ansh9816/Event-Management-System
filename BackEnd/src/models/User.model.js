@@ -18,7 +18,11 @@ const UserSchema = new Schema({
         type:String,
         enum:["admin","organizer","attendee"],
         required:true
-     }
+     },
+     favorate_events:[{
+        type:Schema.Types.ObjectId,
+        ref:"Event"
+     }]
 },{timestamps:true})
 
 export const User = mongoose.model("User",UserSchema)

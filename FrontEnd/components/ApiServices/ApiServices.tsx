@@ -1,4 +1,5 @@
  
+import { get } from "http";
 import api from "../axiosIntance/axiosinstance";
 
 export const getData = async (url: string) => {
@@ -27,6 +28,16 @@ export const putData = async (formData: any, url: string) => {
       throw error
    }
 }
+
+export const putDataWIthId = async (url: string, formData: any) => {
+   try {
+      const response = await api.put(url, formData)
+      return response?.data
+   } catch (error) {
+      throw error
+   }
+}
+
 
 
 export const deleteDataWithId = async (url: string) => {
@@ -97,14 +108,16 @@ export const craeteEvents = async (formData: any) => {
    }
 }
 
-export const updateEvents = async (formData: any) => {
+export const updateEvents = async (id: any,formData: any) => {
    try {
-      const response = await putData("event/update-event", formData,)
+      const response = await putDataWIthId(`event/update-event?eventId=${id}`, formData,)
       return response
    } catch (error) {
       throw error
    }
 }
+
+
 
 export const getEvents = async () => {
    try {
@@ -115,9 +128,27 @@ export const getEvents = async () => {
    }
 }
 
+ export const getEventById = async (id: string) => {
+   try {
+      const response = await getData(`/event/get-event-byid?eventId=${id}`)
+      return response
+   } catch (error) {
+      throw error
+   }
+ }
+
 export const deleteEvent = async (id: string) => {
    try {
       const response = await deleteDataWithId(`/event/delete-event?eventId=${id}`)
+      return response
+   } catch (error) {
+      throw error
+   }
+}
+
+export const filterEvents = async (category:string) => {
+   try {
+      const response = await getData(`/event/filter-events?category=${category}`)
       return response
    } catch (error) {
       throw error
@@ -173,5 +204,15 @@ export const getAllCategory = async () => {
       throw error
    }
 }
+
+
+   export const AddTofaverate = async (id: string) => {
+      try {
+         const response = await getData(`/user/aad-favorite?eventId=${id}`)
+         return response
+      } catch (error) {
+         throw error
+      }
+   }
 
 

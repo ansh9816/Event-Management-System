@@ -32,6 +32,8 @@ const carouselImages = [
 ]
 
 export default function HeroSection() {
+
+  const [hydrated, setHydrated] = useState(false)
   const [currentSlide, setCurrentSlide] = useState(0)
   const [isTransitioning, setIsTransitioning] = useState(false)
   const { user } = useAuth()
@@ -64,6 +66,11 @@ export default function HeroSection() {
 
     return () => clearInterval(interval)
   }, [isTransitioning])
+
+
+  useEffect(() => {
+    setHydrated(true)
+  }, [])
 
   // Handle manual slide changes
   const handleSlideChange = (index: number) => {
@@ -188,28 +195,31 @@ export default function HeroSection() {
 
       {/* Carousel Indicators */}
       <div className="absolute bottom-12 left-1/2 transform -translate-x-1/2 z-10 flex space-x-2">
-        {carouselImages.map((_, index) => (
-          <button
-            key={index}
-            onClick={() => handleSlideChange(index)}
-            disabled={isTransitioning}
-            className={cn(
-              "w-3 h-3 rounded-full transition-all duration-300 relative overflow-hidden",
-              currentSlide === index ? "bg-primary w-12" : "bg-white/50 hover:bg-white/80",
-              isTransitioning && "pointer-events-none",
-            )}
-          >
-            {currentSlide === index && !isTransitioning && (
-              <motion.div
-                variants={progressBarVariants}
-                initial="initial"
-                animate="animate"
-                key={`progress-${currentSlide}`}
-                className="absolute inset-0 bg-primary origin-left"
-              />
-            )}
-          </button>
-        ))}
+       {carouselImages?.map((_, index) => (
+  <button
+    key={index}
+    onClick={() => handleSlideChange(index)}
+    disabled={isTransitioning}
+    className={cn(
+      "w-3 h-3 rounded-full transition-all duration-300 relative overflow-hidden",
+      currentSlide === index ? "bg-primary w-12" : "bg-white/50 hover:bg-white/80",
+      isTransitioning && "pointer-events-none",
+    )}
+  >
+    <motion.div
+      key={`progress-${index}`}
+      variants={progressBarVariants}
+      initial="initial"
+      animate={currentSlide === index && !isTransitioning ? "animate" : "initial"}
+      className={cn(
+        "absolute inset-0 origin-left",
+        currentSlide === index ? "bg-primary" : "bg-transparent"
+      )}
+    />
+  </button>
+))}
+
+
       </div>
 
       {/* Content - All elements synchronized */}

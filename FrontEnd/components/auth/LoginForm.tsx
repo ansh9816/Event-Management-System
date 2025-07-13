@@ -158,7 +158,7 @@ export default function LoginForm() {
                   router.push("/dashboard");
                   break;
                 case "attendee":
-                  router.push("/attendee");
+                  router.push("/dashboard");
                   break;
                 default:
                   toast({

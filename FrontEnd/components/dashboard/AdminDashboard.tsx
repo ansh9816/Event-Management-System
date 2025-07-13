@@ -14,6 +14,10 @@ import UsersTable from "@/components/dashboard/UsersTable"
 import CategoriesTable from "@/components/dashboard/CategoriesTable"
 import { fetchDashboardStats } from "@/lib/api"
 import { LineChart, Line, PieChart, Pie, Cell, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from "recharts"
+import { useAppDispatch,useAppSelector } from "@/lib/store"
+import { useAuth } from "@/lib/auth/auth-provider"
+import { getAllEventsThunk } from "../ReduxSlices/CreateEventSlice"
+import { getAllUsersThunk } from "../ReduxSlices/UserSlice"
 
 const data = [
   { name: "Jan", events: 65, users: 120 },
@@ -45,6 +49,23 @@ export default function AdminDashboard() {
   })
 
   const [isLoading, setIsLoading] = useState(true)
+
+  const dispatch = useAppDispatch()
+  const {auth} = useAuth()
+
+   const {allevents,loading} = useAppSelector((state) => state.createEvents);
+     const {allUsers} = useAppSelector((state) => state.user);
+
+         console.log("allUsers",allUsers)
+
+       const organizer = allUsers.filter((user) => user?.role === "organizer").length
+       const attendee = allUsers.filter((user) => user?.role === "attendee").length
+  
+
+    useEffect(() => {
+      dispatch(getAllEventsThunk());
+      dispatch(getAllUsersThunk())
+    }, [dispatch,auth]);
 
   useEffect(() => {
     const getStats = async () => {
@@ -94,7 +115,7 @@ export default function AdminDashboard() {
       <motion.div variants={container} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatsCard
           title="Total Events"
-          value={stats.totalEvents}
+          value={allevents?.length}
           icon={Calendar}
           description="Events on the platform"
           change="+12% from last month"
@@ -104,7 +125,7 @@ export default function AdminDashboard() {
         />
         <StatsCard
           title="Total Users"
-          value={stats.totalUsers}
+          value={allUsers?.length}
           icon={Users}
           description="Registered users"
           change="+8% from last month"
@@ -114,7 +135,7 @@ export default function AdminDashboard() {
         />
         <StatsCard
           title="Organizers"
-          value={stats.totalOrganizers}
+          value={organizer}
           icon={Users}
           description="Event organizers"
           change="+5% from last month"
@@ -124,7 +145,7 @@ export default function AdminDashboard() {
         />
         <StatsCard
           title="Attendees"
-          value={stats.totalAttendees}
+          value={attendee}
           icon={TrendingUp}
           description="Event attendees"
           change="+15% from last month"
@@ -214,9 +235,14 @@ export default function AdminDashboard() {
           <TabsContent value="users">
             <UsersTable />
           </TabsContent>
+
+          
           <TabsContent value="categories">
             <CategoriesTable />
           </TabsContent>
+
+
+
         </Tabs>
       </motion.div>
     </motion.div>

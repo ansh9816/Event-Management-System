@@ -62,20 +62,20 @@ export const updateEvents = asynchandler(async (req, res) => {
     const {
       Event_title,
       Description,
-      Date,
+      eventdate,
       Time,
       location,
       Category,
       Price,
       Organizer,
-      eventId,
-    } = req.body;
-    // 1. Validate input
+    } = req.body || {};
+
+       const { eventId } = req.query;
     if (!eventId) {
       throw new ApiError(400, "Event ID is required");
     }
 
-    const event = await Event.findById(eventId);
+    const event = await Event.findById(eventId).populate({path:"Organizer"}).populate({path:"Category"});
     if (!event) {
       throw new ApiError(404, "Event not found");
     }
@@ -94,7 +94,7 @@ export const updateEvents = asynchandler(async (req, res) => {
     // 3. Update only provided fields (optional chaining or fallback to old values)
     event.Event_title = Event_title ?? event.Event_title;
     event.Description = Description ?? event.Description;
-    event.Date = Date ?? event.Date;
+    event.Date = eventdate ?? event.Date;
     event.Time = Time ?? event.Time;
     event.location = location ?? event.location;
     event.Category = Category ?? event.Category;
@@ -111,6 +111,65 @@ export const updateEvents = asynchandler(async (req, res) => {
     throw new ApiError(500, error.message || "Server Error");
   }
 });
+
+
+
+// export const updateEvents = asynchandler(async (req, res) => {
+//   try {
+//     const { eventId } = req.;
+
+//     if (!eventId) {
+//       throw new ApiError(400, "Event ID is required");
+//     }
+
+//     const event = await Event.findById(eventId);
+//     if (!event) {
+//       throw new ApiError(404, "Event not found");
+//     }
+
+//     // Handle image upload if provided
+//     if (req.file?.path) {
+//       const fileUrl = await uploadOnCloudinery(req.file.path);
+//       if (!fileUrl?.secure_url) {
+//         throw new ApiError(500, "Image upload failed");
+//       }
+//       event.image = fileUrl.secure_url;
+//     }
+
+//     // Define updatable fields
+//     const fieldsToUpdate = [
+//       "Event_title",
+//       "Description",
+//       "eventdate",
+//       "Time",
+//       "location",
+//       "Category",
+//       "Price",
+//       "Organizer"
+//     ];
+
+//     // Update only fields that are sent in req.body
+//     fieldsToUpdate.forEach((field) => {
+//       if (req.body[field] !== undefined && req.body[field] !== null) {
+//         // Special case for `eventdate` → map to `Date` in DB
+//         if (field === "eventdate") {
+//           event.Date = req.body[field];
+//         } else {
+//           event[field] = req.body[field];
+//         }
+//       }
+//     });
+
+//     await event.save();
+
+//     return res
+//       .status(200)
+//       .json(new ApiResponse(200, event, "Event updated successfully"));
+//   } catch (error) {
+//     console.error("Update Error:", error);
+//     throw new ApiError(500, error.message || "Server Error");
+//   }
+// });
 
 export const deleteEvent = asynchandler(async (req, res) => {
   try {
@@ -131,11 +190,12 @@ export const deleteEvent = asynchandler(async (req, res) => {
   }
 });
 
+
 export const getEvents = asynchandler(async (req, res) => {
   try {
     const user = req.user;
     const query = user.role === "admin" ? {} : { _id: user._id };
-    const evets = await Event.find(query);
+    const evets = await Event.find(query).populate({ path: "Organizer" }).populate({ path: "Category" });
     return res
       .status(201)
       .json(new ApiResponse(true, evets, "Events fetched successfully"));
@@ -143,3 +203,84 @@ export const getEvents = asynchandler(async (req, res) => {
     throw new ApiError(400, error.message);
   }
 });
+
+export const getEventById = asynchandler(async (req, res) => {
+     try {
+       const {eventId} = req.query;
+       if(!eventId){
+         throw new ApiError(400,"eventId is required")
+       }
+       const event = await Event.findById(eventId).populate({path:"Organizer"}).populate({path:"Category"});
+       if(!event){
+         throw new ApiError(400,"Event not found")
+       }
+       return res.status(201).json(new ApiResponse(true,event,"Event found successfully"))
+     } catch (error) {
+       throw new ApiError(400, error.message)
+     }
+})
+
+
+
+export const filterEvents = asynchandler(async (req, res) => {
+  try {
+    const { category } = req.query;
+
+    if (!category) {
+      throw new ApiError(400, "Category is required");
+    }
+
+    let query = {};
+
+    const now = new Date();
+    const todayStart = new Date(now.setHours(0, 0, 0, 0));
+    const todayEnd = new Date(todayStart);
+    todayEnd.setDate(todayEnd.getDate() + 1);
+
+    const weekAgo = new Date();
+    weekAgo.setDate(weekAgo.getDate() - 7);
+
+    const monthAgo = new Date();
+    monthAgo.setMonth(monthAgo.getMonth() - 1);
+
+    // Set query based on category
+    if (category === "All Events") {
+      query = {};
+    } else if (category === "Today") {
+      query = {
+        createdAt: { $gte: todayStart, $lt: todayEnd },
+      };
+    } else if (category === "This Weekend") {
+      query = {
+        createdAt: { $gte: weekAgo },
+      };
+    } else if (category === "This Month") {
+      query = {
+        createdAt: { $gte: monthAgo },
+      };
+    }
+
+    // Fetch events
+    let events = await Event.find(query).populate("Category").populate("Organizer");
+
+    // If it's a custom category like "Weddings", "Concerts", etc.
+    if (
+      category !== "All Events" &&
+      category !== "Today" &&
+      category !== "This Weekend" &&
+      category !== "This Month"
+    ) {
+      events = events.filter(
+        (event) =>
+          event?.Category?.Category_name?.toLowerCase() === category.toLowerCase()
+      );
+    }
+
+    return res
+      .status(201)
+      .json(new ApiResponse(true, events, "Events filtered successfully"));
+  } catch (error) {
+    throw new ApiError(400, error.message);
+  }
+});
+

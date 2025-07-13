@@ -30,7 +30,7 @@ export default function Navbar() {
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const pathname = usePathname()
   const[users, setUsers] = useState(null)
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
 
   const dispatch = useAppDispatch();
   
@@ -62,15 +62,7 @@ export default function Navbar() {
         setUsers(JSON.parse(user))
        }
      },[user])
-  //  const userLogout = ()=>{
-  //    localStorage.removeItem("user")
-  //    router.push("/login")
-  //    toast({
-  //      title:"logout Successfully",
-  //      description:"You have been logged out successfully.",
-  //      variant:"default"
-  //    })
-  //  }
+   
 
 
     const handlelogoutUser = ()=>{
@@ -369,7 +361,7 @@ export default function Navbar() {
                     </Button>
                   )}
 
-                  <Button variant="outline" className="w-full justify-start" onClick={logout}>
+                  <Button variant="outline" className="w-full justify-start"  onClick={() => handlelogoutUser()}>
                     <LogOut className="mr-2 h-4 w-4" />
                     <span>Log out</span>
                   </Button>

@@ -101,11 +101,14 @@ export const logoutUser = asynchandler(async (req, res) => {
 export const getprofile = asynchandler(async (req, res) => {
   try {
     const user = req.user;
+     
+    const authenticatedUser = await User.findById(user._id).populate({path:"favorate_events"})
+      
     return res
       .status(200)
-      .json(new ApiResponse(true, user, "User profile fetched successfully"));
+      .json(new ApiResponse(201, authenticatedUser, "User profile fetched successfully"));
   } catch (error) {
-    throw new ApiError(error.message, 400);
+    throw new ApiError(400, error.message);
   }
 });
 
@@ -121,6 +124,57 @@ export const getAllUsers = asynchandler(async (req, res) => {
      throw new  ApiError(400,error.message);
   }
 })
+
+
+export const toggleFavorite = asynchandler(async (req, res) => {
+  try {
+    const { eventId } = req.query;
+    const user = req.user;
+
+    // Check if user is attendee
+    if (user.role !== "attendee") {
+      throw new ApiError(403, "Only attendees can manage favorite events");
+    }
+
+    // Fetch user from DB to get the latest favorate_events
+    const existingUser = await User.findById(user._id);
+
+    if (!existingUser) {
+      throw new ApiError(404, "User not found");
+    }
+
+    const alreadyFavorited = existingUser.favorate_events.includes(eventId);
+
+    let updatedUser;
+
+    if (alreadyFavorited) {
+      // Remove from favorites
+      updatedUser = await User.findByIdAndUpdate(
+        user._id,
+        { $pull: { favorate_events: eventId } },
+        { new: true }
+      );
+    } else {
+      // Add to favorites
+      updatedUser = await User.findByIdAndUpdate(
+        user._id,
+        { $addToSet: { favorate_events: eventId } },
+        { new: true }
+      ).populate({ path: "favorate_events" });
+    }
+
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        updatedUser,
+        alreadyFavorited ? "Event removed from favorites" : "Event added to favorites"
+      )
+    );
+  } catch (error) {
+    throw new ApiError(400, error.message);
+  }
+});
+
 
 
 

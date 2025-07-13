@@ -11,7 +11,7 @@ import { fetchEvents } from "@/lib/api"
 
 export default function FeaturedEvents() {
   const [events, setEvents] = useState<Event[]>([])
-  const [isLoading, setIsLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(false)
 
   useEffect(() => {
     const getFeaturedEvents = async () => {
@@ -76,47 +76,40 @@ export default function FeaturedEvents() {
             viewport={{ once: true }}
             className="mt-4 md:mt-0"
           >
-           <Button
-  asChild
-  className="group bg-purple-600 text-white hover:text-white hover:from-primary hover:to-purple-600 bg-gradient-to-r hover:shadow-md transition-all duration-300"
->
-  <Link href="/events" className="flex items-center">
-    View All Events
-    <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-  </Link>
-</Button>
+            <Button
+              asChild
+              className="group bg-purple-600 text-white hover:text-white hover:from-primary hover:to-purple-600 bg-gradient-to-r hover:shadow-md transition-all duration-300"
+            >
+              <Link href="/events" className="flex items-center">
+                View All Events
+                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+            </Button>
 
           </motion.div>
         </div>
 
-        {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[...Array(3)].map((_, index) => (
-              <div key={index} className="h-96 bg-gray-200 rounded-lg animate-pulse"></div>
-            ))}
-          </div>
-        ) : (
-          <motion.div
-            variants={container}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true }}
-            className="grid grid-cols-1 md:grid-cols-3 gap-8"
-          >
-            {events.map((event) => (
-              <EventCard
-                key={event.id}
-                event={event}
-                onToggleFavorite={() => handleToggleFavorite(event)}
-                isFavorite={(() => {
-                  const storedFavorites = localStorage.getItem("favoriteEvents")
-                  const favoriteIds = storedFavorites ? JSON.parse(storedFavorites) : []
-                  return favoriteIds.includes(event.id)
-                })()}
-              />
-            ))}
-          </motion.div>
-        )}
+
+        <motion.div
+          variants={container}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true }}
+          className="grid grid-cols-1 md:grid-cols-3 gap-8"
+        >
+          {events.map((event) => (
+            <EventCard
+              key={event.id}
+              event={event}
+              onToggleFavorite={() => handleToggleFavorite(event)}
+              isFavorite={(() => {
+                const storedFavorites = localStorage.getItem("favoriteEvents")
+                const favoriteIds = storedFavorites ? JSON.parse(storedFavorites) : []
+                return favoriteIds.includes(event.id)
+              })()}
+            />
+          ))}
+        </motion.div>
       </div>
     </section>
   )

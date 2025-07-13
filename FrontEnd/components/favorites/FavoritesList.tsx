@@ -7,51 +7,126 @@ import { Button } from "@/components/ui/button"
 import EventCard from "@/components/events/EventCard"
 import type { Event } from "@/lib/types"
 import { fetchEvents } from "@/lib/api"
+import { useAuth } from "@/lib/auth/auth-provider"
+import { useToast } from "../ui/use-toast"
+import { AddTofaverate } from "../ApiServices/ApiServices"
+ 
+import { useAppDispatch } from "@/lib/store"
+ 
+import { Loader2 } from "lucide-react"
 
 export default function FavoritesList() {
   const [favorites, setFavorites] = useState<Event[]>([])
+  const[favorate,setfavorate] = useState([])
   const [isLoading, setIsLoading] = useState(true)
+  const[loading,setLoading] = useState(false)
+  const dispatch = useAppDispatch();
+
+  const{toast} = useToast()
+
+  const { auth ,setAuth} = useAuth();
+
+    const[favariteId,setFavariteId] = useState("")
+
+  
+
+
+  //  useEffect(() => {
+  //    const handleFavoriteToggle = async () => {
+  //      if (!favariteId) return;
+  //      try {
+  //        setLoading(true);
+  //        const res = await AddTofaverate(favariteId._id);
+  //        if (res?.data) {
+  //          toast({
+  //            title: "Event Added to Favorites",
+  //            description: res?.message,
+  //          });
+   
+  //          setfavorate(res.data);
+  //          setAuth((prev)=>({
+  //               ...prev,
+  //               favorate_events:res?.data?.favorate_events
+  //          }))
+  //          setLoading(false);
+  //        } else {
+  //          toast({
+  //            title: "Error",
+  //            description: res?.data?.message || "Something went wrong while toggling favorite.",
+  //            variant: "destructive",
+  //          });
+  //        }
+  //      } catch (err) {
+  //        toast({
+  //          title: "Error",
+  //          description: err?.response?.data?.message || "Something went wrong.",
+  //          variant: "destructive",
+  //        });
+  //      } finally {
+  //        setLoading(false);
+  //      }
+  //    };
+   
+  //    handleFavoriteToggle();
+  //  }, [favariteId?._id]);
+
+
 
   useEffect(() => {
-    const loadFavorites = async () => {
-      try {
-        setIsLoading(true)
+  const handleRemoveFavorite = async () => {
+    if (!favariteId) return;
 
-        // Get favorite IDs from localStorage
-        const storedFavorites = localStorage.getItem("favoriteEvents")
-        const favoriteIds = storedFavorites ? JSON.parse(storedFavorites) : []
+    try {
+      setLoading(true);
 
-        if (favoriteIds.length === 0) {
-          setFavorites([])
-          setIsLoading(false)
-          return
-        }
+      const res = await AddTofaverate(favariteId._id); // toggle = remove here
 
-        // Fetch all events and filter by favorite IDs
-        const allEvents = await fetchEvents(1, 100) // Fetch a large number to ensure we get all events
-        const favoriteEvents = allEvents.filter((event) => favoriteIds.includes(event.id))
+      if (res?.data) {
+        toast({
+          title: "Removed from Favorites",
+          description: res?.message,
+        });
 
-        setFavorites(favoriteEvents)
-      } catch (error) {
-        console.error("Error loading favorites:", error)
-      } finally {
-        setIsLoading(false)
+        // ✅ update only frontend UI — remove from current list
+        setAuth((prev) => ({
+          ...prev,
+          favorate_events: prev.favorate_events.filter(
+            (e) => e._id !== favariteId._id
+          ),
+        }));
+
+        setfavorate(res.data); // optional
+      } else {
+        toast({
+          title: "Error",
+          description:
+            res?.data?.message || "Something went wrong while removing favorite.",
+          variant: "destructive",
+        });
       }
+    } catch (err) {
+      toast({
+        title: "Error",
+        description:
+          err?.response?.data?.message || "Something went wrong.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
     }
+  };
 
-    loadFavorites()
+  handleRemoveFavorite();
+}, [favariteId?._id]);
 
-    // Add event listener for storage changes
-    const handleStorageChange = () => {
-      loadFavorites()
+
+
+    if(loading){
+         return <div className="flex justify-center items-center">
+             <Loader2 className="animate-spin h-16 w-16" />
+         </div>
     }
-
-    window.addEventListener("storage", handleStorageChange)
-
-    return () => {
-      window.removeEventListener("storage", handleStorageChange)
-    }
-  }, [])
+    
 
   const handleToggleFavorite = (event: Event) => {
     // Get current favorites from local storage
@@ -81,23 +156,19 @@ export default function FavoritesList() {
 
   return (
     <div className="container mx-auto px-4 py-12">
-      {isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {[...Array(3)].map((_, index) => (
-            <div key={index} className="h-96 bg-gray-200 rounded-lg animate-pulse"></div>
-          ))}
-        </div>
-      ) : favorites.length > 0 ? (
+      {auth?.favorate_events?.length > 0 ? (
         <motion.div
           variants={container}
           initial="hidden"
           animate="show"
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"
         >
-          {favorites.map((event) => (
+          {auth?.favorate_events?.map((event:any) => (
             <EventCard
-              key={event.id}
+              key={event._id}
               event={event}
+              title="remove"
+              setFavariteId={setFavariteId}
               onToggleFavorite={() => handleToggleFavorite(event)}
               isFavorite={true}
             />
@@ -120,5 +191,6 @@ export default function FavoritesList() {
         </div>
       )}
     </div>
+
   )
 }
