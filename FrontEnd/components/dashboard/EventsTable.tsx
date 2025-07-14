@@ -11,6 +11,7 @@ import { getAllEventsThunk } from "../ReduxSlices/CreateEventSlice"
 import { useAppDispatch,useAppSelector } from "@/lib/store"
 import { useAuth } from "@/lib/auth/auth-provider"
 import { deleteEvent } from "../ApiServices/ApiServices"
+import { Input } from "../ui/input"
 import Image from "next/image"
 import {
   AlertDialog,
@@ -25,10 +26,15 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { useToast } from "@/components/ui/use-toast"
 import type { Event } from "@/lib/types"
+import { all } from "axios"
  
 
 export default function EventsTable() {
   const [events, setEvents] = useState<Event[]>([])
+
+  const[selectedallIds,setSelectedIds] = useState([]);
+
+    console.log("selectedallIds",selectedallIds)
  
   const [selectedEvent, setSelectedEvent] = useState<string | null>(null)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
@@ -42,6 +48,27 @@ export default function EventsTable() {
     dispatch(getAllEventsThunk());
   }, [dispatch,auth]);
  
+
+
+    const selectedAll =()=>{
+        const allIds = allevents?.map((event) => event?._id)
+        if(allIds.length === selectedallIds.length){
+            setSelectedIds([])
+        }else if(selectedallIds.length > 0){
+             setSelectedIds((prev)=> [ ...new Set([...prev, ...allIds])])
+        }else {
+            setSelectedIds(allIds)
+        }
+    }
+ 
+
+    const selcetParticular = (id:string)=>{
+       if(selectedallIds.includes(id)){
+        setSelectedIds((prev) => prev.filter((eventId) => eventId !== id));
+       }else{
+        setSelectedIds((prev) => [...prev, id]);
+       }
+    }
 
     
   
@@ -99,7 +126,15 @@ export default function EventsTable() {
           <Table>
             <TableHeader>
               <TableRow>
-                   <TableHead>Image</TableHead>
+                 <TableHead className="flex gap-2 items-center"> 
+                    <Input
+                      type="checkbox"
+                      className="h-4 w-4"
+                      onChange={selectedAll}
+                      checked={selectedallIds.length === allevents?.length}
+                    />
+                     <span>Image</span>
+                  </TableHead>
                 <TableHead>Event</TableHead>
                 <TableHead>Date</TableHead>
                 <TableHead>Location</TableHead>
@@ -110,8 +145,16 @@ export default function EventsTable() {
             </TableHeader>
             <TableBody>
               {allevents?.map((event) => (
-                <TableRow key={event._id}>
-                   <TableCell>
+                <TableRow 
+                 className={`${selectedallIds?.includes(event?._id) ? "bg-[#7B68EE] border-blue-[#7B68EE] text-white" : ""}`}
+                 key={event._id}>
+                   <TableCell className="flex gap-2 items-center">
+                    <Input
+                      type="checkbox"
+                      className="h-4 w-4"
+                      onChange={() => selcetParticular(event._id)}
+                      checked={selectedallIds?.includes(event?._id)}
+                    />
                     <div className="relative h-10 w-16 rounded overflow-hidden">
                       <Image
                         src={event?.image || "/placeholder.svg"}
