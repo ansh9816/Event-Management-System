@@ -9,25 +9,29 @@ import EventCard from "@/components/events/EventCard"
 import type { Event } from "@/lib/types"
 import { fetchEvents } from "@/lib/api"
 
+ import { getAllCategoryThunk } from "../ReduxSlices/CategorySlice"
+ import { useAppDispatch,useAppSelector } from "@/lib/store"
+import { useAuth } from "@/lib/auth/auth-provider"
+
 export default function FeaturedEvents() {
   const [events, setEvents] = useState<Event[]>([])
   const [isLoading, setIsLoading] = useState(false)
 
-  useEffect(() => {
-    const getFeaturedEvents = async () => {
-      try {
-        setIsLoading(true)
-        const data = await fetchEvents(1, 3) // Get first 3 events
-        setEvents(data)
-      } catch (error) {
-        console.error("Error fetching featured events:", error)
-      } finally {
-        setIsLoading(false)
-      }
-    }
 
-    getFeaturedEvents()
-  }, [])
+  const dispatch = useAppDispatch();
+
+   const {auth} = useAuth();
+
+    const{allevents,loading} = useAppSelector((state) => state.createEvents);
+
+   useEffect(() => {
+     dispatch(getAllCategoryThunk());
+   }, [auth]);
+
+
+
+
+ 
 
   const handleToggleFavorite = (event: Event) => {
     // Get current favorites from local storage
@@ -97,16 +101,11 @@ export default function FeaturedEvents() {
           viewport={{ once: true }}
           className="grid grid-cols-1 md:grid-cols-3 gap-8"
         >
-          {events.map((event) => (
+          {allevents?.slice(0, 3)?.map((event) => (
             <EventCard
-              key={event.id}
+              key={event?._id}
               event={event}
               onToggleFavorite={() => handleToggleFavorite(event)}
-              isFavorite={(() => {
-                const storedFavorites = localStorage.getItem("favoriteEvents")
-                const favoriteIds = storedFavorites ? JSON.parse(storedFavorites) : []
-                return favoriteIds.includes(event.id)
-              })()}
             />
           ))}
         </motion.div>

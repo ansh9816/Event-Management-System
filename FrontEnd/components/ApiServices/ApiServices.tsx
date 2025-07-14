@@ -20,9 +20,9 @@ export const postData = async (url: string, formData: any) => {
    }
 }
 
-export const putData = async (formData: any, url: string) => {
+export const putData = async (url: string, formData: any) => {
    try {
-      const response = await api.put(formData, url)
+      const response = await api.put(url, formData)
       return response?.data
    } catch (error) {
       throw error
@@ -97,6 +97,15 @@ export const getAllUsers = async () => {
    }
 }
 
+export const EditProfile = (formData: any) => {
+   try {
+      const response = putData("/user/update-profile", formData,)
+      return response
+   } catch (error) {
+      throw error
+   }
+}
+
 // =================Event================
 
 export const craeteEvents = async (formData: any) => {
@@ -164,6 +173,15 @@ export const filterEvents = async (category:string) => {
    }
 }
 
+export const removeRegisterEvent = async(id: string) => {
+   try {
+      const response = await getData(`/event/remove-register-event?eventId=${id}`)
+      return response
+   } catch (error) {
+      throw error
+   }
+}
+
 export const getCurrentUser = async () => {
    try {
       const response = await getData("/user/getprofile")
@@ -194,7 +212,6 @@ export const updateCategory = async (formData: any) => {
 }
 
 
-
 export const deleteCategory = async (id: string) => {
    try {
       const response = await deleteDataWithId(`/category/delete-category?categoryId=${id}`)
@@ -220,6 +237,7 @@ export const getAllCategory = async () => {
          const response = await getData(`/user/aad-favorite?eventId=${id}`)
          return response
       } catch (error) {
+            console.log("error123",error)
          throw error
       }
    }

@@ -8,10 +8,23 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { fetchEvents } from "@/lib/api"
 import type { Event } from "@/lib/types"
+import { getAllEventsThunk } from "../ReduxSlices/CreateEventSlice"
+ import { useAppDispatch,useAppSelector } from "@/lib/store"
+ import { useAuth } from "@/lib/auth/auth-provider"
 
 export default function FeaturedEventsPreview() {
   const [events, setEvents] = useState<Event[]>([])
   const [isLoading, setIsLoading] = useState(true)
+   
+  const {auth} = useAuth();
+
+  const dispatch = useAppDispatch();
+  const {allevents,loading} = useAppSelector((state) => state.createEvents);
+
+
+    useEffect(()=>{
+      dispatch(getAllEventsThunk());
+    },[auth])
 
   useEffect(() => {
     const getEvents = async () => {
@@ -27,6 +40,8 @@ export default function FeaturedEventsPreview() {
 
     getEvents()
   }, [])
+
+    console.log("allevents",allevents)
 
   return (
     <section className="py-16 bg-gradient-to-b from-black to-gray-900 text-white">
@@ -71,9 +86,9 @@ export default function FeaturedEventsPreview() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {events.map((event, index) => (
+            {allevents?.slice(0, 3).map((event, index) => (
               <motion.div
-                key={event.id}
+                key={event?._id}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -81,16 +96,16 @@ export default function FeaturedEventsPreview() {
                 whileHover={{ y: -5, transition: { duration: 0.2 } }}
                 className="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 hover:bg-white/20 transition-colors"
               >
-                <Link href={`/events/${event.id}`} className="block">
+                <Link href={`/events/${event?._id}`} className="block">
                   <div className="flex justify-between items-start mb-3">
-                    <h3 className="text-white font-medium text-xl">{event.title}</h3>
-                    <Badge className="bg-primary/80">{event.category}</Badge>
+                    <h3 className="text-white font-medium text-xl">{event?.Event_title}</h3>
+                    <Badge className="bg-primary/80">{event?.Category?.Category_name}</Badge>
                   </div>
                   <div className="flex flex-col space-y-3 text-sm text-gray-300">
                     <div className="flex items-center">
                       <Calendar className="h-4 w-4 mr-2 text-primary" />
                       <span>
-                        {new Date(event.date).toLocaleDateString("en-US", {
+                        {new Date(event?.Date).toLocaleDateString("en-US", {
                           month: "short",
                           day: "numeric",
                           year: "numeric",
@@ -99,15 +114,15 @@ export default function FeaturedEventsPreview() {
                     </div>
                     <div className="flex items-center">
                       <MapPin className="h-4 w-4 mr-2 text-primary" />
-                      <span>{event.location}</span>
+                      <span>{event?.location}</span>
                     </div>
                     <div className="flex items-center">
                       <Users className="h-4 w-4 mr-2 text-primary" />
-                      <span>{event.attendees} attending</span>
+                      <span>{event?.attendee?.length} attending</span>
                     </div>
                   </div>
                   <div className="mt-4 pt-4 border-t border-white/20 flex justify-between items-center">
-                    <span className="text-primary font-medium">${event.price.toFixed(2)}</span>
+                    <span className="text-primary font-medium">${event?.Price.toFixed(2)}</span>
                     <span className="text-white/70 text-sm group-hover:text-white transition-colors">
                       View Details →
                     </span>

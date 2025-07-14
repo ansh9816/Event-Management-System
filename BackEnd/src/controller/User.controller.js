@@ -46,42 +46,90 @@ export const getAllOrganizer = asynchandler(async (req, res) => {
           }
 })
 
+// export const loginUser = asynchandler(async (req, res) => {
+//   try {
+//     const { email, password } = req.body;
+
+//     if (!email || !password) {
+//       throw new ApiError(402, "All fields are required");
+//     }
+
+//     const user = await User.findOne({ email });
+//     if (!user) {
+//       throw new ApiError(400, "User not found");
+//     }
+
+//     const isPasswordMatch = await bcrypt.compare(password, user.password);
+//     if (!isPasswordMatch) {
+//       throw new ApiError(402, "Please check Your Password");
+//     }
+
+//     const acessToken = createAccessToken(user);
+//     const refreshToken = createRefreshToken(user);
+
+
+//     res.cookie("acessToken", acessToken, {
+//       httpOnly: true,
+//       secure: true,
+//       sameSite: "none",
+//       maxAge: 24 * 60 * 60 * 1000,
+//     });
+
+//     res.cookie("refreshToken", refreshToken, {
+//       httpOnly: true,
+//       secure: true,
+//       sameSite: "none",
+//       maxAge: 24 * 60 * 60 * 1000,
+//     });
+
+//     return res.status(201).json(
+//       new ApiResponse(201, {user,acessToken}, "User logged in successfully")
+//     );
+//   } catch (error) {
+//     throw new ApiError(400, error.message); // ✅ Fix: correct order
+//   }
+// });
+
+
+
 export const loginUser = asynchandler(async (req, res) => {
   try {
     const { email, password } = req.body;
 
     if (!email || !password) {
-      throw new ApiError(402, "All fields are required");
+      throw new ApiError(400, "All fields are required");
     }
 
     const user = await User.findOne({ email });
     if (!user) {
-      throw new ApiError(400, "User not found");
+      throw new ApiError(404, "User not found");
     }
 
     const isPasswordMatch = await bcrypt.compare(password, user.password);
     if (!isPasswordMatch) {
-      throw new ApiError(402, "Please check Your Password");
+      throw new ApiError(400, "Incorrect password");
     }
 
-    const acessToken = createAccessToken(user);
+    const accessToken = createAccessToken(user);
     const refreshToken = createRefreshToken(user);
 
+    // ✅ Set refresh token in HttpOnly cookie
     res.cookie("refreshToken", refreshToken, {
       httpOnly: true,
       secure: true,
       sameSite: "none",
-      maxAge: 24 * 60 * 60 * 1000,
+      maxAge: 24 * 60 * 60 * 1000, // 1 day
     });
 
+    
+
     return res.status(201).json(
-      new ApiResponse(201, user, "User logged in successfully")
+      new ApiResponse(201, { user, accessToken }, "User logged in successfully")
     );
   } catch (error) {
-    throw new ApiError(400, error.message); // ✅ Fix: correct order
+    throw new ApiError(400, error.message);
   }
 });
-
 
 export const logoutUser = asynchandler(async (req, res) => {
   try {
@@ -92,16 +140,26 @@ export const logoutUser = asynchandler(async (req, res) => {
     });
     return res
       .status(200)
-      .json(new ApiResponse(true, null, "User logged out successfully"));
+      .json(new ApiResponse(201, null, "User logged out successfully"));
   } catch (error) {
     throw new ApiError(error.message, 400);
   }
 });
 
+
+
+
 export const getprofile = asynchandler(async (req, res) => {
   try {
     const user = req.user;
-    const authenticatedUser = await User.findById(user._id).populate({path:"favorate_events"}).populate("registered_attendees");
+    const authenticatedUser = await User.findById(user._id).populate({
+      path:"favorate_events",
+      populate :[
+         {path:"Category"},
+         {path:"Organizer"}
+      ]
+      
+    }).populate("registered_attendees")
     return res
       .status(200)
       .json(new ApiResponse(201, authenticatedUser, "User profile fetched successfully"));
@@ -170,6 +228,44 @@ export const toggleFavorite = asynchandler(async (req, res) => {
     );
   } catch (error) {
     throw new ApiError(400, error.message);
+  }
+});
+
+
+export const EditUserProfile = asynchandler(async (req, res) => {
+        try {
+          const {name,email,password} = req.body;
+          const user = req.user;
+          const updatedUser = await User.findByIdAndUpdate(user._id,{name,email,password},{new:true});
+          return res.status(200).json(new ApiResponse(200,updatedUser,"User profile updated successfully"));
+        } catch (error) {
+           throw new ApiError(400,error.message);
+        }
+})
+
+
+export const refreshAccessToken = asynchandler(async (req, res) => {
+  const token = req.cookies.refreshToken;
+
+  if (!token) {
+    throw new ApiError(401, "Unauthorized: No refresh token found");
+  }
+
+  try {
+    const decoded = jwt.verify(token, process.env.REFRESH_TOKEN_SECRET);
+    const user = await User.findById(decoded.id);
+
+    if (!user) {
+      throw new ApiError(404, "User not found");
+    }
+
+    const newAccessToken = createAccessToken(user);
+
+    return res.status(200).json(
+      new ApiResponse(200, { accessToken: newAccessToken }, "Access token refreshed")
+    );
+  } catch (err) {
+    throw new ApiError(401, "Invalid or expired refresh token");
   }
 });
 

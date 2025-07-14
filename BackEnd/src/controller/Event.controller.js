@@ -192,14 +192,16 @@ export const deleteEvent = asynchandler(async (req, res) => {
 });
 
 
+
 export const getEvents = asynchandler(async (req, res) => {
   try {
     const user = req.user;
-    const query = user.role === "admin" ? {} : { _id: user._id };
-    const evets = await Event.find(query).populate({ path: "Organizer" }).populate({ path: "Category" });
+     
+    const evets = await Event.find({}).populate({ path: "Organizer" }).populate({ path: "Category" });
+    console.log("evets", evets);
     return res
       .status(201)
-      .json(new ApiResponse(true, evets, "Events fetched successfully"));
+      .json(new ApiResponse(201, evets, "Events fetched successfully"));
   } catch (error) {
     throw new ApiError(400, error.message);
   }
@@ -291,34 +293,99 @@ export const Registed_Attendees = asynchandler(async (req, res) => {
     const { eventId } = req.query;
     const user = req.user;
 
-    // Check if user is an attendee
+    // 🛡️ 1. Check if user is attendee
     if (user.role !== "attendee") {
       throw new ApiError(403, "Only attendees can register for events");
     }
-    
-     const existingUser = await User.findById(user._id);
-    
+
+    // 📥 2. Find user and event
+    const existingUser = await User.findById(user._id);
+    const event = await Event.findById(eventId);
+
+    if (!event) {
+      throw new ApiError(404, "Event not found");
+    }
+
+    // ✅ 3. Check if already registered
+    const alreadyRegisteredInUser =
+      existingUser.registered_attendees.includes(eventId);
+
+    const alreadyInEventAttendees =
+      event.attendee.includes(existingUser._id); // 👈 fix: use `event.attendee`
+
+    if (alreadyRegisteredInUser || alreadyInEventAttendees) {
+      throw new ApiError(400, "You have already registered for this event");
+    }
+
+    // 🛠️ 4. Update Event: add user to attendee list
+    await Event.findByIdAndUpdate(
+      event._id,
+      { $push: { attendee: existingUser._id } },
+      { new: true }
+    );
+
+    // 🛠️ 5. Update User: add event to registered_attendees
+    const updatedUser = await User.findByIdAndUpdate(
+      existingUser._id,
+      { $push: { registered_attendees: event._id } },
+      { new: true }
+    ).populate("registered_attendees");
+
+    return res
+      .status(201)
+      .json(new ApiResponse(201, updatedUser, "Event Registration successful"));
+  } catch (error) {
+    throw new ApiError(400, error.message);
+  }
+});
+
+export const Remove_Registered_Event = asynchandler(async (req, res) => {
+  try {
+    const { eventId } = req.query;
+    const user = req.user;
+
+    // 1. Only attendees allowed
+    if (user.role !== "attendee") {
+      throw new ApiError(403, "Only attendees can unregister from events");
+    }
+
+    // 2. Check user & event exist
+    const existingUser = await User.findById(user._id);
     const event = await Event.findById(eventId);
     if (!event) {
       throw new ApiError(404, "Event not found");
     }
 
-      const checkedIn = existingUser.registered_attendees.includes(eventId);
+    // 3. Check if user actually registered
+    const isRegistered = existingUser.registered_attendees.includes(eventId);
+    if (!isRegistered) {
+      throw new ApiError(400, "You have not registered for this event");
+    }
 
-      if (checkedIn) {
-        throw new ApiError(400, "You have already registered for this event");
-      }else{
-        const updatedUser = await User.findByIdAndUpdate(
-          existingUser._id,
-          { $push: { registered_attendees: eventId } },
-          { new: true }
-        ).populate("registered_attendees");
+    // 4. Pull event from user's registered_attendees
+    const updatedUser = await User.findByIdAndUpdate(
+      user._id,
+      { $pull: { registered_attendees: eventId } },
+      { new: true }
+    ).populate("registered_attendees");
 
-         return res.status(201).json(new ApiResponse(201, updatedUser, "Event Registration successful"));
-      }
-      
-    
+    // 5. Pull user from event's attendee list
+    await Event.findByIdAndUpdate(
+      eventId,
+      { $pull: { attendee: user._id } },
+      { new: true }
+    );
+
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        updatedUser,
+        "Event registration removed successfully"
+      )
+    );
   } catch (error) {
     throw new ApiError(400, error.message);
   }
 });
+
+

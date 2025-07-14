@@ -23,6 +23,7 @@ import { useRouter } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
 import { useAppDispatch } from "@/lib/store"
 import { logoutUserThunk } from "../ReduxSlices/UserSlice"
+ 
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false)
@@ -30,7 +31,7 @@ export default function Navbar() {
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const pathname = usePathname()
   const[users, setUsers] = useState(null)
-  const { user } = useAuth()
+  const { auth,refreshUser } = useAuth()
 
   const dispatch = useAppDispatch();
   
@@ -51,7 +52,7 @@ export default function Navbar() {
 
   // const users  = JSON.parse(localStorage.getItem("user"))
 
-  const canCreateEvent = user && (user.role === "admin" || user.role === "organizer")
+  const canCreateEvent = auth && (auth?.role === "admin" || auth?.role === "organizer")
 
 
      useEffect(()=>{
@@ -61,21 +62,29 @@ export default function Navbar() {
        }else{
         setUsers(JSON.parse(user))
        }
-     },[user])
+     },[auth])
    
 
 
-    const handlelogoutUser = ()=>{
-        dispatch(logoutUserThunk())
-        .then((res)=>{
-          localStorage.removeItem("user")
-          router.push("/login")
+    const handlelogoutUser = async ()=>{
+         const response = await dispatch(logoutUserThunk())
+             console.log("response",response)
+         if(response?.meta.requestStatus === "fulfilled"){
+
           toast({
-            title:"logout Successfully",
-            description:"You have been logged out successfully.",
-            variant:"default"
-          })
-        })
+            title: "Logout Successful",
+            description: "You have successfully logged out.",
+          });
+          await refreshUser();
+          router.push("/login")
+         }else{
+          toast({
+            title: "Error",
+            description: "Something went wrong while logging out.",
+            variant: "destructive",
+          }); 
+         }
+         
       }
      
 
@@ -127,7 +136,7 @@ export default function Navbar() {
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
-            {["Home", "Events", "Contact", users ? "Dashboard" : null, users ? "Favorites" : null]
+            {["Home", "Events", "Contact", auth ? "Dashboard" : null, auth?.role=="attendee" ? "Favorites" : null]
               .filter(Boolean)
               .map((item, i) => {
                 const path = item === "Home" ? "/" : `/${item?.toLowerCase()}`
@@ -157,7 +166,7 @@ export default function Navbar() {
           </nav>
 
           <div className="hidden md:flex items-center space-x-4">
-            <motion.div
+            {/* <motion.div
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className="relative cursor-pointer"
@@ -169,9 +178,9 @@ export default function Navbar() {
                   pathname === "/" && !isScrolled ? "text-white" : "text-foreground",
                 )}
               />
-            </motion.div>
+            </motion.div> */}
 
-            {isSearchOpen && (
+            {/* {isSearchOpen && (
               <motion.div
                 initial={{ opacity: 0, width: 0 }}
                 animate={{ opacity: 1, width: "200px" }}
@@ -185,19 +194,11 @@ export default function Navbar() {
                   autoFocus
                 />
               </motion.div>
-            )}
+            )} */}
 
-            {users ? (
+            {auth ? (
               <>
-                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="relative cursor-pointer">
-                  <Bell
-                    className={cn(
-                      "h-5 w-5 transition-colors",
-                      pathname === "/" && !isScrolled ? "text-white" : "text-foreground",
-                    )}
-                  />
-                  <Badge className="absolute -top-2 -right-2 h-5 w-5 p-0 flex items-center justify-center">3</Badge>
-                </motion.div>
+                 
 
                 {canCreateEvent && (
                   <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
@@ -214,16 +215,16 @@ export default function Navbar() {
                   <DropdownMenuTrigger asChild>
                     <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                       <Avatar className="h-9 w-9 cursor-pointer border-2 border-primary">
-                        <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${users?.name}`} />
-                        <AvatarFallback>{users?.name ? getInitials(users?.name) : "U"}</AvatarFallback>
+                        <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${auth?.name}`} />
+                        <AvatarFallback>{auth?.name ? getInitials(auth?.name) : "U"}</AvatarFallback>
                       </Avatar>
                     </motion.div>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-56">
                     <DropdownMenuLabel>
                       <div className="flex flex-col space-y-1">
-                        <p className="text-sm font-medium leading-none">{users?.name}</p>
-                        <p className="text-xs leading-none text-muted-foreground">{users?.email}</p>
+                        <p className="text-sm font-medium leading-none">{auth?.name}</p>
+                        <p className="text-xs leading-none text-muted-foreground">{auth?.email}</p>
                       </div>
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
@@ -237,11 +238,7 @@ export default function Navbar() {
                         Profile
                       </Link>
                     </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/settings" className="cursor-pointer">
-                        Settings
-                      </Link>
-                    </DropdownMenuItem>
+                    
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
                       onClick={handlelogoutUser}
@@ -308,7 +305,7 @@ export default function Navbar() {
             className="md:hidden py-4 bg-white absolute top-full left-0 right-0 shadow-md"
           >
             <nav className="flex flex-col space-y-4 px-4">
-              {["Home", "Events", "Contact", user ? "Dashboard" : null, user ? "Favorites" : null]
+              {["Home", "Events", "Contact", auth ? "Dashboard" : null, auth ? "Favorites" : null]
                 .filter(Boolean)
                 .map((item, i) => {
                   const path = item === "Home" ? "/" : `/${item?.toLowerCase()}`
@@ -335,22 +332,48 @@ export default function Navbar() {
                   )
                 })}
 
-              <div className="pt-2">
-                <Input type="text" placeholder="Search events..." className="mb-4" />
-              </div>
+             
 
-              {user ? (
+              {auth ? (
                 <>
-                  <div className="flex items-center space-x-3 py-2">
-                    <Avatar className="h-9 w-9 border-2 border-primary">
-                      <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${user.name}`} />
-                      <AvatarFallback>{user.name ? getInitials(user.name) : "U"}</AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <p className="text-sm font-medium">{user.name}</p>
-                      <p className="text-xs text-muted-foreground">{user.role}</p>
-                    </div>
-                  </div>
+                   <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                      <Avatar className="h-9 w-9 cursor-pointer border-2 border-primary">
+                        <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${auth?.name}`} />
+                        <AvatarFallback>{auth?.name ? getInitials(auth?.name) : "U"}</AvatarFallback>
+                      </Avatar>
+                    </motion.div>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuLabel>
+                      <div className="flex flex-col space-y-1">
+                        <p className="text-sm font-medium leading-none">{auth?.name}</p>
+                        <p className="text-xs leading-none text-muted-foreground">{auth?.email}</p>
+                      </div>
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <Link href="/dashboard" className="cursor-pointer">
+                        Dashboard
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/profile" className="cursor-pointer">
+                        Profile
+                      </Link>
+                    </DropdownMenuItem>
+                    
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onClick={handlelogoutUser}
+                      className="cursor-pointer text-destructive focus:text-destructive"
+                    >
+                      <LogOut className="mr-2 h-4 w-4" />
+                      <span>Log out</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
 
                   {canCreateEvent && (
                     <Button asChild className="w-full" onClick={() => setIsMenuOpen(false)}>

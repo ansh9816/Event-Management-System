@@ -7,17 +7,12 @@ import { motion } from "framer-motion"
 import { Calendar, MapPin, DollarSign, Users, Heart, MoreVertical, Trash, Edit, Copy } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { useToast } from "@/components/ui/use-toast"
+ import { usePathname } from "next/navigation"
 import { useAuth } from "@/lib/auth/auth-provider"
-import { deleteEvent, duplicateEvent } from "@/lib/api"
+ 
 import type { Event } from "@/lib/types"
+ 
+
 
 interface EventCardProps {
   Event_title: string
@@ -41,6 +36,9 @@ interface EventCardProps {
 export default function EventCard({ event, onDelete,setFavariteId,setPendingEvent, onToggleFavorite, isFavorite = false }: EventCardProps) {
   const { auth } = useAuth()
   
+   const path = usePathname()
+
+   console.log("path",path)
   const formatDate = (dateString: string) => {
     const date = new Date(dateString)
     return date.toLocaleDateString("en-US", {
@@ -87,7 +85,8 @@ export default function EventCard({ event, onDelete,setFavariteId,setPendingEven
             }
           </Badge>
         </div>
-        <Button
+        {
+           path !=='/' && ( <Button
           variant="ghost"
           size="icon"
           className="absolute top-3 right-3 bg-white/80 backdrop-blur-sm hover:bg-white rounded-full h-8 w-8 p-1.5"
@@ -96,7 +95,8 @@ export default function EventCard({ event, onDelete,setFavariteId,setPendingEven
           <Heart
             className={`h-full w-full transition-colors ${auth?.favorate_events?.some((favid:string) => favid?._id === event._id) ? "fill-red-500 text-red-500" : "text-gray-600"}`}
           />
-        </Button>
+        </Button>)
+        }
       </div>
       <div className="p-5">
         <Link href={`/events/${event._id}`}>
@@ -118,7 +118,7 @@ export default function EventCard({ event, onDelete,setFavariteId,setPendingEven
           </div>
           <div className="flex items-center text-gray-700">
             <Users className="h-4 w-4 mr-2 text-primary" />
-            {/* <span>{event.attendees} attendees</span> */}
+            <span>{event?.attendee?.length} attendees</span>
           </div>
         </div>
         <div className="mt-5 flex items-center justify-between">

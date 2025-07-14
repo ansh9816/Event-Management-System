@@ -46,7 +46,7 @@ export default function EventDetail() {
   const { toast } = useToast()
   const router = useRouter()
 
-  const { auth, setAuth } = useAuth()
+  const { auth, refreshUser } = useAuth()
 
 
   useEffect(() => {
@@ -55,7 +55,6 @@ export default function EventDetail() {
       setIsLoading(false)
     })
   }, [params.id])
-
 
 
   const handleRegisterEvent = async (id: string) => {
@@ -67,6 +66,7 @@ export default function EventDetail() {
           title: "Event Registered",
           description: "You have successfully registered for the event.",
         })
+          await refreshUser()
         setloader(false)
       } else {
         setloader(false)
@@ -198,7 +198,7 @@ export default function EventDetail() {
 
               <Button
                 onClick={() => handleRegisterEvent(eventdata?._id)}
-                disabled={auth?.favorate_events?.some((event) => event._id === eventdata?._id)}
+                disabled={auth?.registered_attendees?.some((event) => event._id === eventdata?._id)}
                 className="w-full"
               >
                 {loader ? (
@@ -206,7 +206,7 @@ export default function EventDetail() {
                     <Loader2 className="animate-spin h-4 w-4" />
                     <span>Registering...</span>
                   </div>
-                ) : auth?.favorate_events?.some((event) => event._id === eventdata?._id) ? (
+                ) : auth?.registered_attendees?.some((event) => event._id === eventdata?._id) ? (
                   <span className="text-muted">Registered</span>
                 ) : (
                   <span className="text-primary text-white">Register</span>

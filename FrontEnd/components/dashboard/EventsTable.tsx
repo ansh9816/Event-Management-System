@@ -10,6 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { getAllEventsThunk } from "../ReduxSlices/CreateEventSlice"
 import { useAppDispatch,useAppSelector } from "@/lib/store"
 import { useAuth } from "@/lib/auth/auth-provider"
+import { deleteEvent } from "../ApiServices/ApiServices"
 import Image from "next/image"
 import {
   AlertDialog,
@@ -24,7 +25,7 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { useToast } from "@/components/ui/use-toast"
 import type { Event } from "@/lib/types"
-import { deleteEvent } from "@/lib/api"
+ 
 
 export default function EventsTable() {
   const [events, setEvents] = useState<Event[]>([])
@@ -40,12 +41,12 @@ export default function EventsTable() {
   useEffect(() => {
     dispatch(getAllEventsThunk());
   }, [dispatch,auth]);
+ 
 
+    
   
-
   const handleDelete = async () => {
     if (!selectedEvent) return
-
     try {
       await deleteEvent(selectedEvent)
       setEvents((prev) => prev.filter((event) => event.id !== selectedEvent))
@@ -53,6 +54,7 @@ export default function EventsTable() {
         title: "Event deleted",
         description: "The event has been successfully deleted.",
       })
+      dispatch(getAllEventsThunk());
     } catch (error) {
       toast({
         title: "Error",
@@ -65,10 +67,13 @@ export default function EventsTable() {
     }
   }
 
+
   const confirmDelete = (id: string) => {
-    setSelectedEvent(id)
-    setShowDeleteDialog(true)
+      setSelectedEvent(id)
+      setShowDeleteDialog(true)
   }
+
+
 
   const getStatusBadge = (date: string) => {
     const eventDate = new Date(date)

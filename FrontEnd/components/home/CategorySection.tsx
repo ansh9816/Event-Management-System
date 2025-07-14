@@ -6,26 +6,22 @@ import Image from "next/image"
 import { motion } from "framer-motion"
 import { fetchCategories } from "@/lib/api"
 import type { Category } from "@/lib/types"
+ import { getAllCategoryThunk } from "../ReduxSlices/CategorySlice"
+ import { useAppDispatch,useAppSelector } from "@/lib/store"
+import { useAuth } from "@/lib/auth/auth-provider"
 
 export default function CategorySection() {
-  const [categories, setCategories] = useState<Category[]>([])
-  const [isLoading, setIsLoading] = useState(true)
+  const dispatch = useAppDispatch();
 
-  useEffect(() => {
-    const getCategories = async () => {
-      try {
-        setIsLoading(true)
-        const data = await fetchCategories()
-        setCategories(data)
-      } catch (error) {
-        console.error("Error fetching categories:", error)
-      } finally {
-        setIsLoading(false)
-      }
-    }
+   const {auth} = useAuth();
 
-    getCategories()
-  }, [])
+    const{allevents,loading} = useAppSelector((state) => state.createEvents);
+
+   useEffect(() => {
+     dispatch(getAllCategoryThunk());
+   }, [auth]);
+
+  
 
   const container = {
     hidden: { opacity: 0 },
@@ -59,7 +55,7 @@ export default function CategorySection() {
           </p>
         </motion.div>
 
-        {isLoading ? (
+        {loading ? (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
             {[...Array(5)].map((_, index) => (
               <div key={index} className="h-40 bg-gray-200 rounded-lg animate-pulse"></div>
@@ -73,19 +69,19 @@ export default function CategorySection() {
             viewport={{ once: true }}
             className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6"
           >
-            {categories.map((category) => (
-              <motion.div key={category.id} variants={item}>
-                <Link href={`/events/category/${category.slug}`} className="block">
+            {allevents?.slice(0,4)?.map((category) => (
+              <motion.div key={category._id} variants={item}>
+                <Link href={`/events/${category._id}`} className="block">
                   <div className="relative h-40 rounded-lg overflow-hidden group">
                     <Image
-                      src={category.image || "/placeholder.svg"}
-                      alt={category.name}
+                      src={category?.image || "/placeholder.svg"}
+                      alt={category?.Category?.Category_name|| "Event Category Image"} 
                       fill
                       className="object-cover transition-transform duration-300 group-hover:scale-110"
                       sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 20vw"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-4">
-                      <h3 className="text-white font-semibold text-lg">{category.name}</h3>
+                      <h3 className="text-white font-semibold text-lg">{category?.Category?.Category_name}</h3>
                     </div>
                   </div>
                 </Link>

@@ -1,5 +1,5 @@
 import {Router} from "express"
-import { registerUser,loginUser,logoutUser, getprofile, getAllOrganizer,getAllUsers, toggleFavorite } from "../controller/User.controller.js"
+import { registerUser,loginUser,logoutUser, getprofile, getAllOrganizer,getAllUsers, toggleFavorite, EditUserProfile, refreshAccessToken } from "../controller/User.controller.js"
 import { isAuth } from "../middleware/Auth.middleware.js"
 const router = Router()
 
@@ -10,5 +10,7 @@ router.get('/getprofile',isAuth,getprofile)
 router.get('/allorganizer',getAllOrganizer)
 router.get('/get-all-users',isAuth,getAllUsers)
 router.get('/aad-favorite',isAuth,toggleFavorite)
+router.put('/update-profile',isAuth,EditUserProfile)
+router.get("/refresh-token", refreshAccessToken)
 
 export default router

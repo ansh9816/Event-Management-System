@@ -6,6 +6,7 @@ import { format } from "date-fns"
 import { Calendar, MapPin, Eye, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { useParams } from "next/navigation"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,11 +22,17 @@ import { useToast } from "@/components/ui/use-toast"
 import type { Booking } from "@/lib/types"
 import { fetchAttendeeBookings, cancelBooking } from "@/lib/api"
 import { useAuth } from "@/lib/auth/auth-provider"
+import { Loader2 } from "lucide-react"
+import { removeRegisterEvent } from "../ApiServices/ApiServices"
+
+ 
 
 export default function AttendeeBookingsTable() {
-  const { auth } = useAuth()
-  const [bookings, setBookings] = useState<Booking[]>([])
+  const { auth,refreshUser} = useAuth()
+
   const [isLoading, setIsLoading] = useState(false)
+  const [bookings, setBookings] = useState<Booking[]>([])
+  
   const [selectedBooking, setSelectedBooking] = useState<string | null>(null)
   const [showCancelDialog, setShowCancelDialog] = useState(false)
   const { toast } = useToast()
@@ -33,26 +40,32 @@ export default function AttendeeBookingsTable() {
   
 
   const handleCancel = async () => {
-    if (!selectedBooking) return
-
     try {
-      await cancelBooking(selectedBooking)
-      setBookings((prev) => prev.filter((booking) => booking.id !== selectedBooking))
-      toast({
-        title: "Booking cancelled",
-        description: "Your registration has been successfully cancelled.",
-      })
+       setIsLoading(true)
+      const response = await removeRegisterEvent(selectedBooking)
+      if (response?.data) {
+        toast({
+          title: "Booking Cancelled",
+          description: "The booking has been cancelled successfully.",
+        })
+        await refreshUser()
+        setIsLoading(false)
+      } else {
+        setIsLoading(false)
+        toast({
+          title: "Error",
+          description: "Failed to cancel the booking. Please try again.",
+        })
+      }
+      return response?.data
     } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to cancel your registration. Please try again.",
-        variant: "destructive",
-      })
-    } finally {
-      setShowCancelDialog(false)
-      setSelectedBooking(null)
+      setIsLoading(false)
+      console.log("error", error)
     }
-  }
+  } 
+
+
+  
 
   const confirmCancel = (id: string) => {
     setSelectedBooking(id)
@@ -100,7 +113,7 @@ export default function AttendeeBookingsTable() {
             </TableHeader>
             <TableBody>
               {auth?.registered_attendees?.map((booking:string) => (
-                <TableRow key={booking.id}>
+                <TableRow key={booking?._id}>
                   <TableCell className="font-medium">{booking?.Event_title}</TableCell>
                   <TableCell>
                     <div className="flex items-center">
@@ -154,7 +167,9 @@ export default function AttendeeBookingsTable() {
           <AlertDialogFooter>
             <AlertDialogCancel>Keep Registration</AlertDialogCancel>
             <AlertDialogAction onClick={handleCancel} className="bg-destructive text-destructive-foreground">
-              Cancel Registration
+               {isLoading 
+               ? <div className="flex items-center justify-center"><Loader2 className="mr-2 h-4 w-4 animate-spin" />Cancelling...</div> 
+               : <div>Remove</div>}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -54,9 +54,8 @@ export default function AdminDashboard() {
   const {auth} = useAuth()
 
    const {allevents,loading} = useAppSelector((state) => state.createEvents);
-     const {allUsers} = useAppSelector((state) => state.user);
+   const {allUsers} = useAppSelector((state) => state.user);
 
-         console.log("allUsers",allUsers)
 
        const organizer = allUsers.filter((user) => user?.role === "organizer").length
        const attendee = allUsers.filter((user) => user?.role === "attendee").length

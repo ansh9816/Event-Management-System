@@ -252,10 +252,7 @@ export default function UsersTable() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem>
-                          <Edit className="mr-2 h-4 w-4" />
-                          <span>Edit</span>
-                        </DropdownMenuItem>
+                        
                         <DropdownMenuItem
                           className="text-destructive focus:text-destructive"
                           onClick={() => confirmDelete(user?._id)}

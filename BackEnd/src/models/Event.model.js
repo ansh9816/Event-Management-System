@@ -38,6 +38,10 @@ const EventSchema = new Schema({
         type:String,
         required:true
      },
+     attendee:[{
+         type:mongoose.Schema.Types.ObjectId,
+         ref:"User"
+     }]
 },{timestamps:true  })
 
 export const Event = mongoose.model("Event",EventSchema)

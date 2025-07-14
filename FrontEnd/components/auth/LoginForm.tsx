@@ -11,10 +11,10 @@ import { Input } from "@/components/ui/input"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+ 
 import { useToast } from "@/components/ui/use-toast"
 import { useAuth } from "@/lib/auth/auth-provider"
-import {UserCheck} from "lucide-react"
+ 
 import { useAppDispatch,useAppSelector } from "@/lib/store"
 import { setloginformdata ,resetloginformdata} from "../ReduxSlices/UserSlice"
 import {Loader2} from "lucide-react"
@@ -46,7 +46,7 @@ export default function LoginForm() {
   const dispatch = useAppDispatch()
   const router = useRouter()
   const { toast } = useToast()
-  const { login } = useAuth()
+  const { refreshUser } = useAuth()
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -62,135 +62,179 @@ export default function LoginForm() {
      }
 
 
-//    const checkValidation = () => {
-//   const { email, password, } = form.getValues(); 
+    // const onSubmit = (data: FormValues) => {
+    //   dispatch(loginUserThunk(data))
+    //     .then((res) => {
+          
+    //       if (
+    //         res.type === "user/loginUserThunk/fulfilled" &&
+    //         res.payload?.statuscode === 201
+    //       ) {
+    //         toast({
+    //           title: "Login successful",
+    //           description: "You have been logged in successfully.",
+    //         });
+    //         localStorage.setItem("user", JSON.stringify(res.payload.data));
+    //         const userString = localStorage.getItem("user")
+    //            if(userString){
+    //             const user = JSON.parse(userString)
+    //             switch (user?.role) {
+    //             case  "admin":
+    //               router.push("/dashboard")
+    //               break;
+    //             case "organizer":
+    //               router.push("/dashboard");
+    //               break;
+    //             case "attendee":
+    //               router.push("/dashboard");
+    //               break;
+    //             default:
+    //               toast({
+    //                 title: "Unknown role",
+    //                 description: "This role is not recognized.",
+    //                 variant: "destructive",
+    //               });
+    //           }
+    //            }
+    //         dispatch(resetloginformdata());
+    //       } else {
+    //         // Handle rejected payload here if needed
+    //         toast({
+    //           title: "Error",
+    //           description:
+    //             res.payload ||
+    //             "Something went wrong while creating your account.",
+    //           variant: "destructive",
+    //         });
+    //       }
+    //     })
+    //     .catch((error) => {
+    //       // NOTE: This `.catch()` only catches JS/dispatch-level errors, not rejected thunk
+    //       toast({
+    //         title: "Error",
+    //         description:
+    //           error.message ||
+    //           "Something went wrong while creating your account.",
+    //         variant: "destructive",
+    //       });
+    //     });
+    // }
 
-//   if (user.email !== email) {
-//     return toast({
-//       title: "Invalid email",
-//       description: "Please enter a valid email address.",
-//       variant: "destructive",
-//     });
-//   }
 
-//   if (user.password !== password) {
-//     return toast({
-//       title: "Invalid password",
-//       description: "Please enter a valid password.",
-//       variant: "destructive",
-//     });
-//   }
 
-//   if (user.role !== role) {
-//     return toast({
-//       title: "Invalid role",
-//       description: "Please select a valid role.",
-//       variant: "destructive",
-//     });
-//   }
-//   switch (role) {
-//     case  "admin":
-//       router.push("/dashboard")
-//       break;
-//     case "organizer":
-//       router.push("/organizer");
-//       break;
-//     case "attendee":
-//       router.push("/attendee");
-//       break;
-//     default:
+//   const onSubmit = (data: FormValues) => {
+//   dispatch(loginUserThunk(data))
+//     .then((res) => {
+//       if (
+//         res.type === "user/loginUserThunk/fulfilled" &&
+//         res.payload?.statuscode === 201
+//       ) {
+//         toast({
+//           title: "Login successful",
+//           description: "You have been logged in successfully.",
+//         });
+
+//         const { user, accessToken } = res.payload.data;
+
+        
+//         localStorage.setItem("accessToken", accessToken);
+
+//         // ✅ Optional: also store user if needed
+//         localStorage.setItem("user", JSON.stringify(user));
+
+//         // ✅ Navigate based on role
+//         switch (user?.role) {
+//           case "admin":
+//           case "organizer":
+//           case "attendee":
+//             router.push("/dashboard");
+//             break;
+//           default:
+//             toast({
+//               title: "Unknown role",
+//               description: "This role is not recognized.",
+//               variant: "destructive",
+//             });
+//         }
+
+//         dispatch(resetloginformdata());
+//       } else {
+//         toast({
+//           title: "Login Failed",
+//           description:
+//             res.payload?.message ||
+//             "Something went wrong while logging in.",
+//           variant: "destructive",
+//         });
+//       }
+//     })
+//     .catch((error) => {
 //       toast({
-//         title: "Unknown role",
-//         description: "This role is not recognized.",
+//         title: "Error",
+//         description:
+//           error.message || "Something went wrong during login.",
 //         variant: "destructive",
 //       });
-//   }
+//     });
 // };
 
-  
-  // const onSubmit = async (data: FormValues) => {
-  //   setIsLoading(true)
-  //   try {
-  //     // await login(data.email, data.password)
-
-  //     checkValidation()
-      
-  //     toast({
-  //       title: "Login successful",
-  //       description: "You have been logged in successfully.",
-  //     })
-  //     router.push("/dashboard")
-  //   } catch (error) {
-  //     toast({
-  //       title: "Login failed",
-  //       description: "Invalid email or password. Please try again.",
-  //       variant: "destructive",
-  //     })
-  //   } finally {
-  //     setIsLoading(false)
-  //   }
-  // }
 
 
-    const onSubmit = (data: FormValues) => {
-      dispatch(loginUserThunk(data))
-        .then((res) => {
-          // Make sure it's fulfilled and has payload
-          if (
-            res.type === "user/loginUserThunk/fulfilled" &&
-            res.payload?.statuscode === 201
-          ) {
-            toast({
-              title: "Login successful",
-              description: "You have been logged in successfully.",
-            });
-           localStorage.setItem("user", JSON.stringify(res.payload.data));
-            const userString = localStorage.getItem("user")
-               if(userString){
-                const user = JSON.parse(userString)
+const onSubmit = async (data: FormValues) => {
+  try {
+    const res = await dispatch(loginUserThunk(data)).unwrap();
 
-                 console.log("organizer",user)
-                switch (user?.role) {
-                case  "admin":
-                  router.push("/dashboard")
-                  break;
-                case "organizer":
-                  router.push("/dashboard");
-                  break;
-                case "attendee":
-                  router.push("/dashboard");
-                  break;
-                default:
-                  toast({
-                    title: "Unknown role",
-                    description: "This role is not recognized.",
-                    variant: "destructive",
-                  });
-              }
-               }
-            dispatch(resetloginformdata());
-          } else {
-            // Handle rejected payload here if needed
-            toast({
-              title: "Error",
-              description:
-                res.payload ||
-                "Something went wrong while creating your account.",
-              variant: "destructive",
-            });
-          }
-        })
-        .catch((error) => {
-          // NOTE: This `.catch()` only catches JS/dispatch-level errors, not rejected thunk
+     
+    if (res?.statuscode === 201) {
+      toast({
+        title: "Login successful",
+        description: "You have been logged in successfully.",
+      });
+       
+       await refreshUser()
+      const { user, accessToken } = res.data;
+
+      console.log(user, accessToken);
+
+      // ✅ Store token and user
+      localStorage.setItem("accessToken", accessToken);
+      localStorage.setItem("user", JSON.stringify(user));
+
+      // ✅ Navigate based on role
+      switch (user?.role) {
+        case "admin":
+        case "organizer":
+        case "attendee":
+          router.push("/dashboard");
+          break;
+        default:
           toast({
-            title: "Error",
-            description:
-              error.message ||
-              "Something went wrong while creating your account.",
+            title: "Unknown role",
+            description: "This role is not recognized.",
             variant: "destructive",
           });
-        });
+      }
+
+      dispatch(resetloginformdata());
+    } else {
+      toast({
+        title: "Login Failed",
+        description:
+          res.message || "Something went wrong while logging in.",
+        variant: "destructive",
+      });
     }
+  } catch (error: any) {
+    toast({
+      title: "Error",
+      description:
+        error?.message || "Something went wrong during login.",
+      variant: "destructive",
+    });
+  }
+};
+
+
 
   const fillCredentials = (role: string) => {
     if (role === "admin") {
@@ -283,30 +327,7 @@ export default function LoginForm() {
                   )}
                 />
 
-            {/* <FormField
-            control={form.control}
-            name="role"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="flex items-center">
-                  <UserCheck className="mr-2 h-4 w-4 text-primary" />I am registering as
-                </FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                  <FormControl>
-                    <SelectTrigger className="border-gray-300 focus-visible:ring-primary">
-                      <SelectValue placeholder="Select your role" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="admin">Admin</SelectItem>
-                    <SelectItem value="attendee">Attendee (Join Events)</SelectItem>
-                    <SelectItem value="organizer">Organizer (Host Events)</SelectItem>
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          /> */}
+            
                 <Button 
                 type="submit" 
                 className="w-full flex justify-center items-center bg-primary " disabled={loading}>

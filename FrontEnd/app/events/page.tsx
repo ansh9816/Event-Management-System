@@ -121,6 +121,8 @@ useEffect(() => {
         });
       }
     } catch (err) {
+
+        console.log("err", err)
       toast({
         title: "Error",
         description:
