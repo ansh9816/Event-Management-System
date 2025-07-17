@@ -242,6 +242,44 @@ export const getAllCategory = async () => {
       }
    }
 
+   // =====================Verify Otp ========================
+
+     export const VerifyOtp = (formData: any) => {
+      try {
+         const response = postData("/user/verify-otp", formData,)
+         return response
+      } catch (error) {
+         throw error
+      }
+   }
+
+   
+    export const resendOtp = (formData: any)=>{
+      try {
+         const response = postData("/user/resend-otp", formData,)
+         return response
+      } catch (error) {
+         throw error
+      }
+    }
+
+    export const EmailVarification = (formData: any)=>{
+      try {
+         const response = postData("/user/verify-email", formData,)
+         return response
+      } catch (error) {
+         throw error
+      }
+    }
+
+    export const resetPassword = (formData: any)=>{
+      try {
+         const response = postData("/user/reset-password", formData,)
+         return response
+      } catch (error) {
+         throw error
+      }
+    }
 
 
 

@@ -7,6 +7,7 @@ import Footer from "@/components/layout/Footer"
 import { Toaster } from "@/components/ui/toaster"
 import { AuthProvider } from "@/lib/auth/auth-provider"
 import StoreProvider from "@/components/provider/storeprovider"
+import LayoutShell from "@/components/LayoutShell/LayOutShell"
  
 const poppins = Poppins({
   subsets: ["latin"],
@@ -30,15 +31,15 @@ export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
-}>) {
+}>)
+  
+{
   return (
     <html lang="en">
       <body className={`${poppins.variable} ${satisfy.variable} font-poppins`}>
          <StoreProvider> 
             <AuthProvider>
-          <Navbar />
-          <main className="min-h-screen">{children}</main>
-          <Footer />
+              <LayoutShell>{children}</LayoutShell>
           <Toaster />
         </AuthProvider>
         </StoreProvider>

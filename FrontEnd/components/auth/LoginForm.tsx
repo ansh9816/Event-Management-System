@@ -11,37 +11,41 @@ import { Input } from "@/components/ui/input"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
- 
+import OtpModel from "../Otp/Otp"
+import ForgetPasswordModal from "../forgetpassword/forgetPassword"
+
+
 import { useToast } from "@/components/ui/use-toast"
 import { useAuth } from "@/lib/auth/auth-provider"
- 
-import { useAppDispatch,useAppSelector } from "@/lib/store"
-import { setloginformdata ,resetloginformdata} from "../ReduxSlices/UserSlice"
-import {Loader2} from "lucide-react"
+
+import { useAppDispatch, useAppSelector } from "@/lib/store"
+import { setloginformdata, resetloginformdata, resetFormData } from "../ReduxSlices/UserSlice"
+import { Loader2 } from "lucide-react"
 import { loginUserThunk } from "../ReduxSlices/UserSlice"
- 
+import { set } from "date-fns"
+
 const formSchema = z.object({
   email: z.string().email({
     message: "Please enter a valid email address.",
   }),
-  password: z.string().min(6, {
-    message: "Password must be at least 6 characters.",
+  password: z.string().min(4, {
+    message: "Password must be at least 4 characters.",
   }),
-   
+
 })
 
- 
+
 
 
 type FormValues = z.infer<typeof formSchema>
 
 export default function LoginForm() {
   const [isLoading, setIsLoading] = useState(false)
+  const { loginformdata, loading } = useAppSelector((state) => state.user)
+  const [openotpModel, setopenotpModel] = useState(false)
 
-  const {loginformdata,loading} = useAppSelector((state) => state.user)
+  const [openforgetPasswordModal, setopenforgetPasswordModal] = useState(false)
 
-   
-   
 
   const dispatch = useAppDispatch()
   const router = useRouter()
@@ -51,270 +55,292 @@ export default function LoginForm() {
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      email:  loginformdata.email,
+      email: loginformdata.email,
       password: loginformdata.password,
     },
   })
-   
-     const handleloginFormChange = (field: string, value: string) => {
-       form.setValue(field, value);
-       dispatch(setloginformdata({ [field]: value }));
-     }
+
+  const handleloginFormChange = (field: string, value: string) => {
+    form.setValue(field, value);
+    dispatch(setloginformdata({ [field]: value }));
+  }
 
 
-    // const onSubmit = (data: FormValues) => {
-    //   dispatch(loginUserThunk(data))
-    //     .then((res) => {
-          
-    //       if (
-    //         res.type === "user/loginUserThunk/fulfilled" &&
-    //         res.payload?.statuscode === 201
-    //       ) {
-    //         toast({
-    //           title: "Login successful",
-    //           description: "You have been logged in successfully.",
-    //         });
-    //         localStorage.setItem("user", JSON.stringify(res.payload.data));
-    //         const userString = localStorage.getItem("user")
-    //            if(userString){
-    //             const user = JSON.parse(userString)
-    //             switch (user?.role) {
-    //             case  "admin":
-    //               router.push("/dashboard")
-    //               break;
-    //             case "organizer":
-    //               router.push("/dashboard");
-    //               break;
-    //             case "attendee":
-    //               router.push("/dashboard");
-    //               break;
-    //             default:
-    //               toast({
-    //                 title: "Unknown role",
-    //                 description: "This role is not recognized.",
-    //                 variant: "destructive",
-    //               });
-    //           }
-    //            }
-    //         dispatch(resetloginformdata());
-    //       } else {
-    //         // Handle rejected payload here if needed
-    //         toast({
-    //           title: "Error",
-    //           description:
-    //             res.payload ||
-    //             "Something went wrong while creating your account.",
-    //           variant: "destructive",
-    //         });
-    //       }
-    //     })
-    //     .catch((error) => {
-    //       // NOTE: This `.catch()` only catches JS/dispatch-level errors, not rejected thunk
-    //       toast({
-    //         title: "Error",
-    //         description:
-    //           error.message ||
-    //           "Something went wrong while creating your account.",
-    //         variant: "destructive",
-    //       });
-    //     });
-    // }
+  // const onSubmit = (data: FormValues) => {
+  //   dispatch(loginUserThunk(data))
+  //     .then((res) => {
+
+  //       if (
+  //         res.type === "user/loginUserThunk/fulfilled" &&
+  //         res.payload?.statuscode === 201
+  //       ) {
+  //         toast({
+  //           title: "Login successful",
+  //           description: "You have been logged in successfully.",
+  //         });
+  //         localStorage.setItem("user", JSON.stringify(res.payload.data));
+  //         const userString = localStorage.getItem("user")
+  //            if(userString){
+  //             const user = JSON.parse(userString)
+  //             switch (user?.role) {
+  //             case  "admin":
+  //               router.push("/dashboard")
+  //               break;
+  //             case "organizer":
+  //               router.push("/dashboard");
+  //               break;
+  //             case "attendee":
+  //               router.push("/dashboard");
+  //               break;
+  //             default:
+  //               toast({
+  //                 title: "Unknown role",
+  //                 description: "This role is not recognized.",
+  //                 variant: "destructive",
+  //               });
+  //           }
+  //            }
+  //         dispatch(resetloginformdata());
+  //       } else {
+  //         // Handle rejected payload here if needed
+  //         toast({
+  //           title: "Error",
+  //           description:
+  //             res.payload ||
+  //             "Something went wrong while creating your account.",
+  //           variant: "destructive",
+  //         });
+  //       }
+  //     })
+  //     .catch((error) => {
+  //       // NOTE: This `.catch()` only catches JS/dispatch-level errors, not rejected thunk
+  //       toast({
+  //         title: "Error",
+  //         description:
+  //           error.message ||
+  //           "Something went wrong while creating your account.",
+  //         variant: "destructive",
+  //       });
+  //     });
+  // }
 
 
 
-//   const onSubmit = (data: FormValues) => {
-//   dispatch(loginUserThunk(data))
-//     .then((res) => {
-//       if (
-//         res.type === "user/loginUserThunk/fulfilled" &&
-//         res.payload?.statuscode === 201
-//       ) {
-//         toast({
-//           title: "Login successful",
-//           description: "You have been logged in successfully.",
-//         });
+  //   const onSubmit = (data: FormValues) => {
+  //   dispatch(loginUserThunk(data))
+  //     .then((res) => {
+  //       if (
+  //         res.type === "user/loginUserThunk/fulfilled" &&
+  //         res.payload?.statuscode === 201
+  //       ) {
+  //         toast({
+  //           title: "Login successful",
+  //           description: "You have been logged in successfully.",
+  //         });
 
-//         const { user, accessToken } = res.payload.data;
+  //         const { user, accessToken } = res.payload.data;
 
+
+  //         localStorage.setItem("accessToken", accessToken);
+
+  //         // ✅ Optional: also store user if needed
+  //         localStorage.setItem("user", JSON.stringify(user));
+
+  //         // ✅ Navigate based on role
+  //         switch (user?.role) {
+  //           case "admin":
+  //           case "organizer":
+  //           case "attendee":
+  //             router.push("/dashboard");
+  //             break;
+  //           default:
+  //             toast({
+  //               title: "Unknown role",
+  //               description: "This role is not recognized.",
+  //               variant: "destructive",
+  //             });
+  //         }
+
+  //         dispatch(resetloginformdata());
+  //       } else {
+  //         toast({
+  //           title: "Login Failed",
+  //           description:
+  //             res.payload?.message ||
+  //             "Something went wrong while logging in.",
+  //           variant: "destructive",
+  //         });
+  //       }
+  //     })
+  //     .catch((error) => {
+  //       toast({
+  //         title: "Error",
+  //         description:
+  //           error.message || "Something went wrong during login.",
+  //         variant: "destructive",
+  //       });
+  //     });
+  // };
+
+
+
+  //  await refreshUser()
+  //       const { user, accessToken } = res.data;
+
+  //       console.log(user, accessToken);
+
+  //       // ✅ Store token and user
+  //       localStorage.setItem("accessToken", accessToken);
+  //       localStorage.setItem("user", JSON.stringify(user));
+
+  //       // ✅ Navigate based on role
+  //       switch (user?.role) {
+  //         case "admin":
+  //         case "organizer":
+  //         case "attendee":
+  //           router.push("/dashboard");
+  //           break;
+  //         default:
+  //           toast({
+  //             title: "Unknown role",
+  //             description: "This role is not recognized.",
+  //             variant: "destructive",
+  //           });
+  //       }
+
+  //       dispatch(resetloginformdata());
+
+  const HandleCloseOtpModel = () => {
+    setopenotpModel(false)
+  }
+
+  const HandleCloseForgetPasswordModel = () => {
+    setopenforgetPasswordModal(false)
+  }
+
+  const onSubmit = async (data: FormValues) => {
+    try {
+      const res = await dispatch(loginUserThunk(data)).unwrap();
         
-//         localStorage.setItem("accessToken", accessToken);
-
-//         // ✅ Optional: also store user if needed
-//         localStorage.setItem("user", JSON.stringify(user));
-
-//         // ✅ Navigate based on role
-//         switch (user?.role) {
-//           case "admin":
-//           case "organizer":
-//           case "attendee":
-//             router.push("/dashboard");
-//             break;
-//           default:
-//             toast({
-//               title: "Unknown role",
-//               description: "This role is not recognized.",
-//               variant: "destructive",
-//             });
-//         }
-
-//         dispatch(resetloginformdata());
-//       } else {
-//         toast({
-//           title: "Login Failed",
-//           description:
-//             res.payload?.message ||
-//             "Something went wrong while logging in.",
-//           variant: "destructive",
-//         });
-//       }
-//     })
-//     .catch((error) => {
-//       toast({
-//         title: "Error",
-//         description:
-//           error.message || "Something went wrong during login.",
-//         variant: "destructive",
-//       });
-//     });
-// };
-
-
-
-const onSubmit = async (data: FormValues) => {
-  try {
-    const res = await dispatch(loginUserThunk(data)).unwrap();
-
-     
-    if (res?.statuscode === 201) {
-      toast({
-        title: "Login successful",
-        description: "You have been logged in successfully.",
-      });
-       
-       await refreshUser()
-      const { user, accessToken } = res.data;
-
-      console.log(user, accessToken);
-
-      // ✅ Store token and user
-      localStorage.setItem("accessToken", accessToken);
-      localStorage.setItem("user", JSON.stringify(user));
-
-      // ✅ Navigate based on role
-      switch (user?.role) {
-        case "admin":
-        case "organizer":
-        case "attendee":
-          router.push("/dashboard");
-          break;
-        default:
-          toast({
-            title: "Unknown role",
-            description: "This role is not recognized.",
-            variant: "destructive",
-          });
+      if (res?.statuscode === 200) {
+        toast({
+          title: "OTP Sent Successfully",
+          description:
+            res?.message || "An OTP has been sent to your email. Please verify to continue.",
+        });
+        localStorage.setItem("user", JSON.stringify(res?.data));
+        setopenotpModel(true);
+        dispatch(resetFormData())
+      } else {
+          
+        setopenotpModel(false);
+        toast({
+          title: "Login Failed",
+          description:
+            res.message || "Something went wrong while logging in.",
+          variant: "destructive",
+        });
       }
 
-      dispatch(resetloginformdata());
-    } else {
+    } catch (error: any) {
+       console.log("error",error)
+      setopenotpModel(false)
       toast({
-        title: "Login Failed",
+        title: "Error",
         description:
-          res.message || "Something went wrong while logging in.",
+           error || "Something went wrong during login.",
         variant: "destructive",
       });
     }
-  } catch (error: any) {
-    toast({
-      title: "Error",
-      description:
-        error?.message || "Something went wrong during login.",
-      variant: "destructive",
-    });
-  }
-};
+  };
+
+
 
 
   return (
-    <Card className="w-full">
-      <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl text-center">Login to EventHub</CardTitle>
-        <CardDescription className="text-center">Enter your credentials to access your account</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Tabs defaultValue="login" className="w-full">
-          <TabsContent value="login" className="space-y-4">
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <FormField
-                  control={form.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Email</FormLabel>
-                      <FormControl>
-                        <Input
-                         placeholder="your.email@example.com"
-                          {...field}
-                           onChange={(e) => {
+    <>
+      {openotpModel && <OtpModel openotpModel={openotpModel} HandleCloseOtpModel={HandleCloseOtpModel} />}
+      {openforgetPasswordModal && <ForgetPasswordModal openforgetPasswordModal={openforgetPasswordModal} HandleCloseForgetPasswordModel={HandleCloseForgetPasswordModel} />}
+      <Card className="w-full">
+        <CardHeader className="space-y-1">
+          <CardTitle className="text-2xl text-center">Login to EventHub</CardTitle>
+          <CardDescription className="text-center">Enter your credentials to access your account</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Tabs defaultValue="login" className="w-full">
+            <TabsContent value="login" className="space-y-4">
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Email</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="your.email@example.com"
+                            {...field}
+                            onChange={(e) => {
                               field.onChange(e);
                               handleloginFormChange("email", e.target.value);
-                           }}
+                            }}
                           />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Password</FormLabel>
-                      <FormControl>
-                        <Input 
-                        type="password" 
-                        placeholder="••••••••" {...field} 
-                        onChange={(e) => {
-                          field.onChange(e);
-                          handleloginFormChange("password", e.target.value);
-                        }}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-            
-                <Button 
-                type="submit" 
-                className="w-full flex justify-center items-center bg-primary " disabled={loading}>
-                  {loading ?  <div className="flex items-center justify-center gap-1">
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                     <span>loading...</span>
-                  </div> : "Login"}
-                </Button>
-
-              </form>
-            </Form>
-          </TabsContent>
-        </Tabs>
-      </CardContent>
-      <CardFooter className="flex flex-col space-y-4">
-        <div className="text-sm text-center text-muted-foreground">
-          <Link href="/forgot-password" className="text-primary hover:underline">
-            Forgot password?
-          </Link>
-        </div>
-        <div className="text-sm text-center text-muted-foreground">
-          Don&apos;t have an account?{" "}
-          <Link href="/register" className="text-primary hover:underline">
-            Register
-          </Link>
-        </div>
-      </CardFooter>
-    </Card>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Password</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="password"
+                            placeholder="••••••••" {...field}
+                            onChange={(e) => {
+                              field.onChange(e);
+                              handleloginFormChange("password", e.target.value);
+                            }}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button
+                    type="submit"
+                    className="w-full flex justify-center items-center bg-primary "
+                    disabled={loading}>
+                    {loading ? <div className="flex items-center justify-center gap-1">
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <span>loading...</span>
+                    </div> : "Login"}
+                  </Button>
+                </form>
+              </Form>
+            </TabsContent>
+          </Tabs>
+        </CardContent>
+        <CardFooter className="flex flex-col space-y-4">
+          <div className="text-sm text-center text-muted-foreground">
+            <Link
+              onClick={() => setopenforgetPasswordModal(true)}
+              href="#" className="text-primary hover:underline">
+              Forgot password?
+            </Link>
+          </div>
+          <div className="text-sm text-center text-muted-foreground">
+            Don&apos;t have an account?{" "}
+            <Link href="/register" className="text-primary hover:underline">
+              Register
+            </Link>
+          </div>
+        </CardFooter>
+      </Card>
+    </>
   )
 }

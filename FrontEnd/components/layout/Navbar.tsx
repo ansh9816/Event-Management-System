@@ -68,8 +68,7 @@ export default function Navbar() {
 
     const handlelogoutUser = async ()=>{
          const response = await dispatch(logoutUserThunk())
-             console.log("response",response)
-         if(response?.meta.requestStatus === "fulfilled"){
+         if(response?.payload?.statuscode==201){
 
           toast({
             title: "Logout Successful",

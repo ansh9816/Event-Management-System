@@ -230,48 +230,21 @@ export default function SuperAdminDashboard({ adminInfo, onLogout }: SuperAdminD
               className="flex items-center gap-3 px-3 py-3 text-sm font-medium text-blue-600 bg-blue-50 font-poppins"
             >
               <Users className="h-4 w-4" />
-              Admin Management
+               Admin Management
             </a>
-            <a
-              href="#"
-              className="flex items-center gap-3 px-3 py-3 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-poppins"
-            >
-              <CreditCard className="h-4 w-4" />
-              Billing & Payments
-            </a>
-            <a
-              href="#"
-              className="flex items-center gap-3 px-3 py-3 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-poppins"
-            >
-              <TrendingUp className="h-4 w-4" />
-              Analytics
-            </a>
-            <a
-              href="#"
-              className="flex items-center gap-3 px-3 py-3 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-poppins"
-            >
-              <Settings className="h-4 w-4" />
-              Settings
-            </a>
+             
+              
           </nav>
 
           {/* Admin Info & Logout */}
           <div className="absolute bottom-4 left-4 right-4 space-y-3">
-            <div className="p-3 bg-gray-50">
-              <div className="flex items-center gap-2">
-                <User className="h-4 w-4 text-gray-600" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 truncate font-poppins">{adminInfo.name}</p>
-                  <p className="text-xs text-gray-500 truncate font-inter">{adminInfo.email}</p>
-                </div>
-              </div>
-            </div>
+            
             <Button
               onClick={handleLogout}
               variant="outline"
               className="justify-start bg-transparent hover:bg-red-50 hover:text-red-600 font-poppins px-3 py-2"
             >
-              <LogOut className="h-4 w-4 mr-2" />
+              <LogOut className="h-4 w-4  w-full" />
               Logout
             </Button>
           </div>
