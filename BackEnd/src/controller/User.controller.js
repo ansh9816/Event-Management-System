@@ -5,18 +5,20 @@ import ApiError from "../utils/ApiError/ApiError.js";
 import bcrypt from "bcrypt";
 import { createAccessToken } from "../utils/AccessToken/AccessToken.js";
 import { createRefreshToken } from "../utils/RefreshToken/RefreshToken.js";
+import { generateOTP } from "../utils/GenrateOtp/genrateOtp.js";
+import { sendOtpToMail } from "../utils/Nodemailer/NodeMailer.js";
 
 export const registerUser = asynchandler(async (req, res) => {
   try {
     const { name, email, password, role } = req.body;
 
     if (!name || !email || !password || !role) {
-      throw new ApiError(400,"All fields are required",);
+      throw new ApiError(400, "All fields are required");
     }
 
     const userExistsOrNot = await User.findOne({ email: email });
     if (userExistsOrNot) {
-      throw new ApiError(400,"User already exist",);
+      throw new ApiError(400, "User already exist");
     }
 
     const hashPassword = await bcrypt.hash(password, 10);
@@ -30,21 +32,25 @@ export const registerUser = asynchandler(async (req, res) => {
       .status(201)
       .json(new ApiResponse(201, user, "User created successfully"));
   } catch (error) {
-    throw new ApiError(400,error.message);
+    throw new ApiError(400, error.message);
   }
 });
 
 export const getAllOrganizer = asynchandler(async (req, res) => {
-          try {
-             const getAllOrganizer = await User.find({ role: "organizer" }); 
-             if(!getAllOrganizer){
-                throw new ApiError(400,"Organizer not found");
-             }
-             return res.status(201).json(new ApiResponse(201,getAllOrganizer,"Organizer found successfully"));
-          } catch (error) {
-            throw new ApiError(400,error.message);
-          }
-})
+  try {
+    const getAllOrganizer = await User.find({ role: "organizer" });
+    if (!getAllOrganizer) {
+      throw new ApiError(400, "Organizer not found");
+    }
+    return res
+      .status(201)
+      .json(
+        new ApiResponse(201, getAllOrganizer, "Organizer found successfully")
+      );
+  } catch (error) {
+    throw new ApiError(400, error.message);
+  }
+});
 
 // export const loginUser = asynchandler(async (req, res) => {
 //   try {
@@ -66,7 +72,6 @@ export const getAllOrganizer = asynchandler(async (req, res) => {
 
 //     const acessToken = createAccessToken(user);
 //     const refreshToken = createRefreshToken(user);
-
 
 //     res.cookie("acessToken", acessToken, {
 //       httpOnly: true,
@@ -90,50 +95,126 @@ export const getAllOrganizer = asynchandler(async (req, res) => {
 //   }
 // });
 
+// export const loginUser = asynchandler(async (req, res) => {
+//   try {
+//     const { email, password } = req.body;
+
+//     if (!email || !password) {
+//       throw new ApiError(400, "All fields are required");
+//     }
+
+//     const user = await User.findOne({ email });
+//     if (!user) {
+//       throw new ApiError(404, "User not found");
+//     }
+
+//     if (user.role == "super Admin") {
+//       if (password !== user.password)
+//         throw new ApiError(400, "Invalid password");
+//     } else {
+//       const isPasswordMatch = await bcrypt.compare(password, user.password);
+//       if (!isPasswordMatch) {
+//         throw new ApiError(400, "Incorrect password");
+//       }
+//     }
+
+//     user.otp = otp;
+//     user.otpExpiry = expiry;
+//     await user.save();
+
+//     //  Send OTP via mail
+//     await sendOtpToMail({
+//       email: user.email,
+//       subject: "Your OTP for Event Login",
+//       message: `Dear user, your OTP for login is: ${otp}. It is valid for 5 minutes.`,
+//       otp,
+//     });
+
+//     return res
+//       .status(200)
+//       .json(new ApiResponse(200, { email }, "OTP sent successfully to email"));
+
+//   } catch (error) {
+//     throw new ApiError(400, error.message);
+//   }
+// });
 
 
-export const loginUser = asynchandler(async (req, res) => {
+  export const loginUser = asynchandler(async (req, res) => {
   try {
     const { email, password } = req.body;
 
+    // 1️ Validate input
     if (!email || !password) {
       throw new ApiError(400, "All fields are required");
     }
 
+    // 2️ Find user
     const user = await User.findOne({ email });
     if (!user) {
       throw new ApiError(404, "User not found");
     }
 
-    const isPasswordMatch = await bcrypt.compare(password, user.password);
-    if (!isPasswordMatch) {
-      throw new ApiError(400, "Incorrect password");
+    // 3️ Check password
+    if (user.role === "super Admin") {
+      if (password !== user.password) {
+        throw new ApiError(400, "Invalid password");
+      }
+    } else {
+      // For regular users: hashed password check
+      const isPasswordMatch = await bcrypt.compare(password, user.password);
+      if (!isPasswordMatch) {
+        throw new ApiError(400, "Incorrect password");
+      }
     }
 
-    const accessToken = createAccessToken(user);
+    // 4️ Generate OTP
+    const otp = generateOTP();
+    const expiry = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes from now
+
+    user.otp = otp;
+    user.otpExpiry = expiry;
+    await user.save();
+
+    // 5️ Send OTP email
+    await sendOtpToMail({
+      email: user.email,
+      subject: "Your OTP for Event Login",
+      message: `Dear user, your OTP for login is: ${otp}. It is valid for 5 minutes.`,
+      otp,
+    });
+
+     const acessToken = createAccessToken(user);
     const refreshToken = createRefreshToken(user);
 
-    // ✅ Set refresh token in HttpOnly cookie
+    res.cookie("acessToken", acessToken, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "none",
+      maxAge: 24 * 60 * 60 * 1000,
+    });
+
     res.cookie("refreshToken", refreshToken, {
       httpOnly: true,
       secure: true,
       sameSite: "none",
-      maxAge: 24 * 60 * 60 * 1000, // 1 day
+     maxAge: 24 * 60 * 60 * 1000,
     });
 
-    
-
-    return res.status(201).json(
-      new ApiResponse(201, { user, accessToken }, "User logged in successfully")
+    // 6️ Respond
+    return res.status(200).json(
+      new ApiResponse(200, { email }, "OTP sent successfully to your email")
     );
+
   } catch (error) {
     throw new ApiError(400, error.message);
   }
 });
 
+
 export const logoutUser = asynchandler(async (req, res) => {
   try {
-    res.clearCookie("refreshToken",{
+    res.clearCookie("refreshToken", {
       httpOnly: true,
       secure: true,
       sameSite: "none",
@@ -146,23 +227,24 @@ export const logoutUser = asynchandler(async (req, res) => {
   }
 });
 
-
-
-
 export const getprofile = asynchandler(async (req, res) => {
   try {
     const user = req.user;
-    const authenticatedUser = await User.findById(user._id).populate({
-      path:"favorate_events",
-      populate :[
-         {path:"Category"},
-         {path:"Organizer"}
-      ]
-      
-    }).populate("registered_attendees")
+    const authenticatedUser = await User.findById(user._id)
+      .populate({
+        path: "favorate_events",
+        populate: [{ path: "Category" }, { path: "Organizer" }],
+      })
+      .populate("registered_attendees");
     return res
       .status(200)
-      .json(new ApiResponse(201, authenticatedUser, "User profile fetched successfully"));
+      .json(
+        new ApiResponse(
+          201,
+          authenticatedUser,
+          "User profile fetched successfully"
+        )
+      );
   } catch (error) {
     throw new ApiError(400, error.message);
   }
@@ -170,17 +252,18 @@ export const getprofile = asynchandler(async (req, res) => {
 
 export const getAllUsers = asynchandler(async (req, res) => {
   try {
-     const user = req.user;
-     if(user.role !== "admin"){
-      throw new ApiError(400,"You are not authorized to access this route");
-     }
-     const getAllUsers = await User.find();
-     return res.status(201).json(new ApiResponse(201,getAllUsers,"Users fetched successfully"));
+    const user = req.user;
+    if (user.role !== "admin") {
+      throw new ApiError(400, "You are not authorized to access this route");
+    }
+    const getAllUsers = await User.find();
+    return res
+      .status(201)
+      .json(new ApiResponse(201, getAllUsers, "Users fetched successfully"));
   } catch (error) {
-     throw new  ApiError(400,error.message);
+    throw new ApiError(400, error.message);
   }
-})
-
+});
 
 export const toggleFavorite = asynchandler(async (req, res) => {
   try {
@@ -219,30 +302,40 @@ export const toggleFavorite = asynchandler(async (req, res) => {
       ).populate({ path: "favorate_events" });
     }
 
-    return res.status(200).json(
-      new ApiResponse(
-        200,
-        updatedUser,
-        alreadyFavorited ? "Event removed from favorites" : "Event added to favorites"
-      )
-    );
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(
+          200,
+          updatedUser,
+          alreadyFavorited
+            ? "Event removed from favorites"
+            : "Event added to favorites"
+        )
+      );
   } catch (error) {
     throw new ApiError(400, error.message);
   }
 });
 
-
 export const EditUserProfile = asynchandler(async (req, res) => {
-        try {
-          const {name,email,password} = req.body;
-          const user = req.user;
-          const updatedUser = await User.findByIdAndUpdate(user._id,{name,email,password},{new:true});
-          return res.status(200).json(new ApiResponse(200,updatedUser,"User profile updated successfully"));
-        } catch (error) {
-           throw new ApiError(400,error.message);
-        }
-})
-
+  try {
+    const { name, email, password } = req.body;
+    const user = req.user;
+    const updatedUser = await User.findByIdAndUpdate(
+      user._id,
+      { name, email, password },
+      { new: true }
+    );
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(200, updatedUser, "User profile updated successfully")
+      );
+  } catch (error) {
+    throw new ApiError(400, error.message);
+  }
+});
 
 export const refreshAccessToken = asynchandler(async (req, res) => {
   const token = req.cookies.refreshToken;
@@ -261,16 +354,113 @@ export const refreshAccessToken = asynchandler(async (req, res) => {
 
     const newAccessToken = createAccessToken(user);
 
-    return res.status(200).json(
-      new ApiResponse(200, { accessToken: newAccessToken }, "Access token refreshed")
-    );
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(
+          200,
+          { accessToken: newAccessToken },
+          "Access token refreshed"
+        )
+      );
   } catch (err) {
     throw new ApiError(401, "Invalid or expired refresh token");
   }
 });
 
+// export const loginSuperAdmin = asynchandler(async (req, res) => {
+//   try {
+//     const { email, password } = req.body;
 
+//     console.log(email, password);
 
+//     if (!email || !password) {
+//       throw new ApiError(400, "All fields are required");
+//     }
 
+//     const user = await User.findOne({ email });
 
- 
+//     if (!user) throw new ApiError(400, "User not found");
+//     if (password !== user.password) throw new ApiError(400, "Invalid password");
+
+//     //  Generate OTP & expiry
+//     const otp = generateOTP();
+//     const expiry = new Date(Date.now() + 5 * 60 * 1000); // 5 min
+
+//     user.otp = otp;
+//     user.otpExpiry = expiry;
+//     await user.save();
+
+//     //  Send OTP via mail
+//     await sendOtpToMail({
+//       email: user.email,
+//       subject: "Your OTP for Event Login",
+//       message: `Dear user, your OTP for login is: ${otp}. It is valid for 5 minutes.`,
+//       otp,
+//     });
+
+//     return res
+//       .status(200)
+//       .json(new ApiResponse(200, { email }, "OTP sent successfully to email"));
+//   } catch (error) {
+//     throw new ApiError(400, error.message);
+//   }
+// });
+
+export const verifyOtp = asynchandler(async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+    const user = await User.findOne({ email });
+
+    if (!user) throw new ApiError(400, "User not found");
+    if (
+      user.otp !== otp ||
+      !user.otpExpiry ||
+      new Date(user.otpExpiry).getTime() < Date.now()
+    ) {
+      throw new ApiError(400, "Invalid or expired OTP");
+    }
+
+    //  OTP is valid
+    user.otp = null;
+    user.otpExpiry = null;
+    await user.save();
+
+    const accessToken = createAccessToken(user);
+    return res
+      .status(200)
+      .json(new ApiResponse(200, {user, accessToken }, "Login successful"));
+  } catch (error) {
+    throw new ApiError(400, error.message);
+  }
+});
+
+export const resendOtp = asynchandler(async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      throw new ApiError(400, "Email is required");
+    }
+
+    const user = await User.findOne({ email });
+    if (!user) {
+      throw new ApiError(404, "User not found");
+    }
+
+    const otp = generateOTP();
+    const expiry = new Date(Date.now() + 5 * 60 * 1000); // 5 min
+
+    user.otp = otp;
+    user.otpExpiry = expiry;
+    await user.save();
+
+    await sendOtpToMail({ email: user.email, otp });
+
+    return res
+      .status(200)
+      .json(new ApiResponse(200, null, "New OTP has been sent to your email"));
+  } catch (error) {
+    throw new ApiError(400, error.message);
+  }
+});

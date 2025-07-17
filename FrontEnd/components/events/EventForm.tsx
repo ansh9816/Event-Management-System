@@ -375,7 +375,7 @@ console.log("createEventFormData",createEventFormData)
                   <SelectContent>
                      {
                       allOrganizer?.data?.map((organizer) => (
-                        <SelectItem key={organizer.id} value={organizer._id}>
+                        <SelectItem key={organizer?._id} value={organizer._id}>
                           {organizer.name}
                         </SelectItem>
                       ))

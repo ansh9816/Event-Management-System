@@ -235,20 +235,6 @@ const onSubmit = async (data: FormValues) => {
 };
 
 
-
-  const fillCredentials = (role: string) => {
-    if (role === "admin") {
-      form.setValue("email", "admin@events.com")
-      form.setValue("password", "admin123")
-    } else if (role === "organizer") {
-      form.setValue("email", "organizer@events.com")
-      form.setValue("password", "org123")
-    } else {
-      form.setValue("email", "attendee@events.com")
-      form.setValue("password", "user123")
-    }
-  }
-
   return (
     <Card className="w-full">
       <CardHeader className="space-y-1">
@@ -257,32 +243,6 @@ const onSubmit = async (data: FormValues) => {
       </CardHeader>
       <CardContent>
         <Tabs defaultValue="login" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 mb-6">
-            <TabsTrigger value="admin" onClick={() => fillCredentials("admin")}>
-              Admin
-            </TabsTrigger>
-            <TabsTrigger value="organizer" onClick={() => fillCredentials("organizer")}>
-              Organizer
-            </TabsTrigger>
-            <TabsTrigger value="attendee" onClick={() => fillCredentials("attendee")}>
-              Attendee
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="admin" className="text-sm text-muted-foreground">
-            <p>Admin credentials:</p>
-            <p>Email: admin@events.com</p>
-            <p>Password: admin123</p>
-          </TabsContent>
-          <TabsContent value="organizer" className="text-sm text-muted-foreground">
-            <p>Organizer credentials:</p>
-            <p>Email: organizer@events.com</p>
-            <p>Password: org123</p>
-          </TabsContent>
-          <TabsContent value="attendee" className="text-sm text-muted-foreground">
-            <p>Attendee credentials:</p>
-            <p>Email: attendee@events.com</p>
-            <p>Password: user123</p>
-          </TabsContent>
           <TabsContent value="login" className="space-y-4">
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">

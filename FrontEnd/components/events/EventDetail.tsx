@@ -61,6 +61,8 @@ export default function EventDetail() {
     try {
       setloader(true)
       const response = await addRegisterEvent(id)
+
+       console.log("response", response)
       if (response?.data) {
         toast({
           title: "Event Registered",
@@ -78,7 +80,11 @@ export default function EventDetail() {
       return response?.data
     } catch (error) {
       setloader(false)
-      console.log("error", error)
+        toast({
+          title: "Error",
+          description: error?.response?.data?.message || "Something went wrong",
+          variant: "destructive",
+        })
     }
   }
 
