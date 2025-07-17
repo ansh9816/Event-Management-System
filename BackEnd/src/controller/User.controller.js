@@ -152,7 +152,7 @@ export const getAllOrganizer = asynchandler(async (req, res) => {
     // 2️ Find user
     const user = await User.findOne({ email });
     if (!user) {
-      throw new ApiError(404, "User not found");
+      throw new ApiError(404, "please chek your email");
     }
 
     // 3️ Check password
@@ -184,22 +184,7 @@ export const getAllOrganizer = asynchandler(async (req, res) => {
       otp,
     });
 
-     const acessToken = createAccessToken(user);
-    const refreshToken = createRefreshToken(user);
-
-    res.cookie("acessToken", acessToken, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "none",
-      maxAge: 24 * 60 * 60 * 1000,
-    });
-
-    res.cookie("refreshToken", refreshToken, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "none",
-     maxAge: 24 * 60 * 60 * 1000,
-    });
+     
 
     // 6️ Respond
     return res.status(200).json(
@@ -368,50 +353,11 @@ export const refreshAccessToken = asynchandler(async (req, res) => {
   }
 });
 
-// export const loginSuperAdmin = asynchandler(async (req, res) => {
-//   try {
-//     const { email, password } = req.body;
-
-//     console.log(email, password);
-
-//     if (!email || !password) {
-//       throw new ApiError(400, "All fields are required");
-//     }
-
-//     const user = await User.findOne({ email });
-
-//     if (!user) throw new ApiError(400, "User not found");
-//     if (password !== user.password) throw new ApiError(400, "Invalid password");
-
-//     //  Generate OTP & expiry
-//     const otp = generateOTP();
-//     const expiry = new Date(Date.now() + 5 * 60 * 1000); // 5 min
-
-//     user.otp = otp;
-//     user.otpExpiry = expiry;
-//     await user.save();
-
-//     //  Send OTP via mail
-//     await sendOtpToMail({
-//       email: user.email,
-//       subject: "Your OTP for Event Login",
-//       message: `Dear user, your OTP for login is: ${otp}. It is valid for 5 minutes.`,
-//       otp,
-//     });
-
-//     return res
-//       .status(200)
-//       .json(new ApiResponse(200, { email }, "OTP sent successfully to email"));
-//   } catch (error) {
-//     throw new ApiError(400, error.message);
-//   }
-// });
 
 export const verifyOtp = asynchandler(async (req, res) => {
   try {
     const { email, otp } = req.body;
     const user = await User.findOne({ email });
-
     if (!user) throw new ApiError(400, "User not found");
     if (
       user.otp !== otp ||
@@ -420,16 +366,23 @@ export const verifyOtp = asynchandler(async (req, res) => {
     ) {
       throw new ApiError(400, "Invalid or expired OTP");
     }
-
     //  OTP is valid
     user.otp = null;
     user.otpExpiry = null;
     await user.save();
 
-    const accessToken = createAccessToken(user);
+     const acessToken = createAccessToken(user);
+    const refreshToken = createRefreshToken(user);
+
+    res.cookie("refreshToken", refreshToken, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "none",
+     maxAge: 24 * 60 * 60 * 1000,
+    });
     return res
       .status(200)
-      .json(new ApiResponse(200, {user, accessToken }, "Login successful"));
+      .json(new ApiResponse(200, {user, acessToken }, "Login successful"));
   } catch (error) {
     throw new ApiError(400, error.message);
   }
@@ -460,6 +413,68 @@ export const resendOtp = asynchandler(async (req, res) => {
     return res
       .status(200)
       .json(new ApiResponse(200, null, "New OTP has been sent to your email"));
+  } catch (error) {
+    throw new ApiError(400, error.message);
+  }
+});
+
+
+export const Emailvarification = asynchandler(async (req, res) => {
+     try {
+        const { email } = req.body;
+        if (!email) {
+           throw new ApiError(400, "Email is required");
+        }
+        const user = await User.findOne({ email });
+        if (!user) {
+           throw new ApiError(404, "Please Enter Valid Email");
+        }
+        return res
+        .status(200)
+        .json(new ApiResponse(200, null, "Email varification Successfully"));
+     } catch (error) {
+        throw new ApiError(400, error.message);
+     }
+})
+
+
+ export const changePassword = asynchandler(async (req, res) => {
+  try {
+    const { email, newpassword, confirmPassword } = req.body;
+
+    // 1. Input validation
+    if (!email || !newpassword || !confirmPassword) {
+      throw new ApiError(400, "All fields are required");
+    }
+
+    // 2. Find user by email
+    const user = await User.findOne({ email });
+    if (!user) {
+      throw new ApiError(404, "User not found");
+    }
+
+    // 3. Confirm password match
+    if (newpassword !== confirmPassword) {
+      throw new ApiError(400, "Password and confirm password do not match");
+    }
+
+    // 4. Direct password assignment only for super admin
+    if (user.role === "super Admin") {
+      user.password = newpassword; // ⚠️ This assumes password will be hashed in a pre-save hook
+      await user.save();
+      return res
+        .status(200)
+        .json(new ApiResponse(200, null, "Password changed successfully"));
+    }
+
+    // 5. Hash password for regular users
+    const hashedPassword = await bcrypt.hash(newpassword, 10);
+    user.password = hashedPassword;
+    await user.save();
+
+    return res
+      .status(200)
+      .json(new ApiResponse(200, null, "Password changed successfully"));
   } catch (error) {
     throw new ApiError(400, error.message);
   }

@@ -2,6 +2,10 @@ import nodemailer from "nodemailer";
 import ApiError from "../ApiError/ApiError.js";
 
 export const sendOtpToMail = async (options) => {
+
+     console.log("options",options)
+
+     console.log(process.env.FROM_EMAIL,process.env.FROM_NAME,process.env.SMTP_HOST,process.env.SMTP_PORT,process.env.SMTP_EMAIL,process.env.SMTP_PASSWORD)
   try {
     const transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST,
