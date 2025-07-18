@@ -2,39 +2,233 @@ import { User } from "../models/User.model.js";
 import { asynchandler } from "../utils/AsyncHandler/AsyncHandler.js";
 import ApiResponse from "../utils/ApiResponse/ApiResponse.js";
 import ApiError from "../utils/ApiError/ApiError.js";
-import bcrypt from "bcrypt";
 import { createAccessToken } from "../utils/AccessToken/AccessToken.js";
 import { createRefreshToken } from "../utils/RefreshToken/RefreshToken.js";
 import { generateOTP } from "../utils/GenrateOtp/genrateOtp.js";
 import { sendOtpToMail } from "../utils/Nodemailer/NodeMailer.js";
 
+ import bcrypt from "bcrypt";
+
+// export const registerUser = asynchandler(async (req, res) => {
+//   try {
+//     const { name, email, password, role, organization, subscriptionType } = req.body;
+
+//     if (!name || !email || !password || !role) {
+//       throw new ApiError(400, "All fields are required");
+//     }
+
+//     if ((role === "admin" || role === "super Admin") && (!organization || !subscriptionType)) {
+//       throw new ApiError(400, "Organization and subscriptionType are required for admin users");
+//     }
+
+//     const existingUser = await User.findOne({ email });
+//     if (existingUser) {
+//       throw new ApiError(400, "User already exists");
+//     }
+
+//     const hashedPassword = await bcrypt.hash(password, 10);
+
+//     const userData = {
+//       name,
+//       email,
+//       password: hashedPassword,
+//       role,
+//     };
+
+//     if (role === "admin" || role === "super Admin") {
+//       userData.organization = organization;
+//       userData.subscriptionType = subscriptionType;
+//     }
+      
+     
+
+//     const newUser = await User.create(userData);
+
+      
+//       await sendOtpToMail({
+//          email: newUser.email,
+//          subject: "Your Password for Event Login",
+//          message: `Dear user, your PASSWORD for login is: ${password}`,
+//          password:password,
+//          type:"password"
+//         });
+
+//     return res
+//       .status(201)
+//       .json(new ApiResponse(201, {newUser,email}, "Sent your Password your email"));
+//   } catch (error) {
+//     throw new ApiError(400, error.message);
+//   }
+// });
+
+
+
+// export const registerUser = asynchandler(async (req, res) => {
+//   try {
+//     const { name, email, password, role, organization, subscriptionType } = req.body;
+
+//     if (!name || !email || !password || !role) {
+//       throw new ApiError(400, "All fields are required");
+//     }
+
+//     if ((role === "admin" || role === "super Admin") && (!organization || !subscriptionType)) {
+//       throw new ApiError(400, "Organization and subscriptionType are required for admin users");
+//     }
+
+//     const existingUser = await User.findOne({ email });
+//     if (existingUser) {
+//       throw new ApiError(400, "User already exists");
+//     }
+
+//     const hashedPassword = await bcrypt.hash(password, 10);
+
+//     // Calculate dayremaining
+//     let dayremaining = 0;
+//     let monthName = "";
+//     let price = 0;
+
+//     if (role === "admin" || role === "super Admin") {
+//       const now = new Date();
+
+//       if (subscriptionType === "Monthly") {
+//         const totalDays = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(); // total days in month
+//         const remaining = totalDays - now.getDate();
+//         dayremaining = remaining;
+//         monthName = now.toLocaleString("default", { month: "long" }); // e.g., July
+//         price = 499; // monthly price
+//       } else if (subscriptionType === "Yearly") {
+//         const endOfYear = new Date(now.getFullYear() + 1, now.getMonth(), now.getDate());
+//         const diffInMs = endOfYear - now;
+//         const diffInDays = Math.ceil(diffInMs / (1000 * 60 * 60 * 24));
+//         dayremaining = diffInDays;
+//         monthName = now.toLocaleString("default", { month: "long" }); // e.g., July
+//         price = 4999; // yearly price
+//       } else if (subscriptionType === "demo") {
+//         dayremaining = 7;
+//         monthName = now.toLocaleString("default", { month: "long" });
+//         price = 0;
+//       }
+//     }
+
+//     const userData = {
+//       name,
+//       email,
+//       password: hashedPassword,
+//       role,
+//       organization,
+//       subscriptionType,
+//       status: "Active",
+//       dayremaining,
+//       monthName,
+//       price,
+//     };
+
+//     const newUser = await User.create(userData);
+
+//     await sendOtpToMail({
+//       email: newUser.email,
+//       subject: "Your Password for Event Login",
+//       message: `Dear user, your PASSWORD for login is: ${password}`,
+//       password: password,
+//       type: "password"
+//     });
+
+//     return res.status(201).json(
+//       new ApiResponse(201, { newUser, email }, "Sent your Password to your email")
+//     );
+//   } catch (error) {
+//     throw new ApiError(400, error.message);
+//   }
+// });
+
+
 export const registerUser = asynchandler(async (req, res) => {
   try {
-    const { name, email, password, role } = req.body;
+    const { name, email, password, role, organization, subscriptionType,price } = req.body;
 
     if (!name || !email || !password || !role) {
       throw new ApiError(400, "All fields are required");
     }
 
-    const userExistsOrNot = await User.findOne({ email: email });
-    if (userExistsOrNot) {
-      throw new ApiError(400, "User already exist");
+    if ((role === "admin" || role === "super Admin") && (!organization || !subscriptionType || !price)) {
+      throw new ApiError(400, "Organization, subscriptionType & price are required for admin users");
     }
 
-    const hashPassword = await bcrypt.hash(password, 10);
-    const user = await User.create({
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      throw new ApiError(400, "User already exists");
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const now = new Date();
+    let expiryDate = null;
+    let dayremaining = 0;
+    let monthName = now.toLocaleString("default", { month: "long" });
+    let amount = price
+
+    // Subscription handling
+    if (role === "admin" || role === "super Admin") {
+      if (subscriptionType === "Monthly") {
+        expiryDate = new Date(now);
+        expiryDate.setMonth(expiryDate.getMonth() + 1); // add 1 month
+        amount
+      } else if (subscriptionType === "Yearly") {
+        expiryDate = new Date(now);
+        expiryDate.setFullYear(expiryDate.getFullYear() + 1); // add 1 year
+        amount
+      } else if (subscriptionType === "demo") {
+        expiryDate = new Date(now);
+        expiryDate.setDate(expiryDate.getDate() + 7); // 7-day demo
+        amount
+      }
+
+      // Calculate day remaining
+      const diffInMs = expiryDate - now;
+      dayremaining = Math.ceil(diffInMs / (1000 * 60 * 60 * 24));
+    }
+
+    const userData = {
       name,
       email,
-      password: hashPassword,
+      password: hashedPassword,
       role,
+    };
+   
+     if(role === "admin" || role === "super Admin"){
+      userData.role = role;
+      userData.organization = organization;
+      userData.subscriptionType = subscriptionType;
+      userData.status = "Active";
+      userData.expiryDate = expiryDate;
+      userData.dayremaining = dayremaining;
+      userData.monthName = monthName;
+      userData.price = amount;
+    }
+
+    
+    const newUser = await User.create(userData);
+
+    await sendOtpToMail({
+      email: newUser.email,
+      subject: "Your Password for Event Login",
+      message: `Dear user, your PASSWORD for login is: ${password}`,
+      password: password,
+      type: "password",
     });
-    return res
-      .status(201)
-      .json(new ApiResponse(201, user, "User created successfully"));
+
+    return res.status(201).json(
+      new ApiResponse(201, { newUser, email }, "Your password has been sent to your email.")
+    );
+
   } catch (error) {
     throw new ApiError(400, error.message);
   }
 });
+
+
+
+
 
 export const getAllOrganizer = asynchandler(async (req, res) => {
   try {
@@ -51,93 +245,6 @@ export const getAllOrganizer = asynchandler(async (req, res) => {
     throw new ApiError(400, error.message);
   }
 });
-
-// export const loginUser = asynchandler(async (req, res) => {
-//   try {
-//     const { email, password } = req.body;
-
-//     if (!email || !password) {
-//       throw new ApiError(402, "All fields are required");
-//     }
-
-//     const user = await User.findOne({ email });
-//     if (!user) {
-//       throw new ApiError(400, "User not found");
-//     }
-
-//     const isPasswordMatch = await bcrypt.compare(password, user.password);
-//     if (!isPasswordMatch) {
-//       throw new ApiError(402, "Please check Your Password");
-//     }
-
-//     const acessToken = createAccessToken(user);
-//     const refreshToken = createRefreshToken(user);
-
-//     res.cookie("acessToken", acessToken, {
-//       httpOnly: true,
-//       secure: true,
-//       sameSite: "none",
-//       maxAge: 24 * 60 * 60 * 1000,
-//     });
-
-//     res.cookie("refreshToken", refreshToken, {
-//       httpOnly: true,
-//       secure: true,
-//       sameSite: "none",
-//       maxAge: 24 * 60 * 60 * 1000,
-//     });
-
-//     return res.status(201).json(
-//       new ApiResponse(201, {user,acessToken}, "User logged in successfully")
-//     );
-//   } catch (error) {
-//     throw new ApiError(400, error.message); // ✅ Fix: correct order
-//   }
-// });
-
-// export const loginUser = asynchandler(async (req, res) => {
-//   try {
-//     const { email, password } = req.body;
-
-//     if (!email || !password) {
-//       throw new ApiError(400, "All fields are required");
-//     }
-
-//     const user = await User.findOne({ email });
-//     if (!user) {
-//       throw new ApiError(404, "User not found");
-//     }
-
-//     if (user.role == "super Admin") {
-//       if (password !== user.password)
-//         throw new ApiError(400, "Invalid password");
-//     } else {
-//       const isPasswordMatch = await bcrypt.compare(password, user.password);
-//       if (!isPasswordMatch) {
-//         throw new ApiError(400, "Incorrect password");
-//       }
-//     }
-
-//     user.otp = otp;
-//     user.otpExpiry = expiry;
-//     await user.save();
-
-//     //  Send OTP via mail
-//     await sendOtpToMail({
-//       email: user.email,
-//       subject: "Your OTP for Event Login",
-//       message: `Dear user, your OTP for login is: ${otp}. It is valid for 5 minutes.`,
-//       otp,
-//     });
-
-//     return res
-//       .status(200)
-//       .json(new ApiResponse(200, { email }, "OTP sent successfully to email"));
-
-//   } catch (error) {
-//     throw new ApiError(400, error.message);
-//   }
-// });
 
 
   export const loginUser = asynchandler(async (req, res) => {
@@ -182,6 +289,7 @@ export const getAllOrganizer = asynchandler(async (req, res) => {
       subject: "Your OTP for Event Login",
       message: `Dear user, your OTP for login is: ${otp}. It is valid for 5 minutes.`,
       otp,
+      type: "login",
     });
 
      
@@ -402,13 +510,13 @@ export const resendOtp = asynchandler(async (req, res) => {
     }
 
     const otp = generateOTP();
-    const expiry = new Date(Date.now() + 5 * 60 * 1000); // 5 min
+    const expiry = new Date(Date.now() + 5 * 60 * 1000); 
 
     user.otp = otp;
     user.otpExpiry = expiry;
     await user.save();
 
-    await sendOtpToMail({ email: user.email, otp });
+    await sendOtpToMail({ email: user.email, otp,type:"" });
 
     return res
       .status(200)
@@ -475,6 +583,23 @@ export const Emailvarification = asynchandler(async (req, res) => {
     return res
       .status(200)
       .json(new ApiResponse(200, null, "Password changed successfully"));
+  } catch (error) {
+    throw new ApiError(400, error.message);
+  }
+});
+
+
+ export const getAllAdmins = asynchandler(async (req, res) => {
+  try {
+    const getAllAdmins = await User.find({ role: "admin" });
+
+     console.log("getAllAdmins",getAllAdmins)
+    if (!getAllAdmins) {
+      throw new ApiError(400, "Admin not found");
+    }
+    return res
+      .status(201)
+      .json(new ApiResponse(201, getAllAdmins, "Admin found successfully"));
   } catch (error) {
     throw new ApiError(400, error.message);
   }

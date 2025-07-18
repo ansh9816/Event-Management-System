@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState ,useEffect} from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -27,6 +27,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { toast } from "@/hooks/use-toast"
+import { useAppDispatch,useAppSelector } from "@/lib/store"
+import { registerUserThunk,setFormData,resetFormData } from "../ReduxSlices/UserSlice"
+import { Loader2 } from "lucide-react"
+import { useToast } from "../ui/use-toast"
+import { useAuth } from "@/lib/auth/auth-provider"
 import {
   AlertTriangle,
   Calendar,
@@ -43,10 +48,13 @@ import {
   User,
 } from "lucide-react"
 
+import { getAllAdmins } from "../ApiServices/ApiServices"
+
 interface AdminInfo {
   name: string
   email: string
 }
+
 
 interface SuperAdminDashboardProps {
   adminInfo: AdminInfo
@@ -101,7 +109,7 @@ const mockAdmins = [
     daysRemaining: -2,
     totalEvents: 67,
     lastLogin: "2024-01-10",
-    autoRenewal: false,
+    autoRenewal: false, 
   },
 ]
 
@@ -109,18 +117,19 @@ export default function SuperAdminDashboard({ adminInfo, onLogout }: SuperAdminD
   const [admins, setAdmins] = useState(mockAdmins)
   const [searchTerm, setSearchTerm] = useState("")
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
-  const [newAdmin, setNewAdmin] = useState({
-    name: "",
-    email: "",
-    company: "",
-    subscriptionType: "Monthly",
-  })
 
+  const {loading, formdata } = useAppSelector((state) => state.user)
+  const dispatch = useAppDispatch()
+
+   const auth = useAuth();
+  
+
+    const { toast } = useToast() 
   const filteredAdmins = admins.filter(
     (admin) =>
-      admin.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      admin.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      admin.company.toLowerCase().includes(searchTerm.toLowerCase()),
+      admin?.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      admin?.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      admin?.organization.toLowerCase().includes(searchTerm.toLowerCase()),
   )
 
   const totalAdmins = admins.length
@@ -145,6 +154,19 @@ export default function SuperAdminDashboard({ adminInfo, onLogout }: SuperAdminD
     })
   }
 
+     const fetchAdmins = async () => {
+          try {
+            const admins = await getAllAdmins();
+            setAdmins(admins?.data);
+          } catch (error) {
+            console.error("Error fetching admins:", error);
+          }
+        }
+
+  useEffect(() => {
+        fetchAdmins();
+  }, [auth])
+
   const handleToggleAutoRenewal = (adminId: number) => {
     setAdmins(admins.map((admin) => (admin.id === adminId ? { ...admin, autoRenewal: !admin.autoRenewal } : admin)))
     toast({
@@ -153,34 +175,50 @@ export default function SuperAdminDashboard({ adminInfo, onLogout }: SuperAdminD
     })
   }
 
-  const handleCreateAdmin = () => {
-    if (!newAdmin.name || !newAdmin.email || !newAdmin.company) {
-      toast({
-        title: "Error",
-        description: "Please fill in all required fields.",
-        variant: "destructive",
-      })
-      return
-    }
-
-    const newAdminData = {
-      id: admins.length + 1,
-      ...newAdmin,
-      subscriptionStatus: "Active" as const,
-      daysRemaining: newAdmin.subscriptionType === "Monthly" ? 30 : 365,
-      totalEvents: 0,
-      lastLogin: new Date().toISOString().split("T")[0],
-      autoRenewal: true,
-    }
-
-    setAdmins([...admins, newAdminData])
-    setNewAdmin({ name: "", email: "", company: "", subscriptionType: "Monthly" })
+  const handleCreateAdmin = async() => {
+       try {
+            const response = await dispatch(registerUserThunk(formdata))
+       console.log("response",response)
+      if(response.type === "user/registerUserThunk/fulfilled" && response.payload?.statuscode === 201){
+        toast({
+          title: "Account created",
+          description:  response.payload.message || "Your account has been created successfully.",
+        });
+        dispatch(resetFormData());
+         fetchAdmins()
+        setIsCreateDialogOpen(false)
+      }
+      else{
+        toast({
+          title: "Error",
+          description:
+            response.payload ||
+            "Something went wrong while creating your account.",
+          variant: "destructive",
+        });
+      }
+    dispatch(resetFormData());
     setIsCreateDialogOpen(false)
-    toast({
-      title: "Admin Created",
-      description: "New admin account has been created successfully.",
-    })
+       } catch (error) {
+        toast({
+          title: "Error",
+          description:
+            "Something went wrong while creating your account.",
+          variant: "destructive",
+        });
+       }
   }
+
+
+   const handleChangeFormData = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const { name, value } = e.target;
+  
+  dispatch(setFormData({ 
+    ...formdata,           
+    [name]: value,
+    role: "admin"       
+  }));
+};
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -332,12 +370,13 @@ export default function SuperAdminDashboard({ adminInfo, onLogout }: SuperAdminD
                       <div className="grid gap-4 py-4">
                         <div className="grid gap-2">
                           <Label htmlFor="name" className="font-poppins">
-                            Full Name
+                            Name
                           </Label>
                           <Input
                             id="name"
-                            value={newAdmin.name}
-                            onChange={(e) => setNewAdmin({ ...newAdmin, name: e.target.value })}
+                            name="name"
+                            value={formdata?.name}
+                            onChange={(e) => handleChangeFormData(e)}
                             placeholder="Enter full name"
                             className="font-inter"
                           />
@@ -348,32 +387,55 @@ export default function SuperAdminDashboard({ adminInfo, onLogout }: SuperAdminD
                           </Label>
                           <Input
                             id="email"
+                            name="email"
                             type="email"
-                            value={newAdmin.email}
-                            onChange={(e) => setNewAdmin({ ...newAdmin, email: e.target.value })}
+                            value={formdata?.email}
+                             onChange={(e) => handleChangeFormData(e)}
                             placeholder="Enter email address"
                             className="font-inter"
                           />
                         </div>
+
+                         <div className="grid gap-2">
+                          <Label htmlFor="password" className="font-poppins">
+                            password
+                          </Label>
+                          <Input
+                            id="password"
+                            name="password"
+                            type="password"
+                            value={formdata?.password}
+                             onChange={(e) => handleChangeFormData(e)}
+                            placeholder="Enter password"
+                            className="font-inter"
+                          />
+                        </div>
+
                         <div className="grid gap-2">
-                          <Label htmlFor="company" className="font-poppins">
+                          <Label htmlFor="organization" className="font-poppins">
                             Company
                           </Label>
                           <Input
-                            id="company"
-                            value={newAdmin.company}
-                            onChange={(e) => setNewAdmin({ ...newAdmin, company: e.target.value })}
+                            id="organization"
+                            name="organization"
+                            value={formdata?.organization}
+                            onChange={(e) => handleChangeFormData(e)}
                             placeholder="Enter company name"
                             className="font-inter"
                           />
                         </div>
+
+
+
+                         
                         <div className="grid gap-2">
-                          <Label htmlFor="subscription" className="font-poppins">
+                          <Label htmlFor="subscriptionType" className="font-poppins">
                             Subscription Type
                           </Label>
                           <Select
-                            value={newAdmin.subscriptionType}
-                            onValueChange={(value) => setNewAdmin({ ...newAdmin, subscriptionType: value })}
+                            value={formdata?.subscriptionType}
+                            name="subscriptionType"
+                            onValueChange={(value) => handleChangeFormData({ target: { name: "subscriptionType", value: value } })}
                           >
                             <SelectTrigger className="font-inter">
                               <SelectValue />
@@ -387,11 +449,39 @@ export default function SuperAdminDashboard({ adminInfo, onLogout }: SuperAdminD
                               </SelectItem>
                             </SelectContent>
                           </Select>
+
                         </div>
+
+
+                         <div className="grid gap-2">
+                          <Label htmlFor="price" className="font-poppins">
+                            Company
+                          </Label>
+                          <Input
+                            id="price"
+                            name="price"
+                            type="number"
+                            value={formdata?.price}
+                            onChange={(e) => handleChangeFormData(e)}
+                            placeholder="Enter price"
+                            className="font-inter"
+                          />
+                        </div>
+
+
                       </div>
                       <DialogFooter>
                         <Button type="submit" onClick={handleCreateAdmin} className="font-poppins">
-                          Create Admin
+                           
+                          {
+                            loading 
+                            ? 
+                            <div className="flex items-center gap-2">
+                              <Loader2 className="animate-spin h-4 w-4" />
+                              <span>creating...</span>
+                              </div> 
+                            :"Create Admin"
+                          } 
                         </Button>
                       </DialogFooter>
                     </DialogContent>
@@ -429,17 +519,17 @@ export default function SuperAdminDashboard({ adminInfo, onLogout }: SuperAdminD
                         <TableRow key={admin.id}>
                           <TableCell>
                             <div>
-                              <div className="font-medium font-poppins">{admin.name}</div>
-                              <div className="text-sm text-gray-500 font-inter">{admin.email}</div>
+                              <div className="font-medium font-poppins">{admin?.name}</div>
+                              <div className="text-sm text-gray-500 font-inter">{admin?.email}</div>
                             </div>
                           </TableCell>
-                          <TableCell className="font-inter">{admin.company}</TableCell>
+                          <TableCell className="font-inter">{admin?.organization}</TableCell>
                           <TableCell>
                             <Badge variant="outline" className="font-poppins">
-                              {admin.subscriptionType}
+                              {admin?.subscriptionType}
                             </Badge>
                           </TableCell>
-                          <TableCell>{getStatusBadge(admin.subscriptionStatus)}</TableCell>
+                          <TableCell>{getStatusBadge(admin?.status)}</TableCell>
                           <TableCell>
                             <span
                               className={`font-poppins ${
@@ -450,7 +540,7 @@ export default function SuperAdminDashboard({ adminInfo, onLogout }: SuperAdminD
                                     : "text-green-600"
                               }`}
                             >
-                              {admin.daysRemaining < 0 ? "Expired" : `${admin.daysRemaining} days`}
+                              {admin?.dayremaining < 0 ? "Expired" : `${admin?.dayremaining} days`}
                             </span>
                           </TableCell>
                           <TableCell>

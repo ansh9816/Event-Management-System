@@ -63,6 +63,7 @@ export const loginUserThunk = createAsyncThunk(
   }
 );
 
+
 export const getAllUsersThunk = createAsyncThunk(
   'user/getAllUsersThunk',
   async (_, thunkAPI) => {
@@ -90,13 +91,19 @@ const InitialsState = {
         name:"",
         email:"",
         password:"",
-        role:""
+        role:"",
+        organization:"",
+        subscriptionType:"",
+        price:0,
+        Monthly:"",
+        Yearly:""
       },
       loginformdata:{
         email:"",
         password:""
       }
 }
+
 
 const UserSlice = createSlice({
     name:"user",

@@ -1,48 +1,133 @@
-import nodemailer from "nodemailer";
-import ApiError from "../ApiError/ApiError.js";
+
+import nodemailer from "nodemailer"
+
+class ApiError extends Error {
+  statusCode
+
+  constructor(statusCode, message) {
+    super(message)
+    this.statusCode = statusCode
+  }
+}
 
 export const sendOtpToMail = async (options) => {
-
-     console.log("options",options)
-
-     console.log(process.env.FROM_EMAIL,process.env.FROM_NAME,process.env.SMTP_HOST,process.env.SMTP_PORT,process.env.SMTP_EMAIL,process.env.SMTP_PASSWORD)
   try {
     const transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST,
-      port: parseInt(process.env.SMTP_PORT),
+      port: Number.parseInt(process.env.SMTP_PORT || "587"),
       secure: false,
       auth: {
         user: process.env.SMTP_EMAIL,
         pass: process.env.SMTP_PASSWORD,
       },
-    });
+    })
+
+    const isPasswordType = options?.type === "password"
+    const credential = isPasswordType ? options?.password : options?.otp
 
     const htmlContent = `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
-        <h2 style="text-align: center; color: #4A00E0;">🔐 Admin Login OTP Verification</h2>
-        <p>Dear Admin,</p>
-        <p>You requested to log in to the <strong>Event Management System</strong>.</p>
-        <p>Please use the following One Time Password (OTP) to complete your login:</p>
-        <div style="text-align: center; margin: 20px 0;">
-          <span style="font-size: 28px; font-weight: bold; color: #4A00E0; letter-spacing: 5px;">${options?.otp}</span>
-        </div>
-        <p>This OTP is valid for <strong>5 minutes</strong>. Do not share this code with anyone.</p>
-        <p>If you did not initiate this request, please secure your account immediately.</p>
-        <br />
-        <p style="font-size: 14px; color: #888;">Regards,<br/>Event Management System Team</p>
-      </div>
-    `;
-
+      <!DOCTYPE html>
+      <html lang="en">
+      <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>${isPasswordType ? "Login Credentials" : "OTP Verification"}</title>
+      </head>
+      <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f8f9fa; line-height: 1.6;">
+        
+        <!-- Email Container -->
+        <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color: #f8f9fa;">
+          <tr>
+            <td style="padding: 40px 20px;">
+              
+              <!-- Main Content Card -->
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="background-color: #ffffff; margin: 0 auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow: hidden;">
+                
+                <!-- Header -->
+                <tr>
+                  <td style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center;">
+                    <h1 style="margin: 0; color: #ffffff; font-size: 24px; font-weight: 600;">
+                      ${isPasswordType ? "🔐 Login Credentials" : "🔐 Verification Code"}
+                    </h1>
+                  </td>
+                </tr>
+                
+                <!-- Content -->
+                <tr>
+                  <td style="padding: 40px 30px;">
+                    
+                    <p style="margin: 0 0 20px 0; color: #2c3e50; font-size: 16px;">
+                      Hello Admin,
+                    </p>
+                    
+                    <p style="margin: 0 0 30px 0; color: #5a6c7d; font-size: 15px;">
+                      ${
+                        isPasswordType
+                          ? "Here are your login credentials for the Event Management System:"
+                          : "Your verification code for the Event Management System is ready:"
+                      }
+                    </p>
+                    
+                    <!-- Credential Box -->
+                    <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin: 0 auto 30px auto;">
+                      <tr>
+                        <td style="background-color: #f8f9ff; border: 2px dashed #667eea; border-radius: 8px; padding: 20px; text-align: center;">
+                          <div style="font-size: 32px; font-weight: bold; color: #667eea; letter-spacing: 3px; font-family: 'Courier New', monospace;">
+                            ${credential}
+                          </div>
+                        </td>
+                      </tr>
+                    </table>
+                    
+                    ${
+                      !isPasswordType
+                        ? `
+                    <div style="background-color: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin: 20px 0; border-radius: 4px;">
+                      <p style="margin: 0; color: #856404; font-size: 14px;">
+                        <strong>⏰ Important:</strong> This code expires in 5 minutes for security purposes.
+                      </p>
+                    </div>
+                    `
+                        : ""
+                    }
+                    
+                    <p style="margin: 20px 0 0 0; color: #5a6c7d; font-size: 14px;">
+                      If you didn't request this, please contact your system administrator immediately.
+                    </p>
+                    
+                  </td>
+                </tr>
+                
+                <!-- Footer -->
+                <tr>
+                  <td style="background-color: #f8f9fa; padding: 25px 30px; border-top: 1px solid #e9ecef;">
+                    <p style="margin: 0; color: #6c757d; font-size: 13px; text-align: center;">
+                      Best regards,<br>
+                      <strong>Event Management System</strong><br>
+                      <span style="color: #adb5bd;">This is an automated message - please do not reply</span>
+                    </p>
+                  </td>
+                </tr>
+                
+              </table>
+              
+            </td>
+          </tr>
+        </table>
+        
+      </body>
+      </html>
+    `
     const message = {
       from: `${process.env.FROM_NAME} <${process.env.FROM_EMAIL}>`,
       to: options.email,
-      subject: options.subject || "Your Admin OTP Code",
-      text: options.message || `Your OTP is ${options.otp}`, // fallback plain text
+      subject: options.subject || (isPasswordType ? "Your Admin Login Credentials" : "Your Verification Code"),
+      text: options.message || `Your ${isPasswordType ? "password" : "OTP"} is ${credential}`,
       html: htmlContent,
-    };
-
-    await transporter.sendMail(message);
+    }
+    await transporter.sendMail(message)
   } catch (error) {
-    throw new ApiError(500, error.message);
+    throw new ApiError(500, (error).message)
   }
-};
+}
+

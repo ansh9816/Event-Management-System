@@ -17,7 +17,20 @@ const UserSchema = new Schema(
     role: {
       type: String,
       enum: ["admin", "organizer", "attendee", "super Admin"],
-      required:true
+      required: true,
+    },
+    organization: {
+      type: String,
+      required: function () {
+        this.role === "admin";
+      },
+    },
+    subscriptionType: {
+      type: String,
+      enum: ["Monthly", "Yearly", "demo"],
+      required: function () {
+        this.role === "admin";
+      },
     },
     favorate_events: [
       {
@@ -31,6 +44,47 @@ const UserSchema = new Schema(
         ref: "Event",
       },
     ],
+    expiryDate: {
+      type: Date,
+      required: function () {
+        this.role === "admin";
+      },
+    },
+    status:{
+       type:String,
+       enum:["Active","Expiry Soon","Expired"],
+       default:"Active",
+       required: function () {
+        this.role === "admin";
+       }
+    },
+    monthName:{
+      type:String,
+      required: function () {
+        this.role === "admin";
+      }
+    },
+    dayremaining:{
+      type:Number,
+      required: function () {
+        this.role === "admin";
+      }
+    },
+    price:{
+      type:Number,
+      required: function () {
+        this.role === "admin";
+      }
+    },
+
+    accountStatus:{
+      type:Boolean,
+      enum:[true,false],
+      default:false,
+      required: function () {
+        this.role === "admin";
+      }
+    },
     otp: {
       type: String,
     },

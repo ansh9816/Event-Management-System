@@ -282,4 +282,13 @@ export const getAllCategory = async () => {
     }
 
 
+    export const getAllAdmins = async () => {
+      try {
+         const response = await getData("/user/get-all-admins")
+         return response
+      } catch (error) {
+         throw error
+      }
+   }
+
 
