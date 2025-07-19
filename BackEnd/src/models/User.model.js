@@ -52,7 +52,7 @@ const UserSchema = new Schema(
     },
     status:{
        type:String,
-       enum:["Active","Expiry Soon","Expired"],
+       enum:["Active","inActive", "Expiry Soon","Expired"],
        default:"Active",
        required: function () {
         this.role === "admin";

@@ -604,3 +604,22 @@ export const Emailvarification = asynchandler(async (req, res) => {
     throw new ApiError(400, error.message);
   }
 });
+
+export const subscriptionStatus = asynchandler(async (req, res) => {
+      try {
+        const {userID,status} = req.body;
+        
+        if(!userID){
+          throw new ApiError(400, "UserId not found");
+        }
+
+        const user = await User.findById(userID);
+        user.status = status;
+        await user.save();
+        return res
+        .status(200)
+        .json(new ApiResponse(200, {user}, "Subscription status updated successfully"));
+      } catch (error) {
+          throw new ApiError(400, error.message);
+      }
+})

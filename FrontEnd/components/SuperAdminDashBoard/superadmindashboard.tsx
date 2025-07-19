@@ -32,6 +32,8 @@ import { registerUserThunk,setFormData,resetFormData } from "../ReduxSlices/User
 import { Loader2 } from "lucide-react"
 import { useToast } from "../ui/use-toast"
 import { useAuth } from "@/lib/auth/auth-provider"
+import { updateSubscriptionStatus } from "../ApiServices/ApiServices"
+
 import {
   AlertTriangle,
   Calendar,
@@ -121,10 +123,12 @@ export default function SuperAdminDashboard({ adminInfo, onLogout }: SuperAdminD
   const {loading, formdata } = useAppSelector((state) => state.user)
   const dispatch = useAppDispatch()
 
+  const [subscriptionStatus,setSubScriptionStatus] = useState("Active")
+
    const auth = useAuth();
   
 
-    const { toast } = useToast() 
+  const { toast } = useToast() 
   const filteredAdmins = admins.filter(
     (admin) =>
       admin?.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -133,8 +137,8 @@ export default function SuperAdminDashboard({ adminInfo, onLogout }: SuperAdminD
   )
 
   const totalAdmins = admins.length
-  const activeSubscriptions = admins.filter((admin) => admin.subscriptionStatus === "Active").length
-  const expiringSoon = admins.filter((admin) => admin.subscriptionStatus === "Expiring Soon").length
+  const activeSubscriptions = admins.filter((admin) => admin?.status === "Active").length
+  const expiringSoon = admins.filter((admin) => admin?.status === "Expiring Soon").length
   const totalRevenue = admins.reduce((sum, admin) => {
     const price = admin.subscriptionType === "Monthly" ? 999 : 9999
     return admin.subscriptionStatus === "Active" ? sum + price : sum
@@ -167,13 +171,45 @@ export default function SuperAdminDashboard({ adminInfo, onLogout }: SuperAdminD
         fetchAdmins();
   }, [auth])
 
-  const handleToggleAutoRenewal = (adminId: number) => {
-    setAdmins(admins.map((admin) => (admin.id === adminId ? { ...admin, autoRenewal: !admin.autoRenewal } : admin)))
-    toast({
-      title: "Auto Renewal Updated",
-      description: "Auto renewal setting has been updated.",
-    })
+ 
+  const handleSubScriptionStatus = async(status:"Active" | "inActive",userId:string) => {
+        try {
+     setSubScriptionStatus(status)
+      const data = {
+      status: status,
+      userID: userId
+     }
+
+    const response = await updateSubscriptionStatus(data)
+    console.log("response",response)
+    if(response?.statuscode == 200){
+      toast({
+        title: "Status updated",
+        description:  response?.message || "Your status has been updated successfully.",
+      });
+      fetchAdmins()
+    }
+    else{
+      toast({
+        title: "Error",
+        description:
+          response?.response?.data?.message ||
+          "Something went wrong while updating your status.",
+        variant: "destructive",
+      });
+    }
+        } catch (error) {
+          toast({
+            title: "Error",
+            description:error?.response?.data?.message ||
+              "Something went wrong while updating your status.",
+            variant: "destructive",
+          });
+        }
+
   }
+
+   console.log("status",subscriptionStatus)
 
   const handleCreateAdmin = async() => {
        try {
@@ -516,7 +552,7 @@ export default function SuperAdminDashboard({ adminInfo, onLogout }: SuperAdminD
                     </TableHeader>
                     <TableBody>
                       {filteredAdmins.map((admin) => (
-                        <TableRow key={admin.id}>
+                        <TableRow key={admin?._id}>
                           <TableCell>
                             <div>
                               <div className="font-medium font-poppins">{admin?.name}</div>
@@ -545,8 +581,11 @@ export default function SuperAdminDashboard({ adminInfo, onLogout }: SuperAdminD
                           </TableCell>
                           <TableCell>
                             <Switch
-                              checked={admin.autoRenewal}
-                              onCheckedChange={() => handleToggleAutoRenewal(admin.id)}
+                              checked={admin?.status=="Active"}
+                              onCheckedChange={()=>{
+                                   const newStatus = admin?.status === "Active" ? "inActive" : "Active";
+                                   handleSubScriptionStatus(newStatus,admin?._id)
+                              }}
                               disabled={admin.subscriptionStatus === "Expired"}
                             />
                           </TableCell>

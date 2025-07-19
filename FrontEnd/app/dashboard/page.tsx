@@ -21,8 +21,7 @@ export default function DashboardPage() {
 
   if (!auth) return null 
 
-   
-
+  
   return (
     <div className="pt-24 pb-16">
       <div className="container mx-auto px-4">

@@ -17,71 +17,92 @@ const OtpModel = ({ openotpModel, HandleCloseOtpModel }: { openotpModel: boolean
     const [email, setEmail] = useState("")
     const [otp, setOtp] = useState("")
     const [otpLoading, setOtpLoading] = useState(false)
-    const[resendotp,setResendOtp] = useState(false);
+    const [resendotp, setResendOtp] = useState(false);
 
-     const{auth,refreshUser} = useAuth()
+    const { auth, refreshUser } = useAuth()
 
     const router = useRouter();
-      const user = localStorage.getItem("user");
-       const verifyUser = JSON.parse(user || "{}");
+    const user = localStorage.getItem("user");
+    const verifyUser = JSON.parse(user || "{}");
 
-        useEffect(()=>{
-            if(verifyUser?.email){
-                setEmail(verifyUser?.email)
-            }
-        },[verifyUser])
-         
-     
-    const handleVerifyOtp = async (e: React.FormEvent) => {
-         e.preventDefault()
-          try {
-        setOtpLoading(true)
-        const result = await VerifyOtp({ email,otp })
-        if (result?.statuscode==200) {
-            toast({
-                title: "Login Successful",
-                description:  result?.message || "Welcome to Super Admin Dashboard",
-            })
-
-            HandleCloseOtpModel()
-            localStorage.removeItem("user")
-            localStorage.setItem("user", JSON.stringify(result?.data));
-            await refreshUser()
-            router.push("/superadmindashboard")
+    useEffect(() => {
+        if (verifyUser?.email) {
+            setEmail(verifyUser?.email)
         }
-          } catch (error) {
+    }, [verifyUser])
+
+
+    const handleVerifyOtp = async (e: React.FormEvent) => {
+        e.preventDefault()
+        try {
+            setOtpLoading(true)
+            const result = await VerifyOtp({ email, otp })
+            if (result?.statuscode == 200) {
+                toast({
+                    title: "Login Successful",
+                    description: result?.message || "Welcome to Super Admin Dashboard",
+                })
+
+                HandleCloseOtpModel()
+                localStorage.removeItem("user")
+                localStorage.setItem("user", JSON.stringify(result?.data));
+                await refreshUser()
+             console.log("result",result)
+                switch (result?.data?.user?.role) {
+                    case "superadmin":
+                        router.push("/superadmindashboard")
+                        break;
+                    case "admin":
+                        router.push("/dashboard")
+                        break;
+                    case "organizer":
+                        router.push("/dashboard")
+                        break;
+                    case "attendee":
+                        router.push("/dashboard")
+                        break;
+                    default:
+                        toast({
+                            title: "Unknown role",
+                            description: "This role is not recognized.",
+                            variant: "destructive",
+                        });
+                }
+            }
+
+        } catch (error) {
             setOtpLoading(false)
             toast({
                 title: "Error",
                 description: error?.response?.data?.message || "Something went wrong during login.",
                 variant: "destructive",
-              });
-          }
+            });
+        }
     }
 
-    const resendOtpAgin = async ()=>{
-         try {
+    const resendOtpAgin = async () => {
+        try {
             setResendOtp(true)
-             const result = await resendOtp({email})
-             if(result?.statuscode==200){
+            const result = await resendOtp({ email })
+            if (result?.statuscode == 200) {
                 toast({
                     title: "OTP Sent Successfully",
                     description:
-                      result?.message || "An OTP has been sent to your email. Please verify to continue.",
-                  });
-                  setResendOtp(false)
-             }
+                        result?.message || "An OTP has been sent to your email. Please verify to continue.",
+                });
+                setResendOtp(false)
+            }
 
-         } catch (error) {
-             setResendOtp(false)
-             toast({
+        } catch (error) {
+            setResendOtp(false)
+            toast({
                 title: "Error",
                 description: error?.response?.data?.message || "Something went wrong during login.",
                 variant: "destructive",
-              });
-         }
+            });
+        }
     }
-     
+
     const { toast } = useToast()
     return <>
 
@@ -151,7 +172,7 @@ const OtpModel = ({ openotpModel, HandleCloseOtpModel }: { openotpModel: boolean
                                 className="text-blue-600 hover:text-blue-500 font-medium"
                                 onClick={resendOtpAgin}
                             >
-                              {resendotp ? "Resending..." : "Resend OTP"}   
+                                {resendotp ? "Resending..." : "Resend OTP"}
                             </button>
                         </p>
                     </div>

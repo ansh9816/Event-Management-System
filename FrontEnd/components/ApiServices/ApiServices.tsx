@@ -291,4 +291,13 @@ export const getAllCategory = async () => {
       }
    }
 
+   export const updateSubscriptionStatus = async (formData: any) => {
+      try {
+         const response = await putData("/user/update-status", formData,)
+         return response
+      } catch (error) {
+         throw error
+      }
+   }
+
 
