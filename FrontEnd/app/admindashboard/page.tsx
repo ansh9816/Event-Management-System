@@ -44,6 +44,7 @@ import {
     SidebarTrigger,
     SidebarInset,
 } from "@/components/ui/sidebar"
+import CategoriesTable from "@/components/dashboard/CategoriesTable"
 
 
 const sidebarItems = [
@@ -52,6 +53,7 @@ const sidebarItems = [
     { title: "Users Management", icon: Users, id: "users" },
     { title: "Revenue Analytics", icon: DollarSign, id: "revenue" },
     { title: "Notifications", icon: Bell, id: "notifications" },
+    { title: "Categoryes", icon: Bell, id: "Categoryes" },
 ]
 
 
@@ -68,6 +70,8 @@ function AdminDashboard() {
                 return <EventManagement />
             case "revenue":
                 return <RevenueDashboard />
+           case "Categoryes":
+                return <CategoriesTable />
             case "notifications":
                 return (
                     <div className="space-y-6">
@@ -150,6 +154,9 @@ function AdminDashboard() {
                 )
         }
     }
+
+
+
 
     return (
         <SidebarProvider className="mt-[50px]">

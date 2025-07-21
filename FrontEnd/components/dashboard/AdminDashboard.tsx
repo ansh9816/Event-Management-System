@@ -14,7 +14,7 @@ import UsersTable from "@/components/dashboard/UsersTable"
 import CategoriesTable from "@/components/dashboard/CategoriesTable"
 import { fetchDashboardStats } from "@/lib/api"
 import { LineChart, Line, PieChart, Pie, Cell, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from "recharts"
-import { useAppDispatch,useAppSelector } from "@/lib/store"
+import { useAppDispatch, useAppSelector } from "@/lib/store"
 import { useAuth } from "@/lib/auth/auth-provider"
 import { getAllEventsThunk } from "../ReduxSlices/CreateEventSlice"
 import { getAllUsersThunk } from "../ReduxSlices/UserSlice"
@@ -39,7 +39,7 @@ const pieData = [
 
 const COLORS = ["#8b5cf6", "#6366f1", "#ec4899", "#f43f5e", "#f97316"]
 
- 
+
 export default function AdminDashboard() {
   const [stats, setStats] = useState({
     totalEvents: 0,
@@ -51,20 +51,20 @@ export default function AdminDashboard() {
   const [isLoading, setIsLoading] = useState(true)
 
   const dispatch = useAppDispatch()
-  const {auth} = useAuth()
+  const { auth } = useAuth()
 
-   const {allevents,loading} = useAppSelector((state) => state.createEvents);
-   const {allUsers} = useAppSelector((state) => state.user);
+  const { allevents, loading } = useAppSelector((state) => state.createEvents);
+  const { allUsers } = useAppSelector((state) => state.user);
 
 
-       const organizer = allUsers.filter((user) => user?.role === "organizer").length
-       const attendee = allUsers.filter((user) => user?.role === "attendee").length
-  
+  const organizer = allUsers.filter((user) => user?.role === "organizer").length
+  const attendee = allUsers.filter((user) => user?.role === "attendee").length
 
-    useEffect(() => {
-      dispatch(getAllEventsThunk());
-      dispatch(getAllUsersThunk())
-    }, [dispatch,auth]);
+
+  useEffect(() => {
+    dispatch(getAllEventsThunk());
+    dispatch(getAllUsersThunk())
+  }, [dispatch, auth]);
 
   useEffect(() => {
     const getStats = async () => {
@@ -223,7 +223,7 @@ export default function AdminDashboard() {
             </TabsTrigger>
           </TabsList>
 
-          
+
           <TabsContent value="events">
             <EventsTable />
           </TabsContent>
@@ -235,7 +235,7 @@ export default function AdminDashboard() {
             <UsersTable />
           </TabsContent>
 
-          
+
           <TabsContent value="categories">
             <CategoriesTable />
           </TabsContent>

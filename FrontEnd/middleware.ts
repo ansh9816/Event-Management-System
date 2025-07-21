@@ -6,7 +6,7 @@ export function middleware(request: NextRequest) {
   const accessToken = request.cookies.get("accessToken")?.value;
   const { pathname } = request.nextUrl;
 
-  const publicPaths = ["/login", "/signup", "/","/events","/contact","/dashboard", "/superadmindashboard","/admindashboard"];
+  const publicPaths = ["/login", "/signup", "/","/events","/contact","/dashboard", "/superadmindashboard","/admindashboard","/events/create"];
     
 
   if (publicPaths.includes(pathname)) {

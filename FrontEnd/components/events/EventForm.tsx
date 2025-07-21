@@ -17,13 +17,13 @@ import { useToast } from "@/components/ui/use-toast"
 import { cn } from "@/lib/utils"
 import { createEvent } from "@/lib/api"
 import { getAllOrganizerThunk } from "../ReduxSlices/UserSlice"
-import { useAppDispatch,useAppSelector } from "@/lib/store"
- import { getAllCategoryThunk } from "../ReduxSlices/CategorySlice"
- import { useAuth } from "@/lib/auth/auth-provider"
-import { createEventsThunk,updateEventsThunk,deleteEventThunk, resetFormData } from "../ReduxSlices/CreateEventSlice"
+import { useAppDispatch, useAppSelector } from "@/lib/store"
+import { getAllCategoryThunk } from "../ReduxSlices/CategorySlice"
+import { useAuth } from "@/lib/auth/auth-provider"
+import { createEventsThunk, updateEventsThunk, deleteEventThunk, resetFormData } from "../ReduxSlices/CreateEventSlice"
 import { setFormData } from "../ReduxSlices/CreateEventSlice"
 import { create } from "domain"
- 
+
 
 const formSchema = z.object({
   Event_title: z.string().min(3, {
@@ -53,11 +53,7 @@ const formSchema = z.object({
       message: "Price must be a valid number.",
     },
   ),
-  
-  Organizer: z.string().min(3, {
-    message: "Organizer name must be at least 3 characters.",
-  }),
-   image: z
+  image: z
     .instanceof(File, { message: "Please upload an image file" })
     .refine((file) => file.size <= 2 * 1024 * 1024, "Max size 2 MB"),
 })
@@ -65,78 +61,80 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>
 
 export default function EventForm() {
-  
+
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const[imagefile,setImageFile] = useState<File | null>(null) 
+  const [imagefile, setImageFile] = useState<File | null>(null)
 
   const router = useRouter()
   const { toast } = useToast()
-  const {auth} = useAuth();
+  const { auth } = useAuth();
 
-    const dispatch = useAppDispatch();
-    const { allOrganizer } = useAppSelector((state) => state.user);
-    const { category,allcategory } = useAppSelector((state) => state.category);
-    const { events,createEventFormData,loading } = useAppSelector((state) => state.createEvents);
+  const dispatch = useAppDispatch();
+  const { allOrganizer } = useAppSelector((state) => state.user);
+  const { category, allcategory } = useAppSelector((state) => state.category);
+  const { events, createEventFormData, loading } = useAppSelector((state) => state.createEvents);
 
 
-       
-    useEffect(()=>{
-      dispatch(getAllOrganizerThunk());
-      dispatch(getAllCategoryThunk());
-    },[auth])
 
-          
-const form = useForm<FormValues>({
-  resolver: zodResolver(formSchema),
-  defaultValues: {
-    Event_title: createEventFormData?.Event_title || "",
-    Description: createEventFormData?.Description || "",
-    eventdate: createEventFormData?.eventdate || "",
-    Time: createEventFormData?.Time || "",
-    location: createEventFormData?.location || "",
-    Category: createEventFormData?.Category || "",
-    Price: createEventFormData?.Price || "",
-    Organizer: createEventFormData?.Organizer || "",
-    image:
-      createEventFormData?.image && createEventFormData.image instanceof File
-        ? createEventFormData.image
-        : undefined, // ✅ Zod ke liye safe
-  },
-});
+  useEffect(() => {
+    dispatch(getAllOrganizerThunk());
+    dispatch(getAllCategoryThunk());
+  }, [auth])
 
- 
-console.log("createEventFormData",createEventFormData)
+
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      Event_title: createEventFormData?.Event_title || "",
+      Description: createEventFormData?.Description || "",
+      eventdate: createEventFormData?.eventdate || "",
+      Time: createEventFormData?.Time || "",
+      location: createEventFormData?.location || "",
+      Category: createEventFormData?.Category || "",
+      Price: createEventFormData?.Price || "",
+      image:
+        createEventFormData?.image && createEventFormData.image instanceof File
+          ? createEventFormData.image
+          : undefined, // ✅ Zod ke liye safe
+    },
+  });
+
+
   const handleChangeInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-      const { name, value } = e.target;
-        dispatch(setFormData({ [name]: value }));
+    const { name, value } = e.target;
+    dispatch(setFormData({ [name]: value }));
   };
 
-  console.log("createEventFormData",createEventFormData)
-       const onSubmit = ()=>{
-            const formDate = new FormData() 
-            formDate.append("Event_title",createEventFormData?.Event_title)
-            formDate.append("Description",createEventFormData?.Description)
-            formDate.append("eventdate",createEventFormData?.eventdate)
-            formDate.append("Time",createEventFormData?.Time)
-            formDate.append("location",createEventFormData?.location)
-            formDate.append("Category",createEventFormData?.Category)
-            formDate.append("Price",createEventFormData?.Price)
-            formDate.append("Organizer",createEventFormData?.Organizer)
-            formDate.append("file",imagefile as File)
-            dispatch(createEventsThunk(formDate)).then((res)=>{
-              if(res.meta.requestStatus === "fulfilled"){
-                toast({
-                  title: "Event created",
-                  description: "Your event has been successfully created.",
-                })
-              }
-            })
-            dispatch(resetFormData())
-       }
+   
+  const onSubmit = () => {
+
+      console.log("createEventFormData", createEventFormData);
+    const formDate = new FormData()
+    formDate.append("Event_title", createEventFormData?.Event_title)
+    formDate.append("Description", createEventFormData?.Description)
+    formDate.append("eventdate", createEventFormData?.eventdate)
+    formDate.append("Time", createEventFormData?.Time)
+    formDate.append("location", createEventFormData?.location)
+    formDate.append("Category", createEventFormData?.Category)
+    formDate.append("Price", createEventFormData?.Price)
+    formDate.append("Organizer", createEventFormData?.Organizer)
+    formDate.append("file", imagefile as File)
+    formDate.append("organizationId", auth?._id)
+    dispatch(createEventsThunk(formDate)).then((res) => {
+
+      if (res.meta.requestStatus === "fulfilled") {
+        toast({
+          title: "Event created",
+          description: "Your event has been successfully created.",
+        })
+      }
+    })
+    dispatch(resetFormData())
+  }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)}  className="space-y-8">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
         <FormField
           control={form.control}
           name="Event_title"
@@ -144,13 +142,13 @@ console.log("createEventFormData",createEventFormData)
             <FormItem>
               <FormLabel>Event Title</FormLabel>
               <FormControl>
-                <Input 
-                name="Event_title"
-                placeholder="Enter event title"
-                onChange={(e) =>  {
-                  field.onChange(e);
-                  handleChangeInput(e);
-                }}
+                <Input
+                  name="Event_title"
+                  placeholder="Enter event title"
+                  onChange={(e) => {
+                    field.onChange(e);
+                    handleChangeInput(e);
+                  }}
                 />
               </FormControl>
               <FormDescription>Choose a clear and descriptive title for your event.</FormDescription>
@@ -166,14 +164,14 @@ console.log("createEventFormData",createEventFormData)
             <FormItem>
               <FormLabel>Description</FormLabel>
               <FormControl>
-                <Textarea 
-                name="Description"
-                placeholder="Describe your event" 
-                className="min-h-32" 
-                  onChange={(e) =>  {
-                  field.onChange(e);
-                  handleChangeInput(e);
-                }}
+                <Textarea
+                  name="Description"
+                  placeholder="Describe your event"
+                  className="min-h-32"
+                  onChange={(e) => {
+                    field.onChange(e);
+                    handleChangeInput(e);
+                  }}
                 />
               </FormControl>
               <FormDescription>
@@ -208,10 +206,10 @@ console.log("createEventFormData",createEventFormData)
                       name="eventdate"
                       mode="single"
                       selected={field.value ? new Date(field.value) : undefined}
-                      onSelect={(selectDate)=>{
+                      onSelect={(selectDate) => {
                         field.onChange(selectDate);
-                       
-                        if(selectDate){
+
+                        if (selectDate) {
                           handleChangeInput({
                             target: {
                               name: "eventdate",
@@ -220,7 +218,7 @@ console.log("createEventFormData",createEventFormData)
                           });
                         }
                       }}
-                      
+
                       disabled={(date) => date < new Date()}
                       initialFocus
                     />
@@ -241,14 +239,14 @@ console.log("createEventFormData",createEventFormData)
                 <FormControl>
                   <div className="relative">
                     <Input
-                     name="Time"
-                     type="time"
-                     placeholder="Select time"
-                     onChange={(e) =>  {
-                      field.onChange(e);
-                      handleChangeInput(e);
-                    }}
-                     />
+                      name="Time"
+                      type="time"
+                      placeholder="Select time"
+                      onChange={(e) => {
+                        field.onChange(e);
+                        handleChangeInput(e);
+                      }}
+                    />
                     <Clock className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 opacity-50" />
                   </div>
                 </FormControl>
@@ -268,13 +266,13 @@ console.log("createEventFormData",createEventFormData)
                 <FormLabel>Location</FormLabel>
                 <FormControl>
                   <Input
-                     name="location"
-                   placeholder="Event location" 
-                    onChange={(e) =>  {
+                    name="location"
+                    placeholder="Event location"
+                    onChange={(e) => {
                       field.onChange(e);
                       handleChangeInput(e);
                     }}
-                   />
+                  />
                 </FormControl>
                 <FormDescription>Enter the venue or address of your event.</FormDescription>
                 <FormMessage />
@@ -290,26 +288,26 @@ console.log("createEventFormData",createEventFormData)
                 <FormLabel>Category</FormLabel>
                 <Select
                   name="Category"
-                 onValueChange={(value)=>{
-                  field.onChange(value);
-                  handleChangeInput({
-                    target: {
-                      name: "Category",
-                      value: value,
-                    },
-                  })
-                }} defaultValue={field.value}>
+                  onValueChange={(value) => {
+                    field.onChange(value);
+                    handleChangeInput({
+                      target: {
+                        name: "Category",
+                        value: value,
+                      },
+                    })
+                  }} defaultValue={field.value}>
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue placeholder="Select a category" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                     {allcategory?.map((category:{id:string,Category_name:string}) => (
-                       <SelectItem key={category?.id} value={category?._id}>
-                         {category?.Category_name}
-                       </SelectItem>
-                     ))}
+                    {allcategory?.map((category: { id: string, Category_name: string }) => (
+                      <SelectItem key={category?._id} value={category?._id}>
+                        {category?.Category_name}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
                 <FormDescription>Select the category that best describes your event.</FormDescription>
@@ -330,17 +328,17 @@ console.log("createEventFormData",createEventFormData)
                   <div className="relative">
                     <span className="absolute left-3 top-1/2 transform -translate-y-1/2">$</span>
                     <Input
-                       name="Price"
-                     type="number"
-                      min="0" 
-                      step="0.01" 
-                      placeholder="0.00" 
+                      name="Price"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="0.00"
                       className="pl-8"
-                       onChange={(e) =>  {
+                      onChange={(e) => {
                         field.onChange(e);
                         handleChangeInput(e);
-                       }}
-                       />
+                      }}
+                    />
                   </div>
                 </FormControl>
                 <FormDescription>Set the ticket price for your event. Use 0 for free events.</FormDescription>
@@ -350,7 +348,7 @@ console.log("createEventFormData",createEventFormData)
           />
 
 
-           <FormField
+          {/* <FormField
             control={form.control}
             name="Organizer"
             render={({ field }) => (
@@ -358,35 +356,35 @@ console.log("createEventFormData",createEventFormData)
                 <FormLabel>Organizer</FormLabel>
                 <Select
                   name="Organizer"
-                 onValueChange={(value)=>{
-                  field.onChange(value);
-                  handleChangeInput({
-                    target: {
-                      name: "Organizer",
-                      value: value,
-                    },
-                  })
-                }} defaultValue={field.value}>
+                  onValueChange={(value) => {
+                    field.onChange(value);
+                    handleChangeInput({
+                      target: {
+                        name: "Organizer",
+                        value: value,
+                      },
+                    })
+                  }} defaultValue={field.value}>
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue placeholder="Select a Organizer" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                     {
+                    {
                       allOrganizer?.data?.map((organizer) => (
                         <SelectItem key={organizer?._id} value={organizer._id}>
                           {organizer.name}
                         </SelectItem>
                       ))
-                     }
+                    }
                   </SelectContent>
                 </Select>
                 <FormDescription>Select the category that best describes your event.</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
-          />
+          /> */}
         </div>
 
         <FormField
@@ -396,20 +394,20 @@ console.log("createEventFormData",createEventFormData)
             <FormItem>
               <FormLabel>Image URL</FormLabel>
               <FormControl>
-                <Input 
-                 name="image"
-                type="file"
-                accept="image/*"
-                 placeholder="https://example.com/image.jpg"
-                  onChange={(e) =>  {
+                <Input
+                  name="image"
+                  type="file"
+                  accept="image/*"
+                  placeholder="https://example.com/image.jpg"
+                  onChange={(e) => {
                     field.onChange(e);
-                     const file = e.target.files?.[0];
-                     if(file && file.type.startsWith('image/')) {
-                        field.onChange(file)
-                        setImageFile(file);
-                     }
+                    const file = e.target.files?.[0];
+                    if (file && file.type.startsWith('image/')) {
+                      field.onChange(file)
+                      setImageFile(file);
+                    }
                   }}
-                 />
+                />
               </FormControl>
               <FormDescription>
                 Provide a URL for the event cover image. Use high-quality images for better visibility.
@@ -426,11 +424,11 @@ console.log("createEventFormData",createEventFormData)
           <Button type="button" variant="outline" onClick={() => router.push("/events")} disabled={isSubmitting}>
             Cancel
           </Button>
-          <Button 
-          type="submit" disabled={isSubmitting}>
-            {loading ?  <div className="flex justify-center items-center">
-               <Loader2 className="animate-spin mr-2" />
-               <span>createing...</span>
+          <Button
+            type="submit" disabled={isSubmitting}>
+            {loading ? <div className="flex justify-center items-center">
+              <Loader2 className="animate-spin mr-2" />
+              <span>createing...</span>
             </div> : "Create Event"}
           </Button>
         </div>

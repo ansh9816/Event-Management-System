@@ -4,6 +4,10 @@ const CategorySchema = new Schema({
     Category_name:{
         type:String,
         required:true
+    },
+    createdBy:{
+        type:Schema.Types.ObjectId,
+        ref:"User"
     }
 })
 

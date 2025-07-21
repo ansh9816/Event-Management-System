@@ -6,15 +6,18 @@ import {Category} from "../models/Category.model.js";
 
 export const  CreateCategry = asynchandler(async(req,res)=>{
     try {
-        const {name} = req.body;
+        const {name,organizationId} = req.body;
         if(!name){
             throw new ApiError(400,"Category name is required")
         }
-        const existCategory = await Category.findOne({Category_name:name});
+        if(!organizationId){
+            throw new ApiError(400,"OrganizationId is required")
+        }
+        const existCategory = await Category.findOne({Category_name:name,createdBy:organizationId});
         if(existCategory){
             throw new ApiError(400,"Category already exist")
         }
-        const category = await Category.create({Category_name:name});
+        const category = await Category.create({Category_name:name,createdBy:organizationId});
         return res.status(201).json(new ApiResponse(201,category,"Category created successfully"))
     } catch (error) {
         throw new ApiError(400,error.message)
@@ -23,9 +26,13 @@ export const  CreateCategry = asynchandler(async(req,res)=>{
 
 export const UpdateCategory = asynchandler(async(req,res)=>{
     try {
-         const {categoryId,name} = req.body;
+         const {organizationId,categoryId,name} = req.body;
         if(!categoryId){
             throw new ApiError(400,"categoryId is required")
+        }
+
+        if(!organizationId){
+            throw new ApiError(400,"OrganizationId is required")
         }
         
         const category = await Category.findByIdAndUpdate(categoryId,{Category_name:name},{new:true});

@@ -39,7 +39,8 @@ import { registerUserThunk, resetFormData, setFormData } from "../ReduxSlices/Us
 import { useAppDispatch, useAppSelector } from "@/lib/store"
 import { useAuth } from "@/lib/auth/auth-provider"
 import { useToast } from "../ui/use-toast"
-import { getAllOrganizerAndAttendee,EditUsers } from "../ApiServices/ApiServices"
+import { getAllOrganizerAndAttendee,EditUsers,DeleteUser } from "../ApiServices/ApiServices"
+import { set } from "date-fns"
 
 
 interface Event {
@@ -199,7 +200,7 @@ function UserManagement() {
   const { formdata, loading } = useAppSelector((state) => state.user)
 
   const { auth } = useAuth()
-
+  
   const [eventAssignmentUser, setEventAssignmentUser] = useState<Person | null>(null)
   const [tempAssignedEvents, setTempAssignedEvents] = useState<string[]>([])
 
@@ -279,11 +280,25 @@ function UserManagement() {
 
 
    
-  const handleDeleteUser = (userId: string) => {
-    setUsers(users.filter((user) => user._id !== userId))
-    // Remove organizer from events
-    setEvents(events.map((event) => (event.Organizer === userId ? { ...event, Organizer: null } : event)))
-    setDeleteConfirmUser(null)
+  const handleDeleteUser = async (userId:string) => {
+     setIsLoading(true)
+    const response = await DeleteUser(auth?._id,userId)
+    if(response?.statuscode == 200){
+      fetchUsers()
+      toast({
+        title: "Success",
+        description: response?.message || "User deleted successfully",
+      })
+       setIsLoading(false)
+       setDeleteConfirmUser(null)
+    }else{
+       setIsLoading(false)
+      toast({
+        title: "Error",
+        description: response?.message || "Failed to delete user",
+        variant: "destructive",
+      })
+    } 
   }
 
   const handleToggleUserStatus = (userId: string) => {
@@ -397,6 +412,7 @@ function UserManagement() {
       });
     }
   }
+
 
   return (
     <div className="container mx-auto p-6 space-y-6">
@@ -1156,10 +1172,17 @@ function UserManagement() {
                 Cancel
               </Button>
               <Button
-                onClick={() => deleteConfirmUser && handleDeleteUser(deleteConfirmUser._id)}
+                onClick={() => deleteConfirmUser && handleDeleteUser(deleteConfirmUser?._id)}
                 className="bg-red-600 hover:bg-red-700"
               >
-                Delete User
+                 {
+                   isloading 
+                   ? <div className="flex items-center justify-center gap-2">
+                      <Loader2 className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"/>
+                      <span>deleting...</span>
+                   </div> 
+                   : "Delete User"
+                 }
               </Button>
             </div>
           </div>

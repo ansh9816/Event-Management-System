@@ -26,7 +26,7 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { useToast } from "@/components/ui/use-toast"
 import type { Event } from "@/lib/types"
-import { all } from "axios"
+ 
  
 
 export default function EventsTable() {
@@ -34,7 +34,6 @@ export default function EventsTable() {
 
   const[selectedallIds,setSelectedIds] = useState([]);
 
-    console.log("selectedallIds",selectedallIds)
  
   const [selectedEvent, setSelectedEvent] = useState<string | null>(null)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)

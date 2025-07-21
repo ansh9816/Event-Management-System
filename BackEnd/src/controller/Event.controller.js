@@ -15,7 +15,7 @@ export const createEvent = asynchandler(async (req, res) => {
       location,
       Category,
       Price,
-      Organizer,
+      organizationId
     } = req.body;
     if (
       !Event_title ||
@@ -24,10 +24,13 @@ export const createEvent = asynchandler(async (req, res) => {
       !Time ||
       !location ||
       !Category ||
-      !Price ||
-      !Organizer
+      !Price 
     ) {
       throw new ApiError(400, "All fields are required");
+    }
+
+    if(!organizationId){
+      throw new ApiError(400,"OrganizationId is required")
     }
     if (!req.file || !req.file.path) {
       throw new ApiError(400, "Image not found");
@@ -47,8 +50,8 @@ export const createEvent = asynchandler(async (req, res) => {
       location,
       Category,
       Price,
-      Organizer,
       image: fileUrl.secure_url,
+      createdBy: organizationId
     });
     return res
       .status(201)
@@ -57,6 +60,11 @@ export const createEvent = asynchandler(async (req, res) => {
     throw new ApiError(400, error.message);
   }
 });
+
+
+
+
+
 
 export const updateEvents = asynchandler(async (req, res) => {
   try {
@@ -114,78 +122,23 @@ export const updateEvents = asynchandler(async (req, res) => {
 });
 
 
-
-// export const updateEvents = asynchandler(async (req, res) => {
-//   try {
-//     const { eventId } = req.;
-
-//     if (!eventId) {
-//       throw new ApiError(400, "Event ID is required");
-//     }
-
-//     const event = await Event.findById(eventId);
-//     if (!event) {
-//       throw new ApiError(404, "Event not found");
-//     }
-
-//     // Handle image upload if provided
-//     if (req.file?.path) {
-//       const fileUrl = await uploadOnCloudinery(req.file.path);
-//       if (!fileUrl?.secure_url) {
-//         throw new ApiError(500, "Image upload failed");
-//       }
-//       event.image = fileUrl.secure_url;
-//     }
-
-//     // Define updatable fields
-//     const fieldsToUpdate = [
-//       "Event_title",
-//       "Description",
-//       "eventdate",
-//       "Time",
-//       "location",
-//       "Category",
-//       "Price",
-//       "Organizer"
-//     ];
-
-//     // Update only fields that are sent in req.body
-//     fieldsToUpdate.forEach((field) => {
-//       if (req.body[field] !== undefined && req.body[field] !== null) {
-//         // Special case for `eventdate` → map to `Date` in DB
-//         if (field === "eventdate") {
-//           event.Date = req.body[field];
-//         } else {
-//           event[field] = req.body[field];
-//         }
-//       }
-//     });
-
-//     await event.save();
-
-//     return res
-//       .status(200)
-//       .json(new ApiResponse(200, event, "Event updated successfully"));
-//   } catch (error) {
-//     console.error("Update Error:", error);
-//     throw new ApiError(500, error.message || "Server Error");
-//   }
-// });
-
 export const deleteEvent = asynchandler(async (req, res) => {
   try {
-    const { eventId } = req.query;
+    const {organizationId, eventId } = req.query;
     if (!eventId) {
       throw new ApiError(400, "eventId is required");
     }
+    if(!organizationId){
+      throw new ApiError(400,"organizationId is required")
+    }
 
-    const event = await Event.findByIdAndDelete(eventId);
+    const event = await Event.findByIdAndDelete({});
     if (!event) {
       throw new ApiError(400, "Event not found");
     }
     return res
       .status(201)
-      .json(new ApiResponse(true, event, "Event deleted successfully"));
+      .json(new ApiResponse(200, event, "Event deleted successfully"));
   } catch (error) {
     throw new ApiError(400, error.message);
   }
@@ -195,9 +148,10 @@ export const deleteEvent = asynchandler(async (req, res) => {
 
 export const getEvents = asynchandler(async (req, res) => {
   try {
-    const user = req.user;
      
-    const evets = await Event.find({}).populate({ path: "Organizer" }).populate({ path: "Category" }).populate("attendee")
+    const {organizationId} = req.query;
+
+    const evets = await Event.find({}).populate({ path: "Category" }).populate("attendee")
    
     return res
       .status(201)

@@ -7,23 +7,39 @@ import { createRefreshToken } from "../utils/RefreshToken/RefreshToken.js";
 import { generateOTP } from "../utils/GenrateOtp/genrateOtp.js";
 import { sendOtpToMail } from "../utils/Nodemailer/NodeMailer.js";
 
- import bcrypt from "bcrypt";
+import bcrypt from "bcrypt";
 
 export const registerUser = asynchandler(async (req, res) => {
   try {
-    const { name, email, password, role, organization, subscriptionType,price,phone,address } = req.body;
+    const {
+      name,
+      email,
+      password,
+      role,
+      organization,
+      subscriptionType,
+      price,
+      phone,
+      address,
+    } = req.body;
 
-     console.log("req.body",req.body)
+    console.log("req.body", req.body);
 
     if (!name || !email || !password || !role || !phone || !address) {
       throw new ApiError(400, "All fields are required");
     }
 
-     const organizationId =  req.user._id
-      console.log("organizationId",organizationId)
-      
-    if ((role === "admin" || role === "super Admin") && (!organization || !subscriptionType || !price)) {
-      throw new ApiError(400, "Organization, subscriptionType & price are required for admin users");
+    const organizationId = req.user._id;
+    console.log("organizationId", organizationId);
+
+    if (
+      (role === "admin" || role === "super Admin") &&
+      (!organization || !subscriptionType || !price)
+    ) {
+      throw new ApiError(
+        400,
+        "Organization, subscriptionType & price are required for admin users"
+      );
     }
 
     const existingUser = await User.findOne({ email });
@@ -37,30 +53,28 @@ export const registerUser = asynchandler(async (req, res) => {
     let expiryDate = null;
     let dayremaining = 0;
     let monthName = now.toLocaleString("default", { month: "long" });
-    let amount = price
+    let amount = price;
 
     // Subscription handling
     if (role === "admin" || role === "super Admin") {
       if (subscriptionType === "Monthly") {
         expiryDate = new Date(now);
         expiryDate.setMonth(expiryDate.getMonth() + 1); // add 1 month
-        amount
+        amount;
       } else if (subscriptionType === "Yearly") {
         expiryDate = new Date(now);
         expiryDate.setFullYear(expiryDate.getFullYear() + 1); // add 1 year
-        amount
+        amount;
       } else if (subscriptionType === "demo") {
         expiryDate = new Date(now);
         expiryDate.setDate(expiryDate.getDate() + 7); // 7-day demo
-        amount
+        amount;
       }
 
       // Calculate day remaining
       const diffInMs = expiryDate - now;
       dayremaining = Math.ceil(diffInMs / (1000 * 60 * 60 * 24));
     }
-
-
 
     const userData = {
       name,
@@ -69,10 +83,10 @@ export const registerUser = asynchandler(async (req, res) => {
       role,
       phone,
       address,
-      createdBy:organizationId
+      createdBy: organizationId,
     };
-   
-     if(role === "admin" || role === "super Admin"){
+
+    if (role === "admin" || role === "super Admin") {
       userData.role = role;
       userData.organization = organization;
       userData.subscriptionType = subscriptionType;
@@ -83,7 +97,6 @@ export const registerUser = asynchandler(async (req, res) => {
       userData.price = amount;
     }
 
-    
     const newUser = await User.create(userData);
 
     await sendOtpToMail({
@@ -94,16 +107,19 @@ export const registerUser = asynchandler(async (req, res) => {
       type: "password",
     });
 
-
-    return res.status(201).json(
-      new ApiResponse(201, { newUser, email }, "Your password has been sent to your email.")
-    );
-
+    return res
+      .status(201)
+      .json(
+        new ApiResponse(
+          201,
+          { newUser, email },
+          "Your password has been sent to your email."
+        )
+      );
   } catch (error) {
     throw new ApiError(400, error.message);
   }
 });
-
 
 export const getAllOrganizer = asynchandler(async (req, res) => {
   try {
@@ -121,8 +137,7 @@ export const getAllOrganizer = asynchandler(async (req, res) => {
   }
 });
 
-
-  export const loginUser = asynchandler(async (req, res) => {
+export const loginUser = asynchandler(async (req, res) => {
   try {
     const { email, password } = req.body;
 
@@ -167,13 +182,12 @@ export const getAllOrganizer = asynchandler(async (req, res) => {
       type: "login",
     });
 
-     
-
     // 6️ Respond
-    return res.status(200).json(
-      new ApiResponse(200, { email }, "OTP sent successfully to your email")
-    );
-
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(200, { email }, "OTP sent successfully to your email")
+      );
   } catch (error) {
     throw new ApiError(400, error.message);
   }
@@ -181,9 +195,10 @@ export const getAllOrganizer = asynchandler(async (req, res) => {
 
 export const EditUser = asynchandler(async (req, res) => {
   try {
-    const { name, email, phone, address, role,userId,organizationId } = req.body;
-     
-    const user = await User.findOne({ _id: userId ,createdBy:organizationId});
+    const { name, email, phone, address, role, userId, organizationId } =
+      req.body;
+
+    const user = await User.findOne({ _id: userId, createdBy: organizationId });
     if (!user) {
       throw new ApiError(400, "User not found");
     }
@@ -203,6 +218,29 @@ export const EditUser = asynchandler(async (req, res) => {
   }
 });
 
+export const deleteUser = asynchandler(async (req, res) => {
+  try {
+    const { organizationId, userId } = req.query;
+    if (!organizationId || !userId) {
+      throw new ApiError(400, "UserIds not found");
+    }
+    const user = await User.findOne({ _id: userId, createdBy: organizationId });
+    if (!user) {
+      throw new ApiError(400, "User not found");
+    }
+
+       
+    if (req.user.role !== "admin") {
+      throw new ApiError(400, "Only Admin User deleted to any user");
+    }
+    const DeletedUser = await User.deleteOne({ _id: userId });
+    return res
+      .status(200)
+      .json(new ApiResponse(200, DeletedUser, "User deleted successfully"));
+  } catch (error) {
+    throw new ApiError(400, error.message);
+  }
+});
 
 
 
@@ -362,7 +400,6 @@ export const refreshAccessToken = asynchandler(async (req, res) => {
   }
 });
 
-
 export const verifyOtp = asynchandler(async (req, res) => {
   try {
     const { email, otp } = req.body;
@@ -380,18 +417,18 @@ export const verifyOtp = asynchandler(async (req, res) => {
     user.otpExpiry = null;
     await user.save();
 
-     const acessToken = createAccessToken(user);
+    const acessToken = createAccessToken(user);
     const refreshToken = createRefreshToken(user);
 
     res.cookie("refreshToken", refreshToken, {
       httpOnly: true,
       secure: true,
       sameSite: "none",
-     maxAge: 24 * 60 * 60 * 1000,
+      maxAge: 24 * 60 * 60 * 1000,
     });
     return res
       .status(200)
-      .json(new ApiResponse(200, {user, acessToken }, "Login successful"));
+      .json(new ApiResponse(200, { user, acessToken }, "Login successful"));
   } catch (error) {
     throw new ApiError(400, error.message);
   }
@@ -411,13 +448,13 @@ export const resendOtp = asynchandler(async (req, res) => {
     }
 
     const otp = generateOTP();
-    const expiry = new Date(Date.now() + 5 * 60 * 1000); 
+    const expiry = new Date(Date.now() + 5 * 60 * 1000);
 
     user.otp = otp;
     user.otpExpiry = expiry;
     await user.save();
 
-    await sendOtpToMail({ email: user.email, otp,type:"" });
+    await sendOtpToMail({ email: user.email, otp, type: "" });
 
     return res
       .status(200)
@@ -427,27 +464,25 @@ export const resendOtp = asynchandler(async (req, res) => {
   }
 });
 
-
 export const Emailvarification = asynchandler(async (req, res) => {
-     try {
-        const { email } = req.body;
-        if (!email) {
-           throw new ApiError(400, "Email is required");
-        }
-        const user = await User.findOne({ email });
-        if (!user) {
-           throw new ApiError(404, "Please Enter Valid Email");
-        }
-        return res
-        .status(200)
-        .json(new ApiResponse(200, null, "Email varification Successfully"));
-     } catch (error) {
-        throw new ApiError(400, error.message);
-     }
-})
+  try {
+    const { email } = req.body;
+    if (!email) {
+      throw new ApiError(400, "Email is required");
+    }
+    const user = await User.findOne({ email });
+    if (!user) {
+      throw new ApiError(404, "Please Enter Valid Email");
+    }
+    return res
+      .status(200)
+      .json(new ApiResponse(200, null, "Email varification Successfully"));
+  } catch (error) {
+    throw new ApiError(400, error.message);
+  }
+});
 
-
- export const changePassword = asynchandler(async (req, res) => {
+export const changePassword = asynchandler(async (req, res) => {
   try {
     const { email, newpassword, confirmPassword } = req.body;
 
@@ -489,12 +524,11 @@ export const Emailvarification = asynchandler(async (req, res) => {
   }
 });
 
-
- export const getAllAdmins = asynchandler(async (req, res) => {
+export const getAllAdmins = asynchandler(async (req, res) => {
   try {
     const getAllAdmins = await User.find({ role: "admin" });
 
-     console.log("getAllAdmins",getAllAdmins)
+    console.log("getAllAdmins", getAllAdmins);
     if (!getAllAdmins) {
       throw new ApiError(400, "Admin not found");
     }
@@ -507,47 +541,49 @@ export const Emailvarification = asynchandler(async (req, res) => {
 });
 
 export const subscriptionStatus = asynchandler(async (req, res) => {
-      try {
-        const {userID,status} = req.body;
-        
-        if(!userID){
-          throw new ApiError(400, "UserId not found");
-        }
-
-        const user = await User.findById(userID);
-        user.status = status;
-        await user.save();
-        return res
-        .status(200)
-        .json(new ApiResponse(200, {user}, "Subscription status updated successfully"));
-      } catch (error) {
-          throw new ApiError(400, error.message);
-      }
-})
-
-
-export const getOrganizerAndAttendee = asynchandler(async (req, res) => {
   try {
-      const{organizaionId} = req.query;
+    const { userID, status } = req.body;
 
-      if(!organizaionId){
-        throw new ApiError(400, "OrganizerId not found");
-      }
-      const Users =  await User.find({
-        createdBy:organizaionId,
-        role:{$in:["organizer","attendee"]}
-      });
+    if (!userID) {
+      throw new ApiError(400, "UserId not found");
+    }
 
-       if(!Users){
-        throw new ApiError(400, "Users not found");
-      }
-      return res
+    const user = await User.findById(userID);
+    user.status = status;
+    await user.save();
+    return res
       .status(200)
-      .json(new ApiResponse(200, {Users}, "Organizer found successfully"));
+      .json(
+        new ApiResponse(
+          200,
+          { user },
+          "Subscription status updated successfully"
+        )
+      );
   } catch (error) {
     throw new ApiError(400, error.message);
   }
 });
 
+export const getOrganizerAndAttendee = asynchandler(async (req, res) => {
+  try {
+    const { organizaionId } = req.query;
 
+    if (!organizaionId) {
+      throw new ApiError(400, "OrganizerId not found");
+    }
+    const Users = await User.find({
+      createdBy: organizaionId,
+      role: { $in: ["organizer", "attendee"] },
+    });
 
+    if (!Users) {
+      throw new ApiError(400, "Users not found");
+    }
+    return res
+      .status(200)
+      .json(new ApiResponse(200, { Users }, "Organizer found successfully"));
+  } catch (error) {
+    throw new ApiError(400, error.message);
+  }
+});

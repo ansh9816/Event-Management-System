@@ -8,7 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useAuth } from "@/lib/auth/auth-provider"
 import { useAppDispatch, useAppSelector } from "@/lib/store"
-import { getAllCategoryThunk, createCategoryThunk, deleteCategoryThunk,updateCategoryThunk } from "../ReduxSlices/CategorySlice"
+import { getAllCategoryThunk, createCategoryThunk, deleteCategoryThunk, updateCategoryThunk } from "../ReduxSlices/CategorySlice"
 import { CategoryModel } from "../CategroyDialogModel/model"
 import {
   AlertDialog,
@@ -29,11 +29,11 @@ import { set } from "react-hook-form"
 export default function CategoriesTable() {
   const [categories, setCategories] = useState<Category[]>([])
   const [isLoading, setIsLoading] = useState(true)
-  const[categoryId,setCategoryId] = useState("")
+  const [categoryId, setCategoryId] = useState("")
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
-  const[editcategory,setEditCategory] = useState("")
-  const[action,setAction] = useState("")
+  const [editcategory, setEditCategory] = useState("")
+  const [action, setAction] = useState("")
   const [category, setCategory] = useState("");
   const [open, setOpen] = useState(false);
   const { toast } = useToast()
@@ -48,23 +48,27 @@ export default function CategoriesTable() {
     dispatch(getAllCategoryThunk())
   }, [dispatch, auth]);
 
-     
-  console.log("categoryId",categoryId)
+
   const handleSubmitCategory = () => {
-     if(action=="add"){
-      dispatch(createCategoryThunk({ name: category })).then((res) => {
-      if (res.meta.requestStatus === "fulfilled") {
-        toast({
-          title: "Category created",
-          description: "Your category has been successfully created.",
-        })
+    if (action == "add") {
+
+      const newCategory = {
+        name: category,
+        organizationId: auth?._id
       }
-      dispatch(getAllCategoryThunk());
-      setOpen(false);
-    })
-    setCategory("");
-     }else{
-      dispatch(updateCategoryThunk({ categoryId, name: editcategory })).then((res) => {
+      dispatch(createCategoryThunk(newCategory)).then((res) => {
+        if (res.meta.requestStatus === "fulfilled") {
+          toast({
+            title: "Category created",
+            description: "Your category has been successfully created.",
+          })
+        }
+        dispatch(getAllCategoryThunk());
+        setOpen(false);
+      })
+      setCategory("");
+    } else {
+      dispatch(updateCategoryThunk({ organizationId: auth?._id, categoryId, name: editcategory })).then((res) => {
         if (res.meta.requestStatus === "fulfilled") {
           toast({
             title: "Category updated",
@@ -75,7 +79,7 @@ export default function CategoriesTable() {
         setOpen(false);
       })
       setCategory("");
-     }
+    }
   }
 
 
@@ -130,7 +134,7 @@ export default function CategoriesTable() {
         <div className="p-4 flex justify-between items-center border-b">
           <h3 className="text-lg font-medium">Categories</h3>
           <Button
-            onClick={() => {setOpen(true),setAction("add")}}
+            onClick={() => { setOpen(true), setAction("add") }}
             size="sm">
             <PlusCircle className="h-4 w-4 mr-2" />
             Add Category
@@ -166,14 +170,14 @@ export default function CategoriesTable() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem
-                           onClick={() => {setOpen(true),setAction("edit"),setEditCategory(category?.Category_name),setCategoryId(category?._id)}}
+                            onClick={() => { setOpen(true), setAction("edit"), setEditCategory(category?.Category_name), setCategoryId(category?._id) }}
                           >
                             <Edit className="mr-2 h-4 w-4" />
                             <span>Edit</span>
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className="text-destructive focus:text-destructive"
-                            onClick={() => { setShowDeleteDialog(true); setCategoryId(category?._id)} }
+                            onClick={() => { setShowDeleteDialog(true); setCategoryId(category?._id) }}
                           >
                             <Trash2 className="mr-2 h-4 w-4" />
                             <span>Delete</span>
@@ -202,8 +206,8 @@ export default function CategoriesTable() {
               <AlertDialogAction onClick={confirmDelete} className="bg-destructive text-destructive-foreground">
                 {
                   loading ? <div className="flex items-center justify-center">
-                       <Loader2 className="mr-2 h-4 w-4 animate-spin"/>
-                       <span>Deleting...</span> 
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <span>Deleting...</span>
                   </div> : "Delete"
                 }
               </AlertDialogAction>

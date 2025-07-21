@@ -30,10 +30,7 @@ const EventSchema = new Schema({
         type:Number,
         required:true
      },
-     Organizer:{
-        type:mongoose.Schema.Types.ObjectId,
-        ref:"User"
-     },
+      
      image:{
         type:String,
         required:true
@@ -41,7 +38,11 @@ const EventSchema = new Schema({
      attendee:[{
          type:mongoose.Schema.Types.ObjectId,
          ref:"User"
-     }]
+     }],
+     createdBy:{
+        type:mongoose.Schema.Types.ObjectId,
+        ref:"User"
+     }
 },{timestamps:true  })
 
 export const Event = mongoose.model("Event",EventSchema)

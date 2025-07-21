@@ -116,6 +116,16 @@ export const EditProfile = (formData: any) => {
    }
 }
 
+
+export const DeleteUser = async (organizationId:string,userId: string) => {
+   try {
+      const response = await deleteDataWithId(`/user/delete-user?organizationId=${organizationId}&userId=${userId}`)
+      return response
+   } catch (error) {
+      throw error
+   }
+}
+
 // =================Event================
 
 export const craeteEvents = async (formData: any) => {
@@ -165,9 +175,9 @@ export const addRegisterEvent = async(id: string) => {
    }
  }
 
-export const deleteEvent = async (id: string) => {
+export const deleteEvent = async (organizationId:string,id: string) => {
    try {
-      const response = await deleteDataWithId(`/event/delete-event?eventId=${id}`)
+      const response = await deleteDataWithId(`/event/delete-event?organizationId=${organizationId}&eventId=${id}`)
       return response
    } catch (error) {
       throw error

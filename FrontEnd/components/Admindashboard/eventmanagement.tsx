@@ -23,12 +23,29 @@ import {
   TrendingUp,
   Users,
   XCircle,
+  Loader2 
 } from "lucide-react"
 
+
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+
+import { getAllEventsThunk } from "../ReduxSlices/CreateEventSlice"
+import { useAppDispatch,useAppSelector } from "@/lib/store"
+import { useAuth } from "@/lib/auth/auth-provider"
+import { deleteEvent } from "../ApiServices/ApiServices"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { useRouter } from "next/navigation"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -39,6 +56,9 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent } from "@/components/ui/tabs"
+import { DeleteUser } from "../ApiServices/ApiServices"
+import { useToast } from "../ui/use-toast"
+import { getAllOrganizerAndAttendee } from "../ApiServices/ApiServices"
 
  
 const eventData = [
@@ -109,6 +129,7 @@ const monthlyRevenueData = [
 const formatCurrency = (amt: number) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(amt)
 
+
 const formatDate = (d: string) =>
   new Date(d).toLocaleDateString("en-IN", { year: "numeric", month: "short", day: "numeric" })
 
@@ -127,6 +148,8 @@ const statusColor = (s: string) => {
   }
 }
 
+  
+
 /* ================================ COMPONENT =============================== */
   function EventManagement() {
   /* filters & view */
@@ -134,19 +157,70 @@ const statusColor = (s: string) => {
   const [cat, setCat] = useState("all")
   const [status, setStatus] = useState("all")
   const [view, setView] = useState<"grid" | "table">("grid")
+  const[isloading ,setIsLoading] = useState(false)
 
-  /* pagination */
+  const[deleteUser,setDeleteUser] = useState(null)
+
+    const dispatch = useAppDispatch();
+     const  { auth} = useAuth()
+
+     const { toast} = useToast()
+
+  const {allevents,loading} = useAppSelector((state) => state.createEvents);
+
+  const[user,setUsers] = useState([])
+
+ useEffect(() => {
+    dispatch(getAllEventsThunk());
+  }, [dispatch,auth]);
+
+
+    const handleDeleteEvenet = async (eventId:string) => {
+    if (!eventId) return
+    try {
+       setIsLoading(true)
+      const response =  await deleteEvent(auth?._id,eventId)
+      console.log("response",response)
+      if(response?.statuscode == 200){
+        toast({
+          title: "Success",
+          description: response?.message || "Event deleted successfully",
+        })
+        setIsLoading(false)
+        dispatch(getAllEventsThunk());
+        setDeleteUser(null)
+      }else{
+        setIsLoading(false)
+        toast({
+          title: "Error",
+          description: response?.message || "Failed to delete event",
+          variant: "destructive",
+        })
+      }
+      dispatch(getAllEventsThunk());
+      setDeleteUser(null)
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to delete the event. Please try again.",
+        variant: "destructive",
+      })
+    }  
+  }
+   
+
+  const  router = useRouter()
   const [page, setPage] = useState(1)
   const pageSize = view === "table" ? 10 : 6
 
   /* monthly slider */
   const [monthIdx, setMonthIdx] = useState(0) // 0 = Jan 2025 in sample
 
-  /* recompute page when filters change */
+ 
   useEffect(() => setPage(1), [search, cat, status, view])
 
   /* filtered events */
-  const filtered = eventData.filter((e) => {
+  const filtered = allevents?.filter((e) => {
     const mSearch =
       e.Event_title.toLowerCase().includes(search.toLowerCase()) ||
       e.location.toLowerCase().includes(search.toLowerCase()) ||
@@ -168,6 +242,20 @@ const statusColor = (s: string) => {
     commission: eventData.reduce((a, e) => a + e.commission, 0),
   }
 
+
+    const fetchUsers = async () => {
+        const response = await getAllOrganizerAndAttendee(auth._id)
+        if (response?.statuscode == 200) {
+          setUsers(response?.data?.Users)
+        }
+      }
+    
+      useEffect(() => {
+    
+        fetchUsers()
+      }, [auth])
+
+
   /* ------------------------------- RENDER -------------------------------- */
   return (
     <div className="space-y-6 p-6 bg-gray-50 min-h-screen">
@@ -177,9 +265,13 @@ const statusColor = (s: string) => {
           <h1 className="text-3xl font-bold text-gray-900">Event Management</h1>
           <p className="text-gray-600 mt-1">Manage and monitor all events</p>
         </div>
-        <Button className="bg-blue-600 hover:bg-blue-700">
+
+
+        <Button 
+         onClick={() => router.push("/events/create")}
+         className="bg-blue-600 hover:bg-blue-700">
           <Plus className="mr-2 h-4 w-4" />
-          Create Event
+           Create Event
         </Button>
       </div>
 
@@ -367,20 +459,20 @@ const statusColor = (s: string) => {
         <TabsContent value="grid" className="space-y-6">
           {/* cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {current.map((e) => (
-              <Card key={e._id} className="bg-white shadow-sm border-0 hover:shadow-md transition-shadow">
+            {filtered?.map((e) => (
+              <Card key={e?._id} className="bg-white shadow-sm border-0 hover:shadow-md transition-shadow">
                 {/* image */}
                 <div className="relative">
                   <img
-                    src={e.image || "/placeholder.svg"}
-                    alt={e.Event_title}
+                    src={e?.image || "/placeholder.svg"}
+                    alt={e?.Event_title}
                     className="w-full h-48 object-cover"
                     onError={(ev) => {
                       ;(ev.target as HTMLImageElement).src =
-                        `/placeholder.svg?height=200&width=300&query=${encodeURIComponent(e.Event_title)}`
+                        `/placeholder.svg?height=200&width=300&query=${encodeURIComponent(e?.Event_title)}`
                     }}
                   />
-                  <Badge className={`absolute top-3 right-3 ${statusColor(e.status)}`}>{e.status}</Badge>
+                  <Badge className={`absolute top-3 right-3 ${statusColor(e?.status)}`}>{e?.status}</Badge>
                 </div>
 
                 {/* body */}
@@ -393,30 +485,19 @@ const statusColor = (s: string) => {
                   <div className="space-y-1 text-sm text-gray-600">
                     <div className="flex items-center">
                       <Calendar className="h-4 w-4 mr-2" />
-                      {formatDate(e.Date)}
+                      {formatDate(e?.Date)}
                     </div>
                     <div className="flex items-center">
                       <Clock className="h-4 w-4 mr-2" />
-                      {e.Time}
+                      {e?.Time}
                     </div>
                     <div className="flex items-center">
                       <MapPin className="h-4 w-4 mr-2" />
-                      {e.location}
+                      {e?.location}
                     </div>
                     <div className="flex items-center">
                       <Users className="h-4 w-4 mr-2" />
-                      {e.attendee.length} attendees
-                    </div>
-                  </div>
-
-                  <div className="flex justify-between border-t pt-4">
-                    <div>
-                      <p className="text-xs text-gray-600">Revenue</p>
-                      <p className="font-semibold text-gray-900">{formatCurrency(e.revenue)}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-gray-600">Commission</p>
-                      <p className="font-semibold text-green-600">{formatCurrency(e.commission)}</p>
+                      {e?.attendee.length} attendees
                     </div>
                   </div>
 
@@ -436,24 +517,10 @@ const statusColor = (s: string) => {
                           <Edit className="h-4 w-4 mr-2" />
                           Edit
                         </DropdownMenuItem>
-                        <DropdownMenuItem>
-                          <Users className="h-4 w-4 mr-2" />
-                          Attendees
-                        </DropdownMenuItem>
-                        <DropdownMenuItem>
-                          <Share2 className="h-4 w-4 mr-2" />
-                          Share
-                        </DropdownMenuItem>
-                        <DropdownMenuItem>
-                          <Download className="h-4 w-4 mr-2" />
-                          Report
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem className="text-orange-600">
-                          <AlertTriangle className="h-4 w-4 mr-2" />
-                          Flag
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="text-red-600">
+                        
+                        <DropdownMenuItem 
+                        onClick={() => setDeleteUser(e)}
+                        className="text-red-600">
                           <Trash2 className="h-4 w-4 mr-2" />
                           Delete
                         </DropdownMenuItem>
@@ -481,8 +548,6 @@ const statusColor = (s: string) => {
                       "Category",
                       "Date & Time",
                       "Attendees",
-                      "Revenue",
-                      "Commission",
                       "Status",
                       "Actions",
                     ].map((h) => (
@@ -498,19 +563,19 @@ const statusColor = (s: string) => {
                       <TableCell>
                         <div className="flex items-center space-x-3">
                           <img
-                            src={e.image || "/placeholder.svg"}
-                            alt={e.Event_title}
+                            src={e?.image || "/placeholder.svg"}
+                            alt={e?.Event_title}
                             className="w-12 h-12 object-cover"
                             onError={(ev) => {
                               ;(ev.target as HTMLImageElement).src =
-                                `/placeholder.svg?height=48&width=48&query=${encodeURIComponent(e.Event_title)}`
+                                `/placeholder.svg?height=48&width=48&query=${encodeURIComponent(e?.Event_title)}`
                             }}
                           />
                           <div>
-                            <p className="font-medium text-gray-900">{e.Event_title}</p>
+                            <p className="font-medium text-gray-900">{e?.Event_title}</p>
                             <p className="text-xs text-gray-600 flex items-center">
                               <MapPin className="h-3 w-3 mr-1" />
-                              {e.location}
+                              {e?.location}
                             </p>
                           </div>
                         </div>
@@ -532,11 +597,11 @@ const statusColor = (s: string) => {
                         {e.attendee.length}
                       </TableCell>
 
-                      <TableCell className="font-semibold text-gray-900">{formatCurrency(e.revenue)}</TableCell>
-                      <TableCell className="font-semibold text-green-600">{formatCurrency(e.commission)}</TableCell>
+                      {/* <TableCell className="font-semibold text-gray-900">{formatCurrency(e.revenue)}</TableCell>
+                      <TableCell className="font-semibold text-green-600">{formatCurrency(e.commission)}</TableCell> */}
 
                       <TableCell>
-                        <Badge className={statusColor(e.status)}>{e.status}</Badge>
+                        <Badge className={statusColor(e?.status)}>{e?.status}</Badge>
                       </TableCell>
 
                       <TableCell>
@@ -555,22 +620,12 @@ const statusColor = (s: string) => {
                               <Edit className="h-4 w-4 mr-2" />
                               Edit
                             </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <MessageSquare className="h-4 w-4 mr-2" />
-                              Contact
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <Download className="h-4 w-4 mr-2" />
-                              Report
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem className="text-orange-600">
-                              <AlertTriangle className="h-4 w-4 mr-2" />
-                              Flag
-                            </DropdownMenuItem>
-                            <DropdownMenuItem className="text-red-600">
+                            
+                            <DropdownMenuItem 
+                             onClick={() => setDeleteUser(e)}
+                            className="text-red-600">
                               <XCircle className="h-4 w-4 mr-2" />
-                              Suspend
+                              Delete
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -586,6 +641,45 @@ const statusColor = (s: string) => {
           {totalPages > 1 && <Pager page={page} setPage={setPage} total={totalPages} totalItems={filtered.length} />}
         </TabsContent>
       </Tabs>
+
+
+
+     <Dialog open={!!deleteUser} onOpenChange={() => setDeleteUser(null)}>
+  <DialogContent className="sm:max-w-md max-h-[80vh] overflow-y-auto">
+    <DialogHeader>
+      <DialogTitle className="text-xl text-red-600">Are you sure?</DialogTitle>
+    </DialogHeader>
+
+    <div className="flex flex-col items-center justify-center space-y-4">
+      <Users className="w-16 h-16 text-red-600" />
+      <p className="text-sm text-muted-foreground text-center">
+        This action cannot be undone. This will permanently delete the user{" "}
+        <span className="font-semibold">{deleteUser?.Event_title}</span> and remove all their data from the system.
+      </p>
+      <div className="flex gap-2">
+        <Button variant="outline" onClick={() => setDeleteUser(null)}>
+          Cancel
+        </Button>
+        <Button
+          onClick={() => deleteUser && handleDeleteEvenet(deleteUser?._id)}
+          className="bg-red-600 hover:bg-red-700"
+        >
+          {isloading ? (
+            <div className="flex items-center justify-center gap-2">
+              <Loader2 className="animate-spin rounded-full h-5 w-5 border-b-2 border-white" />
+              <span>Deleting...</span>
+            </div>
+          ) : (
+            "Delete User"
+          )}
+        </Button>
+      </div>
+    </div>
+  </DialogContent>
+</Dialog>
+
+
+
     </div>
   )
 }
