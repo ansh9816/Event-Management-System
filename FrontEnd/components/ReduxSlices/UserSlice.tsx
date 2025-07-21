@@ -96,7 +96,9 @@ const InitialsState = {
         subscriptionType:"",
         price:0,
         Monthly:"",
-        Yearly:""
+        Yearly:"",
+        phone:9027130674,
+        address:""
       },
       loginformdata:{
         email:"",

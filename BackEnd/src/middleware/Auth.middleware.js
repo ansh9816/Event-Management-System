@@ -13,7 +13,6 @@ import ApiError from "../utils/ApiError/ApiError.js";
        req.user = await User.findById(decoded.id);
        next();
      } catch (error) {
-       
        throw new ApiError(401, error.message);
      }
    })

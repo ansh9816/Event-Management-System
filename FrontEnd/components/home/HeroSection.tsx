@@ -36,7 +36,7 @@ export default function HeroSection() {
   const [hydrated, setHydrated] = useState(false)
   const [currentSlide, setCurrentSlide] = useState(0)
   const [isTransitioning, setIsTransitioning] = useState(false)
-  const { user } = useAuth()
+  const { auth } = useAuth()
   const containerRef = useRef(null)
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -86,7 +86,7 @@ export default function HeroSection() {
     }
   }
 
-  const canCreateEvent = user && (user.role === "admin" || user.role === "organizer")
+  const canCreateEvent = auth && (auth?.role === "admin" || auth?.role === "organizer")
 
   const progressBarVariants = {
     initial: { width: 0 },

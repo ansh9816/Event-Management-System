@@ -1,4 +1,4 @@
-import mongoose, { Schema } from "mongoose";
+import mongoose, { Schema, SchemaTypes } from "mongoose";
 
 const UserSchema = new Schema(
   {
@@ -7,6 +7,22 @@ const UserSchema = new Schema(
       required: true,
     },
     email: {
+      type: String,
+      required: true,
+    },
+    phone: {
+      type: String,
+      required: true,
+      validate: {
+        validator: function (v) {
+          return /^\d{10}$/.test(v);
+        },
+        message: (props) =>
+          `${props.value} is not a valid 10-digit phone number!`,
+      },
+    },
+
+    address: {
       type: String,
       required: true,
     },
@@ -32,6 +48,15 @@ const UserSchema = new Schema(
         this.role === "admin";
       },
     },
+    assignedEvents: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "Event",
+        // required:function(){
+        //    this.role == "organizer"
+        // }
+      },
+    ],
     favorate_events: [
       {
         type: Schema.Types.ObjectId,
@@ -50,46 +75,56 @@ const UserSchema = new Schema(
         this.role === "admin";
       },
     },
-    status:{
-       type:String,
-       enum:["Active","inActive", "Expiry Soon","Expired"],
-       default:"Active",
-       required: function () {
-        this.role === "admin";
-       }
-    },
-    monthName:{
-      type:String,
+    status: {
+      type: String,
+      enum: ["Active", "inActive", "Expiry Soon", "Expired"],
+      default: "Active",
       required: function () {
         this.role === "admin";
-      }
+        this.role === "organizer";
+        this.role === "attendee";
+      },
     },
-    dayremaining:{
-      type:Number,
+    monthName: {
+      type: String,
       required: function () {
         this.role === "admin";
-      }
-    },
-    price:{
-      type:Number,
-      required: function () {
-        this.role === "admin";
-      }
+      },
     },
 
-    accountStatus:{
-      type:Boolean,
-      enum:[true,false],
-      default:false,
+    dayremaining: {
+      type: Number,
       required: function () {
         this.role === "admin";
-      }
+      },
+    },
+    price: {
+      type: Number,
+      required: function () {
+        this.role === "admin";
+      },
+    },
+
+    accountStatus: {
+      type: Boolean,
+      enum: [true, false],
+      default: false,
+      required: function () {
+        this.role === "admin";
+      },
     },
     otp: {
       type: String,
     },
     otpExpiry: {
       type: Date,
+    },
+    createdBy: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: function () {
+        return this.role === "organizer" || this.role === "attendee";
+      },
     },
   },
   { timestamps: true }

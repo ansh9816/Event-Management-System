@@ -197,8 +197,8 @@ export const getEvents = asynchandler(async (req, res) => {
   try {
     const user = req.user;
      
-    const evets = await Event.find({}).populate({ path: "Organizer" }).populate({ path: "Category" });
-    console.log("evets", evets);
+    const evets = await Event.find({}).populate({ path: "Organizer" }).populate({ path: "Category" }).populate("attendee")
+   
     return res
       .status(201)
       .json(new ApiResponse(201, evets, "Events fetched successfully"));
@@ -206,6 +206,8 @@ export const getEvents = asynchandler(async (req, res) => {
     throw new ApiError(400, error.message);
   }
 });
+
+
 
 export const getEventById = asynchandler(async (req, res) => {
      try {

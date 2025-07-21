@@ -135,7 +135,7 @@ export default function Navbar() {
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
-            {["Home", "Events", "Contact", auth ? "Dashboard" : null, auth?.role=="attendee" ? "Favorites" : null]
+            {["Home", "Events", "Contact","admindashboard", auth ? "Dashboard" : null, auth?.role=="attendee" ? "Favorites" : null]
               .filter(Boolean)
               .map((item, i) => {
                 const path = item === "Home" ? "/" : `/${item?.toLowerCase()}`

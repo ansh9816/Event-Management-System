@@ -1,0 +1,644 @@
+
+"use client"
+import { useState, useEffect } from "react"
+import {
+  AlertTriangle,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  DollarSign,
+  Download,
+  Edit,
+  Eye,
+  Grid3X3,
+  List,
+  MapPin,
+  MessageSquare,
+  Plus,
+  Search,
+  Settings,
+  Share2,
+  Trash2,
+  TrendingUp,
+  Users,
+  XCircle,
+} from "lucide-react"
+
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Tabs, TabsContent } from "@/components/ui/tabs"
+
+ 
+const eventData = [
+  {
+    _id: "687257163a01f738ae0af556",
+    Event_title: "Wedding Celebration",
+    Description: "Grand wedding ceremony",
+    Date: "2025-12-06T18:30:00.000Z",
+    Time: "10:00",
+    location: "Mumbai",
+    Category: { Category_name: "Wedding" },
+    Price: 50,
+    Organizer: { name: "Event Planners Co.", email: "contact@eventplanners.com" },
+    image:
+      "https://res.cloudinary.com/dwowpsw9w/image/upload/v1752323861/Event_Management_System/l2bfb0yy0wzpdzsgelwk.jpg",
+    attendee: Array(45).fill({}),
+    status: "active",
+    revenue: 2250,
+    commission: 225,
+  },
+  {
+    _id: "687339bc00fffa56d056a495",
+    Event_title: "Elegant Engagement Evening",
+    Description:
+      "Join us for a romantic evening as Ayaan and Zoya exchange rings and celebrate the beginning of a lifetime together.",
+    Date: "2025-07-24T00:00:00.000Z",
+    Time: "09:08",
+    location: "Ghaziabad",
+    Category: { Category_name: "Anniversary" },
+    Price: 40,
+    Organizer: { name: "Romantic Events Ltd.", email: "info@romanticevent.com" },
+    image:
+      "https://res.cloudinary.com/dwowpsw9w/image/upload/v1752381883/Event_Management_System/gkyse7vnsbygc2regoh2.jpg",
+    attendee: Array(32).fill({}),
+    status: "upcoming",
+    revenue: 1280,
+    commission: 128,
+  },
+  {
+    _id: "687339bc00fffa56d056a496",
+    Event_title: "Tech Innovation Summit 2025",
+    Description: "Industry leaders and cutting-edge tech demonstrations.",
+    Date: "2025-08-15T09:00:00.000Z",
+    Time: "09:00",
+    location: "Bangalore",
+    Category: { Category_name: "Technology" },
+    Price: 150,
+    Organizer: { name: "Tech Events India", email: "admin@techevents.in" },
+    image: "/placeholder.svg?height=200&width=300",
+    attendee: Array(120).fill({}),
+    status: "active",
+    revenue: 18000,
+    commission: 1800,
+  },
+]
+
+/* Fake 6-month revenue snapshot */
+const monthlyRevenueData = [
+  { month: "Jan 2025", revenue: 45000, commission: 4500, events: 12 },
+  { month: "Feb 2025", revenue: 52000, commission: 5200, events: 15 },
+  { month: "Mar 2025", revenue: 38000, commission: 3800, events: 10 },
+  { month: "Apr 2025", revenue: 61000, commission: 6100, events: 18 },
+  { month: "May 2025", revenue: 47000, commission: 4700, events: 14 },
+  { month: "Jun 2025", revenue: 55000, commission: 5500, events: 16 },
+]
+
+/* --------------------------------- UTILS ---------------------------------- */
+const formatCurrency = (amt: number) =>
+  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(amt)
+
+const formatDate = (d: string) =>
+  new Date(d).toLocaleDateString("en-IN", { year: "numeric", month: "short", day: "numeric" })
+
+const statusColor = (s: string) => {
+  switch (s) {
+    case "active":
+      return "bg-green-100 text-green-800 border-green-200"
+    case "upcoming":
+      return "bg-blue-100 text-blue-800 border-blue-200"
+    case "completed":
+      return "bg-gray-100 text-gray-800 border-gray-200"
+    case "cancelled":
+      return "bg-red-100 text-red-800 border-red-200"
+    default:
+      return "bg-gray-100 text-gray-800 border-gray-200"
+  }
+}
+
+/* ================================ COMPONENT =============================== */
+  function EventManagement() {
+  /* filters & view */
+  const [search, setSearch] = useState("")
+  const [cat, setCat] = useState("all")
+  const [status, setStatus] = useState("all")
+  const [view, setView] = useState<"grid" | "table">("grid")
+
+  /* pagination */
+  const [page, setPage] = useState(1)
+  const pageSize = view === "table" ? 10 : 6
+
+  /* monthly slider */
+  const [monthIdx, setMonthIdx] = useState(0) // 0 = Jan 2025 in sample
+
+  /* recompute page when filters change */
+  useEffect(() => setPage(1), [search, cat, status, view])
+
+  /* filtered events */
+  const filtered = eventData.filter((e) => {
+    const mSearch =
+      e.Event_title.toLowerCase().includes(search.toLowerCase()) ||
+      e.location.toLowerCase().includes(search.toLowerCase()) ||
+      e.Category?.Category_name.toLowerCase().includes(search.toLowerCase())
+    const mCat = cat === "all" || e.Category?.Category_name === cat
+    const mStatus = status === "all" || e.status === status
+    return mSearch && mCat && mStatus
+  })
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize))
+  const sliceStart = (page - 1) * pageSize
+  const current = filtered.slice(sliceStart, sliceStart + pageSize)
+
+  /* dashboard totals */
+  const totals = {
+    events: eventData.length,
+    attendees: eventData.reduce((a, e) => a + e.attendee.length, 0),
+    revenue: eventData.reduce((a, e) => a + e.revenue, 0),
+    commission: eventData.reduce((a, e) => a + e.commission, 0),
+  }
+
+  /* ------------------------------- RENDER -------------------------------- */
+  return (
+    <div className="space-y-6 p-6 bg-gray-50 min-h-screen">
+      {/* header */}
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Event Management</h1>
+          <p className="text-gray-600 mt-1">Manage and monitor all events</p>
+        </div>
+        <Button className="bg-blue-600 hover:bg-blue-700">
+          <Plus className="mr-2 h-4 w-4" />
+          Create Event
+        </Button>
+      </div>
+
+      {/* quick stats */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {[
+          { label: "Total Events", val: totals.events, icon: <Calendar className="h-4 w-4 text-blue-600" /> },
+          {
+            label: "Total Attendees",
+            val: totals.attendees.toLocaleString(),
+            icon: <Users className="h-4 w-4 text-green-600" />,
+          },
+          {
+            label: "Total Revenue",
+            val: formatCurrency(totals.revenue),
+            icon: <DollarSign className="h-4 w-4 text-purple-600" />,
+          },
+          {
+            label: "Commission Earned",
+            val: formatCurrency(totals.commission),
+            icon: <TrendingUp className="h-4 w-4 text-orange-600" />,
+          },
+        ].map((c) => (
+          <Card key={c.label} className="bg-white shadow-sm border-0">
+            <CardHeader className="flex flex-row justify-between items-center space-y-0 pb-2">
+              <CardTitle className="text-sm text-gray-600">{c.label}</CardTitle>
+              {c.icon}
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-gray-900">{c.val}</div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* monthly revenue slider */}
+      <Card className="bg-white shadow-sm border-0">
+        <CardHeader>
+          <CardTitle className="text-xl font-semibold text-gray-900">Monthly Revenue</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center justify-between mb-4">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setMonthIdx((i) => Math.max(0, i - 1))}
+              disabled={monthIdx === 0}
+              className="bg-white"
+            >
+              <ChevronLeft className="h-4 w-4" />
+              Prev
+            </Button>
+
+            <div className="text-gray-700 font-medium">
+              {monthlyRevenueData[monthIdx].month} &nbsp; ({monthIdx + 1}/{monthlyRevenueData.length})
+            </div>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setMonthIdx((i) => Math.min(monthlyRevenueData.length - 1, i + 1))}
+              disabled={monthIdx === monthlyRevenueData.length - 1}
+              className="bg-white"
+            >
+              Next
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+
+          {/* single-month stats */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {[
+              {
+                lbl: "Revenue",
+                val: formatCurrency(monthlyRevenueData[monthIdx].revenue),
+                icon: <DollarSign className="h-4 w-4 text-purple-600" />,
+              },
+              {
+                lbl: "Commission",
+                val: formatCurrency(monthlyRevenueData[monthIdx].commission),
+                icon: <TrendingUp className="h-4 w-4 text-orange-600" />,
+              },
+              {
+                lbl: "Events",
+                val: monthlyRevenueData[monthIdx].events,
+                icon: <Calendar className="h-4 w-4 text-blue-600" />,
+              },
+            ].map((m) => (
+              <div key={m.lbl} className="flex flex-col items-center bg-gray-50 border border-gray-200 p-6">
+                {m.icon}
+                <p className="mt-2 text-sm text-gray-600">{m.lbl}</p>
+                <p className="text-lg font-semibold text-gray-900">{m.val}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* dot indicators */}
+          <div className="flex justify-center mt-6 space-x-2">
+            {monthlyRevenueData.map((_, idx) => (
+              <button
+                key={idx}
+                onClick={() => setMonthIdx(idx)}
+                className={`h-2 w-2 ${idx === monthIdx ? "bg-blue-600" : "bg-gray-300"}`}
+                aria-label={`Go to ${idx + 1}`}
+              />
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* search & filters */}
+      <Card className="bg-white shadow-sm border-0">
+        <CardContent className="p-6">
+          <div className="flex flex-col lg:flex-row gap-4 justify-between items-center">
+            {/* search */}
+            <div className="relative w-full lg:w-80">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Input
+                placeholder="Search events…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+
+            {/* filters */}
+            <div className="flex gap-3 w-full lg:w-auto">
+              <Select value={cat} onValueChange={setCat}>
+                <SelectTrigger className="w-full lg:w-40">
+                  <SelectValue placeholder="Category" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Categories</SelectItem>
+                  <SelectItem value="Wedding">Wedding</SelectItem>
+                  <SelectItem value="Anniversary">Anniversary</SelectItem>
+                  <SelectItem value="Technology">Technology</SelectItem>
+                </SelectContent>
+              </Select>
+
+              <Select value={status} onValueChange={setStatus}>
+                <SelectTrigger className="w-full lg:w-32">
+                  <SelectValue placeholder="Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Status</SelectItem>
+                  <SelectItem value="active">Active</SelectItem>
+                  <SelectItem value="upcoming">Upcoming</SelectItem>
+                  <SelectItem value="completed">Completed</SelectItem>
+                  <SelectItem value="cancelled">Cancelled</SelectItem>
+                </SelectContent>
+              </Select>
+
+              {/* view switch + export */}
+              <div className="flex bg-gray-100 p-1">
+                <Button
+                  variant={view === "grid" ? "default" : "ghost"}
+                  size="sm"
+                  onClick={() => setView("grid")}
+                  className="h-8"
+                >
+                  <Grid3X3 className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant={view === "table" ? "default" : "ghost"}
+                  size="sm"
+                  onClick={() => setView("table")}
+                  className="h-8"
+                >
+                  <List className="h-4 w-4" />
+                </Button>
+              </div>
+
+              <Button variant="outline" className="bg-white hover:bg-gray-50">
+                <Download className="mr-2 h-4 w-4" />
+                Export
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* events list */}
+      <Tabs value={view} onValueChange={(v) => setView(v as "grid" | "table")}>
+        {/* GRID ------------------------------------------------------------- */}
+        <TabsContent value="grid" className="space-y-6">
+          {/* cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {current.map((e) => (
+              <Card key={e._id} className="bg-white shadow-sm border-0 hover:shadow-md transition-shadow">
+                {/* image */}
+                <div className="relative">
+                  <img
+                    src={e.image || "/placeholder.svg"}
+                    alt={e.Event_title}
+                    className="w-full h-48 object-cover"
+                    onError={(ev) => {
+                      ;(ev.target as HTMLImageElement).src =
+                        `/placeholder.svg?height=200&width=300&query=${encodeURIComponent(e.Event_title)}`
+                    }}
+                  />
+                  <Badge className={`absolute top-3 right-3 ${statusColor(e.status)}`}>{e.status}</Badge>
+                </div>
+
+                {/* body */}
+                <CardContent className="p-6 space-y-4">
+                  <div>
+                    <h3 className="font-semibold text-lg text-gray-900">{e.Event_title}</h3>
+                    <p className="text-sm text-gray-600 line-clamp-2">{e.Description}</p>
+                  </div>
+
+                  <div className="space-y-1 text-sm text-gray-600">
+                    <div className="flex items-center">
+                      <Calendar className="h-4 w-4 mr-2" />
+                      {formatDate(e.Date)}
+                    </div>
+                    <div className="flex items-center">
+                      <Clock className="h-4 w-4 mr-2" />
+                      {e.Time}
+                    </div>
+                    <div className="flex items-center">
+                      <MapPin className="h-4 w-4 mr-2" />
+                      {e.location}
+                    </div>
+                    <div className="flex items-center">
+                      <Users className="h-4 w-4 mr-2" />
+                      {e.attendee.length} attendees
+                    </div>
+                  </div>
+
+                  <div className="flex justify-between border-t pt-4">
+                    <div>
+                      <p className="text-xs text-gray-600">Revenue</p>
+                      <p className="font-semibold text-gray-900">{formatCurrency(e.revenue)}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-600">Commission</p>
+                      <p className="font-semibold text-green-600">{formatCurrency(e.commission)}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-2 pt-4">
+                    <Button variant="outline" size="sm" className="flex-1 bg-transparent">
+                      <Eye className="h-4 w-4 mr-2" />
+                      View
+                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm">
+                          <Settings className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-48">
+                        <DropdownMenuItem>
+                          <Edit className="h-4 w-4 mr-2" />
+                          Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuItem>
+                          <Users className="h-4 w-4 mr-2" />
+                          Attendees
+                        </DropdownMenuItem>
+                        <DropdownMenuItem>
+                          <Share2 className="h-4 w-4 mr-2" />
+                          Share
+                        </DropdownMenuItem>
+                        <DropdownMenuItem>
+                          <Download className="h-4 w-4 mr-2" />
+                          Report
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem className="text-orange-600">
+                          <AlertTriangle className="h-4 w-4 mr-2" />
+                          Flag
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="text-red-600">
+                          <Trash2 className="h-4 w-4 mr-2" />
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {/* pagination for grid */}
+          {totalPages > 1 && <Pager page={page} setPage={setPage} total={totalPages} totalItems={filtered.length} />}
+        </TabsContent>
+
+        {/* TABLE ------------------------------------------------------------ */}
+        <TabsContent value="table">
+          <Card className="bg-white shadow-sm border-0">
+            <CardContent className="p-0">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-gray-50">
+                    {[
+                      "Event Details",
+                      "Category",
+                      "Date & Time",
+                      "Attendees",
+                      "Revenue",
+                      "Commission",
+                      "Status",
+                      "Actions",
+                    ].map((h) => (
+                      <TableHead key={h} className="font-semibold text-gray-900">
+                        {h}
+                      </TableHead>
+                    ))}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {current.map((e) => (
+                    <TableRow key={e._id} className="hover:bg-gray-50">
+                      <TableCell>
+                        <div className="flex items-center space-x-3">
+                          <img
+                            src={e.image || "/placeholder.svg"}
+                            alt={e.Event_title}
+                            className="w-12 h-12 object-cover"
+                            onError={(ev) => {
+                              ;(ev.target as HTMLImageElement).src =
+                                `/placeholder.svg?height=48&width=48&query=${encodeURIComponent(e.Event_title)}`
+                            }}
+                          />
+                          <div>
+                            <p className="font-medium text-gray-900">{e.Event_title}</p>
+                            <p className="text-xs text-gray-600 flex items-center">
+                              <MapPin className="h-3 w-3 mr-1" />
+                              {e.location}
+                            </p>
+                          </div>
+                        </div>
+                      </TableCell>
+
+                      <TableCell>
+                        <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+                          {e.Category?.Category_name}
+                        </Badge>
+                      </TableCell>
+
+                      <TableCell>
+                        <p className="font-medium text-gray-900">{formatDate(e.Date)}</p>
+                        <p className="text-xs text-gray-600">{e.Time}</p>
+                      </TableCell>
+
+                      <TableCell className="flex items-center">
+                        <Users className="h-4 w-4 mr-2 text-gray-400" />
+                        {e.attendee.length}
+                      </TableCell>
+
+                      <TableCell className="font-semibold text-gray-900">{formatCurrency(e.revenue)}</TableCell>
+                      <TableCell className="font-semibold text-green-600">{formatCurrency(e.commission)}</TableCell>
+
+                      <TableCell>
+                        <Badge className={statusColor(e.status)}>{e.status}</Badge>
+                      </TableCell>
+
+                      <TableCell>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm">
+                              <Settings className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-48">
+                            <DropdownMenuItem>
+                              <Eye className="h-4 w-4 mr-2" />
+                              View
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              <Edit className="h-4 w-4 mr-2" />
+                              Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              <MessageSquare className="h-4 w-4 mr-2" />
+                              Contact
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              <Download className="h-4 w-4 mr-2" />
+                              Report
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem className="text-orange-600">
+                              <AlertTriangle className="h-4 w-4 mr-2" />
+                              Flag
+                            </DropdownMenuItem>
+                            <DropdownMenuItem className="text-red-600">
+                              <XCircle className="h-4 w-4 mr-2" />
+                              Suspend
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+
+          {/* pagination for table */}
+          {totalPages > 1 && <Pager page={page} setPage={setPage} total={totalPages} totalItems={filtered.length} />}
+        </TabsContent>
+      </Tabs>
+    </div>
+  )
+}
+
+/* ----------------------------- Pager helper ------------------------------ */
+type PagerProps = { page: number; setPage: (n: number) => void; total: number; totalItems: number }
+function Pager({ page, setPage, total, totalItems }: PagerProps) {
+  const start = totalItems === 0 ? 0 : (page - 1) * 6 + 1
+  const end = Math.min(page * 6, totalItems)
+
+  return (
+    <Card className="bg-white shadow-sm border-0">
+      <CardContent className="p-4 flex items-center justify-between">
+        <p className="text-sm text-gray-600">
+          Showing {start}–{end} of {totalItems}
+        </p>
+        <div className="flex items-center space-x-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            disabled={page === 1}
+            className="bg-white"
+          >
+            <ChevronLeft className="h-4 w-4" /> Prev
+          </Button>
+
+          {Array.from({ length: total }, (_, i) => i + 1).map((n) => (
+            <Button
+              key={n}
+              variant={n === page ? "default" : "outline"}
+              size="sm"
+              onClick={() => setPage(n)}
+              className={n === page ? "bg-blue-600 text-white" : "bg-white"}
+            >
+              {n}
+            </Button>
+          ))}
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPage((p) => Math.min(total, p + 1))}
+            disabled={page === total}
+            className="bg-white"
+          >
+            Next <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
+
+export default EventManagement

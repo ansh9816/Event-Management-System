@@ -1,9 +1,9 @@
 import {Router} from "express"
-import { registerUser,loginUser,logoutUser, getprofile, getAllOrganizer,getAllUsers, toggleFavorite, EditUserProfile, refreshAccessToken, verifyOtp, resendOtp, Emailvarification, changePassword,getAllAdmins, subscriptionStatus } from "../controller/User.controller.js"
+import { registerUser,loginUser,logoutUser, getprofile, getAllOrganizer,getAllUsers, toggleFavorite, EditUserProfile, refreshAccessToken, verifyOtp, resendOtp, Emailvarification, changePassword,getAllAdmins, subscriptionStatus, getOrganizerAndAttendee, EditUser } from "../controller/User.controller.js"
 import { isAuth } from "../middleware/Auth.middleware.js"
 const router = Router()
 
-router.post("/register",registerUser)
+router.post("/register",isAuth,registerUser)
 router.post("/login",loginUser)
 router.get("/logout",logoutUser)
 router.get('/getprofile',isAuth,getprofile)
@@ -22,5 +22,7 @@ router.post('/reset-password',changePassword)
 router.get('/get-all-admins',isAuth,getAllAdmins)
 router.put('/update-status',isAuth,subscriptionStatus)
 
+router.get('/get-organizer-attendee',isAuth,getOrganizerAndAttendee)
+router.put('/edit-user',isAuth,EditUser)
 
 export default router

@@ -106,6 +106,16 @@ export const EditProfile = (formData: any) => {
    }
 }
 
+
+ export const EditUsers = async (formData: any) => {
+   try {
+      const response = await putDataWIthId('/user/edit-user', formData,)
+      return response
+   } catch (error) {
+      throw error
+   }
+}
+
 // =================Event================
 
 export const craeteEvents = async (formData: any) => {
@@ -294,6 +304,15 @@ export const getAllCategory = async () => {
    export const updateSubscriptionStatus = async (formData: any) => {
       try {
          const response = await putData("/user/update-status", formData,)
+         return response
+      } catch (error) {
+         throw error
+      }
+   }
+
+   export const getAllOrganizerAndAttendee = async (organizaionId:string) => {
+      try {
+         const response = await getData(`/user/get-organizer-attendee?organizaionId=${organizaionId}`)
          return response
       } catch (error) {
          throw error
