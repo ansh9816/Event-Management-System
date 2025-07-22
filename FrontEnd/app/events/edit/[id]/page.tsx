@@ -6,21 +6,12 @@ import { updateEventsThunk } from "@/components/ReduxSlices/CreateEventSlice"
 import { useAppDispatch,useAppSelector } from "@/lib/store"
 import { useAuth } from "@/lib/auth/auth-provider"
 import { useState,useEffect } from "react"
+import { useParams } from 'next/navigation'
 
-
-interface EditEventPageProps {
-  params: {
-    id: string
-  }
-}
-
- 
-export default function EditEventPage({ params }: EditEventPageProps) {
-    
+export default function EditEventPage() {
     const dispatch = useAppDispatch()
-    
     const { auth } = useAuth()
-
+      const param = useParams()
 
 const [editdata, setEditData] = useState({
   Event_title: "",
@@ -37,10 +28,13 @@ const [editdata, setEditData] = useState({
 useEffect(() => {
   const fetchEventData = async () => {
     const res = await dispatch(updateEventsThunk({
-     id: params.id,
-     formData: {} 
-})).unwrap();
-    const event = res?.data
+     id: param.id,
+     formData: {
+     
+     }  
+}))
+
+    const event = res?.payload?.data
     setEditData({
       Event_title: event?.Event_title || "",
       Description: event?.Description || "",
@@ -55,7 +49,7 @@ useEffect(() => {
   };
 
   fetchEventData();
-}, [dispatch, params.id]);
+}, [dispatch, param.id]);
 
  
   return (
@@ -64,7 +58,7 @@ useEffect(() => {
         <div className="max-w-3xl mx-auto">
           <h1 className="text-3xl font-bold mb-8">Edit Event</h1>
           <Suspense fallback={<EventFormLoading />}>
-            <EventFormEdit   editdata={editdata} setEditdata={setEditData} id={params.id}/>
+            <EventFormEdit   editdata={editdata} setEditdata={setEditData} id={param.id}/>
           </Suspense>
         </div>
       </div>

@@ -12,7 +12,6 @@ const UserSchema = new Schema(
     },
     phone: {
       type: String,
-      required: true,
       validate: {
         validator: function (v) {
           return /^\d{10}$/.test(v);
@@ -24,7 +23,7 @@ const UserSchema = new Schema(
 
     address: {
       type: String,
-      required: true,
+      
     },
     password: {
       type: String,
@@ -75,6 +74,7 @@ const UserSchema = new Schema(
         this.role === "admin";
       },
     },
+
     status: {
       type: String,
       enum: ["Active", "inActive", "Expiry Soon", "Expired"],

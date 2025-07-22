@@ -14,8 +14,6 @@ interface EventPageProps {
 export default function EventPage({ params }: EventPageProps) {
   const [eventdata, setEventData] = useState({})
 
-   
-
   return (
     <div className="pt-24 pb-16">
       <Suspense fallback={<EventDetailLoading />}>

@@ -565,6 +565,7 @@ export const subscriptionStatus = asynchandler(async (req, res) => {
   }
 });
 
+
 export const getOrganizerAndAttendee = asynchandler(async (req, res) => {
   try {
     const { organizaionId } = req.query;

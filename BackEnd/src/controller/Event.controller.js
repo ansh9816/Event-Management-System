@@ -77,14 +77,16 @@ export const updateEvents = asynchandler(async (req, res) => {
       Category,
       Price,
       Organizer,
+      
     } = req.body || {};
 
        const { eventId } = req.query;
     if (!eventId) {
       throw new ApiError(400, "Event ID is required");
     }
+    
 
-    const event = await Event.findById(eventId).populate({path:"Organizer"}).populate({path:"Category"});
+    const event = await Event.findById(eventId).populate({path:"Category"});
     if (!event) {
       throw new ApiError(404, "Event not found");
     }
@@ -151,7 +153,7 @@ export const getEvents = asynchandler(async (req, res) => {
      
     const {organizationId} = req.query;
 
-    const evets = await Event.find({}).populate({ path: "Category" }).populate("attendee")
+    const evets = await Event.find({createdBy:organizationId}).populate({ path: "Category" }).populate("attendee")
    
     return res
       .status(201)
@@ -165,11 +167,11 @@ export const getEvents = asynchandler(async (req, res) => {
 
 export const getEventById = asynchandler(async (req, res) => {
      try {
-       const {eventId} = req.query;
+       const {organizationId, eventId} = req.query;
        if(!eventId){
          throw new ApiError(400,"eventId is required")
        }
-       const event = await Event.findById(eventId).populate({path:"Organizer"}).populate({path:"Category"});
+       const event = await Event.findById({_id:eventId,createdBy:organizationId}).populate({path:"Category"});
        if(!event){
          throw new ApiError(400,"Event not found")
        }

@@ -23,7 +23,7 @@ import { useRouter } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
 import { useAppDispatch } from "@/lib/store"
 import { logoutUserThunk } from "../ReduxSlices/UserSlice"
- 
+
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false)
@@ -135,7 +135,7 @@ export default function Navbar() {
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
-            {["Home", "Events", "Contact","admindashboard", auth ? "Dashboard" : null, auth?.role=="attendee" ? "Favorites" : null]
+            {["Home", "Events", "Contact", auth ? "Dashboard" : null, auth?.role=="attendee" ? "Favorites" : null]
               .filter(Boolean)
               .map((item, i) => {
                 const path = item === "Home" ? "/" : `/${item?.toLowerCase()}`

@@ -49,9 +49,9 @@ import {craeteEvents,updateEvents,deleteEvent,getEvents} from "../ApiServices/Ap
 
    export const getAllEventsThunk = createAsyncThunk(
      'createEvents/getAllEventsThunk',
-     async (_, thunkAPI) => {
+     async (id, thunkAPI) => {
        try {
-         const response = await getEvents();
+         const response = await getEvents(id);
          return response; // or response.data if using Axios
        } catch (error: any) {
          const message =

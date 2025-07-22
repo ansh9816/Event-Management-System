@@ -202,7 +202,6 @@ export default function EventsTable() {
                         </DropdownMenuItem>
 
 
-
                         <DropdownMenuItem
                           className="text-destructive focus:text-destructive"
                           onClick={() => confirmDelete(event._id)}

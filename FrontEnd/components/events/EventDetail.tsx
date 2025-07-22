@@ -50,11 +50,11 @@ export default function EventDetail() {
 
 
   useEffect(() => {
-    getEventById(id).then((data) => {
+    getEventById(auth._id,id).then((data) => {
       setEventData(data?.data)
       setIsLoading(false)
     })
-  }, [params.id])
+  }, [id])
 
 
   const handleRegisterEvent = async (id: string) => {
@@ -87,9 +87,6 @@ export default function EventDetail() {
         })
     }
   }
-
-
-
 
 
   if (isLoading) {

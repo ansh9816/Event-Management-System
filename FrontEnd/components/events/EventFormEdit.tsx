@@ -47,8 +47,9 @@ const formSchema = z.object({
       !file || ["image/jpeg", "image/png", "image/webp"].includes(file.type), {
       message: "Only JPG, PNG or WEBP images are allowed",
     }),
-  organizer: z.string().min(3, { message: "Organizer name must be at least 3 characters." }),
+ 
 })
+
 
 type FormValues = z.infer<typeof formSchema>
 
@@ -68,8 +69,6 @@ export default function EventFormEdit({ editdata, setEditData, id }: Props) {
   const { events, createEventFormData, loading } = useAppSelector((state) => state.createEvents);
   const { toast } = useToast()
 
-
-
   useEffect(() => {
     dispatch(getAllOrganizerThunk());
     dispatch(getAllCategoryThunk());
@@ -87,7 +86,7 @@ export default function EventFormEdit({ editdata, setEditData, id }: Props) {
       Category: "",
       Price: "",
       image: null,
-      organizer: "",
+      
     }
   })
 
@@ -102,7 +101,7 @@ export default function EventFormEdit({ editdata, setEditData, id }: Props) {
       Category: editdata?.Category?._id || "",
       Price: editdata?.Price || "",
       image: null,
-      organizer: editdata?.Organizer?._id || "",
+       
     });
   }
 }, [editdata, form]);
@@ -123,7 +122,7 @@ export default function EventFormEdit({ editdata, setEditData, id }: Props) {
   formData.append('location', data.location);
   formData.append('Category', data.Category);
   formData.append('Price', data.Price);
-  formData.append('Organizer', data.organizer);
+ 
 
   if (data.image instanceof File) {
     formData.append("file", data.image); // <-- match backend field name
@@ -275,7 +274,7 @@ export default function EventFormEdit({ editdata, setEditData, id }: Props) {
                     </FormControl>
                     <SelectContent>
                       {allcategory?.map((category: { id: string, Category_name: string }) => (
-                        <SelectItem key={category?.id} value={category?._id}>
+                        <SelectItem key={category?._id} value={category?._id}>
                           {category?.Category_name}
                         </SelectItem>
                       ))}
@@ -308,7 +307,7 @@ export default function EventFormEdit({ editdata, setEditData, id }: Props) {
             )}
           />
 
-          <FormField
+          {/* <FormField
             control={form.control}
             name="organizer"
             render={({ field }) => {
@@ -337,7 +336,7 @@ export default function EventFormEdit({ editdata, setEditData, id }: Props) {
                 <FormMessage />
               </FormItem>
             } }
-          />
+          /> */}
 
         </div>
 

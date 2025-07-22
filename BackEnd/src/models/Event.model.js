@@ -1,6 +1,4 @@
 import mongoose,{Schema} from "mongoose"
-
-
 const EventSchema = new Schema({
      Event_title:{
         type:String,
@@ -30,7 +28,12 @@ const EventSchema = new Schema({
         type:Number,
         required:true
      },
-      
+
+     status:{
+        type:String,
+        enum:["active","inactive","postpond"],
+        default:"active"
+     },
      image:{
         type:String,
         required:true
