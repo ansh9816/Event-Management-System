@@ -40,8 +40,8 @@ import { useAppDispatch, useAppSelector } from "@/lib/store"
 import { useAuth } from "@/lib/auth/auth-provider"
 import { useToast } from "../ui/use-toast"
 import { getAllOrganizerAndAttendee,EditUsers,DeleteUser } from "../ApiServices/ApiServices"
-import { set } from "date-fns"
-
+import { getAllEventsThunk } from "../ReduxSlices/CreateEventSlice"
+import { AssignEvents,getAssignEvents } from "../ApiServices/ApiServices"
 
 interface Event {
   _id: string
@@ -67,7 +67,7 @@ interface Person {
   phone: string
   address: string
   role: "organizer" | "attendee"
-  assignedEvents: string[] // Event IDs for organizers
+  assignedEvents: string[] 
   status: "Active" | "Inactive"
   createdAt: string
   updatedAt: string
@@ -126,60 +126,15 @@ function UserManagement() {
     },
   ]
 
-  const sampleUsers: Person[] = [
-    {
-      _id: "user1",
-      name: "Rahul Sharma",
-      email: "rahul.sharma@example.com",
-      phone: "+91 9876543210",
-      address: "123 MG Road, Mumbai, Maharashtra",
-      role: "organizer",
-      assignedEvents: ["687257163a01f738ae0af556"],
-      status: "Active",
-      createdAt: "2025-07-18T06:10:55.200Z",
-      updatedAt: "2025-07-19T04:21:09.519Z",
-    },
-    {
-      _id: "user2",
-      name: "Priya Singh",
-      email: "priya.singh@example.com",
-      phone: "+91 9876543211",
-      address: "456 CP, New Delhi",
-      role: "organizer",
-      assignedEvents: ["687257163a01f738ae0af557"],
-      status: "Active",
-      createdAt: "2025-07-19T03:16:56.689Z",
-      updatedAt: "2025-07-19T03:54:29.177Z",
-    },
-    {
-      _id: "user3",
-      name: "Amit Kumar",
-      email: "amit.kumar@example.com",
-      phone: "+91 9876543212",
-      address: "789 Brigade Road, Bangalore",
-      role: "attendee",
-      assignedEvents: [],
-      status: "Active",
-      createdAt: "2025-07-20T06:10:55.200Z",
-      updatedAt: "2025-07-20T04:21:09.519Z",
-    },
-    {
-      _id: "user4",
-      name: "Sneha Patel",
-      email: "sneha.patel@example.com",
-      phone: "+91 9876543213",
-      address: "321 FC Road, Pune",
-      role: "attendee",
-      assignedEvents: [],
-      status: "Inactive",
-      createdAt: "2025-07-21T03:16:56.689Z",
-      updatedAt: "2025-07-21T03:54:29.177Z",
-    },
-  ]
+  
 
   const { toast } = useToast()
+   
+  const[userId,setUserId] = useState("")
+  const[eventId,setEventId] = useState("")
+
   const[isloading,setIsLoading] = useState(false)
-  const [users, setUsers] = useState<Person[]>(sampleUsers)
+  const [users, setUsers] = useState<Person[]>([])
   const [events, setEvents] = useState<Event[]>(sampleEvents)
   const [viewMode, setViewMode] = useState<"cards" | "table">("cards")
   const [searchTerm, setSearchTerm] = useState("")
@@ -199,10 +154,15 @@ function UserManagement() {
   const dispatch = useAppDispatch();
   const { formdata, loading } = useAppSelector((state) => state.user)
 
+  const {allevents} = useAppSelector((state)=>state.createEvents)
+
+    
+
   const { auth } = useAuth()
   
   const [eventAssignmentUser, setEventAssignmentUser] = useState<Person | null>(null)
   const [tempAssignedEvents, setTempAssignedEvents] = useState<string[]>([])
+  const[assigneventData,setEventData] = useState({})
 
   const filteredUsers = users.filter((user) => {
     const matchesSearch =
@@ -226,6 +186,60 @@ function UserManagement() {
   const handleFilterChange = () => {
     setCurrentPage(1)
   }
+
+
+   console.log("auth?._id && userId && eventId",auth?._id , userId , eventId)
+      const handleAssignEvents =async ()=>{
+           try {
+
+              // console.log("auth?._id && userId && eventId",auth?._id && userId && eventId)
+              if(auth?._id && userId && eventId){
+                 const response = await AssignEvents({eventId,organizationId:auth?._id,userId})
+                 if(response?.statuscode == 200){
+                    toast({
+                      title: "Success",
+                      description: response?.message,
+                    })
+                 }
+              }
+           } catch (error) {
+              setIsLoading(false)
+              toast({
+                title: "Error",
+                description: error?.response?.data?.message || "Failed to assign events. Please try again."
+                
+              })
+           }
+       }
+
+         const getAllAssignEvents =async ()=>{
+           try {
+              const response = await getAssignEvents(auth?._id,userId)
+              if(response?.statuscode == 200){
+                 setEventData(response)
+              }
+           } catch (error) {
+              setIsLoading(false)
+              toast({
+                title: "Error",
+                description: error?.response?.data?.message || "Failed to get events. Please try again."
+                
+              })
+           }
+       }
+
+       useEffect(()=>{
+           if(auth?._id && userId && eventId){
+              handleAssignEvents()
+           }
+       },[auth?._id,userId,eventId])
+       
+       useEffect(()=>{
+        if(auth?._id && userId){
+            getAllAssignEvents()
+        }
+
+       },[auth?._id,userId])
 
 
   const handleEditUser = (user: Person) => {
@@ -273,9 +287,11 @@ function UserManagement() {
   }
 
   useEffect(() => {
-
     fetchUsers()
+    dispatch(getAllEventsThunk(auth?._id))
   }, [auth])
+
+  
 
 
 
@@ -316,6 +332,8 @@ function UserManagement() {
     setDeactivateConfirmUser(null)
   }
 
+
+
   const getInitials = (name: string) => {
     return name
       .split(" ")
@@ -350,37 +368,12 @@ function UserManagement() {
   }
 
   const getEventTitle = (eventId: string) => {
-    const event = events.find((e) => e._id === eventId)
-    return event ? event.Event_title : "Unknown Event"
+    const event = allevents?.find((e) => e._id === eventId)
+    return event ? event?.Event_title : "Unknown Event"
   }
 
-  const getUnassignedEvents = () => {
-    return events.filter((event) => !event.Organizer)
-  }
+ 
 
-  const handleEventAssignmentForAdd = (eventId: string, checked: boolean) => {
-    if (checked) {
-      setNewUser({ ...newUser, assignedEvents: [...newUser.assignedEvents, eventId] })
-    } else {
-      setNewUser({ ...newUser, assignedEvents: newUser.assignedEvents.filter((id) => id !== eventId) })
-    }
-  }
-
-  const handleEventAssignmentForEdit = (eventId: string, checked: boolean) => {
-    if (checked) {
-      setNewUser({ ...newUser, assignedEvents: [...newUser.assignedEvents, eventId] })
-    } else {
-      setNewUser({ ...newUser, assignedEvents: newUser.assignedEvents.filter((id) => id !== eventId) })
-    }
-  }
-
-  const handleEventAssignmentForDialog = (eventId: string, checked: boolean) => {
-    if (checked) {
-      setTempAssignedEvents([...tempAssignedEvents, eventId])
-    } else {
-      setTempAssignedEvents(tempAssignedEvents.filter((id) => id !== eventId))
-    }
-  }
 
   const handleEventAssignmentUser = (user: Person) => {
     setEventAssignmentUser(user)
@@ -517,19 +510,19 @@ function UserManagement() {
                 <div className="grid gap-2">
                   <Label>Assign Events</Label>
                   <div className="max-h-40 overflow-y-auto border rounded-md p-3 space-y-2">
-                    {getUnassignedEvents().map((event) => (
-                      <div key={event._id} className="flex items-center space-x-2">
+                    {allevents?.map((event) => (
+                      <div key={event?._id} className="flex items-center space-x-2">
                         <Checkbox
-                          id={event._id}
-                          checked={newUser.assignedEvents.includes(event._id)}
-                          onCheckedChange={(checked) => handleEventAssignmentForAdd(event._id, checked as boolean)}
+                          id={event?._id}
+                          // checked={newUser.assignedEvents.includes(event._id)}
+                          onCheckedChange={(checked) => setEventId(event?._id)}
                         />
                         <Label htmlFor={event._id} className="text-sm cursor-pointer">
-                          {event.Event_title} - {formatDate(event.Date)}
+                          {event?.Event_title} - {formatDate(event?.Date)}
                         </Label>
                       </div>
                     ))}
-                    {getUnassignedEvents().length === 0 && (
+                    {allevents?.length === 0 && (
                       <p className="text-sm text-muted-foreground">No unassigned events available</p>
                     )}
                   </div>
@@ -680,30 +673,30 @@ function UserManagement() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {paginatedUsers.map((user) => (
             <Card
-              key={user._id}
+              key={user?._id}
               className="hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 group"
             >
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
                     <Avatar className="ring-2 ring-offset-2 ring-blue-100 group-hover:ring-blue-200 transition-all duration-300">
-                      <AvatarImage src={`/placeholder.svg?height=40&width=40&text=${getInitials(user.name)}`} />
+                      <AvatarImage src={`/placeholder.svg?height=40&width=40&text=${getInitials(user?.name)}`} />
                       <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white font-semibold">
-                        {getInitials(user.name)}
+                        {getInitials(user?.name)}
                       </AvatarFallback>
                     </Avatar>
                     <div>
                       <CardTitle className="text-lg group-hover:text-blue-600 transition-colors duration-200">
-                        {user.name}
+                        {user?.name}
                       </CardTitle>
                       <div className="flex gap-2 mt-1">
                         <Badge
-                          className={`${getStatusBadgeColor(user.status)} transition-all duration-200 cursor-default`}
+                          className={`${getStatusBadgeColor(user?.status)} transition-all duration-200 cursor-default`}
                         >
-                          {user.status}
+                          {user?.status}
                         </Badge>
-                        <Badge className={`${getRoleBadgeColor(user.role)} transition-all duration-200 cursor-default`}>
-                          {user.role}
+                        <Badge className={`${getRoleBadgeColor(user?.role)} transition-all duration-200 cursor-default`}>
+                          {user?.role}
                         </Badge>
                       </div>
                     </div>
@@ -727,12 +720,16 @@ function UserManagement() {
                         Edit User
                       </DropdownMenuItem>
                       <DropdownMenuItem
-                        onClick={() => handleEventAssignmentUser(user)}
+                        onClick={() => {handleEventAssignmentUser(user), setUserId(user?._id)}}
                         className="cursor-pointer hover:bg-purple-50 transition-colors duration-150"
                       >
                         <Calendar className="w-4 h-4 mr-2 text-purple-600" />
                         Assign Events
                       </DropdownMenuItem>
+
+
+
+
                       <DropdownMenuItem
                         onClick={() => setDeactivateConfirmUser(user)}
                         className="cursor-pointer hover:bg-orange-50 transition-colors duration-150"
@@ -808,7 +805,9 @@ function UserManagement() {
             </TableHeader>
             <TableBody>
               {paginatedUsers.map((user) => (
-                <TableRow key={user._id} className="hover:bg-gray-50 transition-colors duration-150 group">
+                <TableRow
+                   
+                 key={user._id} className="hover:bg-gray-50 transition-colors duration-150 group">
                   <TableCell>
                     <div className="flex items-center space-x-3">
                       <Avatar className="h-8 w-8 ring-1 ring-gray-200">
@@ -997,52 +996,45 @@ function UserManagement() {
             <div className="grid gap-4">
               <div className="text-sm font-medium text-muted-foreground mb-2">Available Events:</div>
               <div className="max-h-96 overflow-y-auto space-y-3">
-                {events
-                  .filter((event) => !event.Organizer || event.Organizer === eventAssignmentUser?._id)
+                {allevents
                   .map((event) => (
-                    <Card key={event._id} className="p-4 hover:shadow-md transition-all duration-200">
+                    <Card key={event?._id} className="p-4 hover:shadow-md transition-all duration-200">
                       <div className="flex items-start space-x-3">
                         <Checkbox
-                          id={`assign-${event._id}`}
-                          checked={tempAssignedEvents.includes(event._id)}
-                          onCheckedChange={(checked) => {
-                            if (checked) {
-                              setTempAssignedEvents([...tempAssignedEvents, event._id])
-                            } else {
-                              setTempAssignedEvents(tempAssignedEvents.filter((id) => id !== event._id))
-                            }
-                          }}
+                          id={`assign-${event?._id}`}
+                          checked={assigneventData && assigneventData?.data?.eventIds.includes(event?._id)}
+                          onCheckedChange={(checked)=>setEventId(event?._id)}
                           className="mt-1"
                         />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between">
-                            <Label htmlFor={`assign-${event._id}`} className="text-base font-medium cursor-pointer">
-                              {event.Event_title}
+                            <Label htmlFor={`assign-${event?._id}`} className="text-base font-medium cursor-pointer">
+                              {event?.Event_title}
                             </Label>
                             <Badge variant="outline" className="ml-2">
-                              ₹{event.Price}
+                              ₹{event?.Price}
                             </Badge>
                           </div>
-                          <p className="text-sm text-muted-foreground mt-1">{event.Description}</p>
+                          <p className="text-sm text-muted-foreground mt-1">{event?.Description}</p>
                           <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
                             <span className="flex items-center gap-1">
                               <Calendar className="w-3 h-3" />
-                              {formatDate(event.Date)}
+                              {formatDate(event?.Date)}
                             </span>
                             <span className="flex items-center gap-1">
                               <Clock className="w-3 h-3" />
-                              {event.Time}
+                              {event?.Time}
                             </span>
                             <span className="flex items-center gap-1">
                               <MapPin className="w-3 h-3" />
-                              {event.location}
+                              {event?.location}
                             </span>
                           </div>
                         </div>
                       </div>
                     </Card>
                   ))}
-                {events.filter((event) => !event.Organizer || event.Organizer === eventAssignmentUser?._id).length ===
+                {allevents?.length ===
                   0 && (
                     <div className="text-center py-8">
                       <Calendar className="w-12 h-12 mx-auto text-muted-foreground mb-4 opacity-50" />

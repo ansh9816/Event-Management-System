@@ -330,3 +330,24 @@ export const getAllCategory = async () => {
    }
 
 
+   //  ========================Aasign Events =======================
+
+
+    export const AssignEvents = async (formData: any) => {
+      try {
+         const response = await postData("/assignevnents/assign-event", formData,)
+         return response
+      } catch (error) {
+         throw error
+      }
+   }
+
+   export const  getAssignEvents = async(organizationId:string,userId:string) => {
+      try {
+         const response = await getData(`/assignevnents/get-assign-event?organizationId=${organizationId}&userId=${userId}`)
+         return response
+      } catch (error) {
+         throw error
+      }
+   }
+

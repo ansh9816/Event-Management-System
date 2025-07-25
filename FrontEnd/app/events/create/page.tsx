@@ -5,6 +5,8 @@ export const metadata = {
   description: "Create a new event on EventHub",
 }
 
+// create event page
+
 export default function CreateEventPage() {
   return (
     <div className="pt-24 pb-16">

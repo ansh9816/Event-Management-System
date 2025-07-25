@@ -154,8 +154,6 @@ function AdminDashboard() {
   }
 
 
-
-  
   return (
     <SidebarProvider className="mt-[50px]">
       <Sidebar className="border-r border-gray-200 bg-white">
