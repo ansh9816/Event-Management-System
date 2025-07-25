@@ -1,0 +1,62 @@
+import ApiError from "../utils/ApiError/ApiError.js";
+import { asynchandler } from "../utils/AsyncHandler/AsyncHandler.js";
+ import { AssignEvent } from "../models/AssignEvent.model.js";
+import ApiResponse from "../utils/ApiResponse/ApiResponse.js";
+
+export const assignEvent = asynchandler(async (req, res) => {
+  try {
+    const { eventId, organizationId, userId } = req.body;
+
+    if (!eventId) throw new ApiError(400, "eventId is required");
+    if (!userId) throw new ApiError(400, "userId is required");
+    if (!organizationId) throw new ApiError(400, "organizationId is required");
+
+    const existAssignEvent = await AssignEvent.findOne({
+      organizationId,
+      userId,
+      eventIds: { $in: [eventId] }
+    });
+
+    let updatedDoc;
+
+    if (existAssignEvent) {
+      updatedDoc = await AssignEvent.findOneAndUpdate(
+        { organizationId, userId },
+        { $pull: { eventIds: eventId } },
+        { new: true }
+      );
+      return res.status(200).json(
+        new ApiResponse(200, updatedDoc, "Event unassigned successfully")
+      );
+    } else {
+      updatedDoc = await AssignEvent.findOneAndUpdate(
+        { organizationId, userId },
+        { $addToSet: { eventIds: eventId } },
+        { upsert: true, new: true, setDefaultsOnInsert: true }
+      );
+      return res.status(200).json(
+        new ApiResponse(200, updatedDoc, "Event assigned successfully")
+      );
+    }
+
+  } catch (error) {
+    throw new ApiError(400, error.message);
+  }
+});
+
+export const getEvenetById = asynchandler(async (req, res) => {
+     try {
+         const {organizationId, userId} = req.query;
+         if(!userId){
+           throw new ApiError(400,"eventId is required")
+         }
+         const event = await AssignEvent.findOne({organizationId,userId});
+         if(!event){
+           throw new ApiError(400,"Event not found")
+         }
+         return res.status(201).json(new ApiResponse(200,event,"Event found successfully"))
+     } catch (error) {
+       throw new ApiError(400, error.message)
+     }
+})
+
