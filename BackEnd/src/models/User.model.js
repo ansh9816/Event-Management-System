@@ -85,6 +85,8 @@ const UserSchema = new Schema(
         this.role === "attendee";
       },
     },
+
+    
     monthName: {
       type: String,
       required: function () {

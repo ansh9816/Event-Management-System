@@ -588,3 +588,48 @@ export const getOrganizerAndAttendee = asynchandler(async (req, res) => {
     throw new ApiError(400, error.message);
   }
 });
+
+
+
+export const updateOrganizerStatus = asynchandler(async (req, res) => {
+      try {
+         const {organizaionId,userId,status} = req.body;
+
+         if(!organizaionId || !userId || !status){
+            throw new ApiError(400, "All fields are required");
+         }
+         
+         const user = await User.findOne({_id:userId,createdBy:organizaionId});
+          if(!user){
+            throw new ApiError(400, "User not found");
+          }
+
+          user.status = status;
+          await user.save();
+          return res
+            .status(200)
+            .json(new ApiResponse(200, { user }, "User status updated successfully"));
+
+      } catch (error) {
+         throw new ApiError(400, error.message)
+      }
+})
+
+
+export const getUserById = asynchandler(async (req, res) => {
+  try {
+     const { organizationId, userId } = req.query;
+     if (!userId) {
+       throw new ApiError(400, "userId is required");
+     }
+     const user = await User.findById({_id:organizationId,createdBy:userId});
+     if (!user) {
+       throw new ApiError(400, "User not found");
+     }
+     return res
+       .status(200)
+       .json(new ApiResponse(200, { user }, "User found successfully"));
+  } catch (error) {
+    throw new ApiError(400, error.message);
+  }
+});

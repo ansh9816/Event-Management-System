@@ -1,3 +1,5 @@
+
+
 import ApiError from "../utils/ApiError/ApiError.js";
 import { asynchandler } from "../utils/AsyncHandler/AsyncHandler.js";
  import { AssignEvent } from "../models/AssignEvent.model.js";
@@ -43,6 +45,8 @@ export const assignEvent = asynchandler(async (req, res) => {
     throw new ApiError(400, error.message);
   }
 });
+
+
 
 export const getEvenetById = asynchandler(async (req, res) => {
      try {

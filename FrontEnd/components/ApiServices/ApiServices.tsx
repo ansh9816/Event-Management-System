@@ -97,6 +97,16 @@ export const getAllUsers = async () => {
    }
 }
 
+
+export const getUserById = async (organizationId:string,userId: string) => {
+   try {
+      const response = await getData(`/user/get-userby-id?organizationId=${organizationId}&userId=${userId}`)
+      return response
+   } catch (error) {
+      throw error
+   }
+}
+
 export const EditProfile = (formData: any) => {
    try {
       const response = putData("/user/update-profile", formData,)
@@ -350,4 +360,19 @@ export const getAllCategory = async () => {
          throw error
       }
    }
+
+   // ======================  update status of oranizer =====================
+
+
+    export const updateOrganizerStatus = async (formData: any) => {
+      try {
+         const response = await postData("/user/update-status-organizer", formData)
+         return response
+      } catch (error) {
+         throw error
+      }
+   }
+
+
+
 
