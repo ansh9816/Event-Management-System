@@ -231,16 +231,8 @@ export default function LoginForm() {
         localStorage.setItem("user", JSON.stringify(res?.data));
         setopenotpModel(true);
         dispatch(resetFormData())
-      } else {
-          
-        setopenotpModel(false);
-        toast({
-          title: "Login Failed",
-          description:
-            res.message || "Something went wrong while logging in.",
-          variant: "destructive",
-        });
-      }
+        
+      } 
 
     } catch (error: any) {
        console.log("error",error)

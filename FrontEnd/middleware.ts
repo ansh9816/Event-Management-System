@@ -47,6 +47,7 @@ export function middleware(request: NextRequest) {
     "/superadmindashboard",
     "/events/create",
     "/events",
+    "/organizerdashboard"
   ];
 
   // ✅ Allow public paths or dynamic edit path

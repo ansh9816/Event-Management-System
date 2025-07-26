@@ -56,7 +56,7 @@ const OtpModel = ({ openotpModel, HandleCloseOtpModel }: { openotpModel: boolean
                         router.push("/dashboard")
                         break;
                     case "organizer":
-                        router.push("/dashboard")
+                        router.push("/organizerdashboard")
                         break;
                     case "attendee":
                         router.push("/dashboard")
