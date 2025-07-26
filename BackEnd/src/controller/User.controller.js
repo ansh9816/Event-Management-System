@@ -569,7 +569,6 @@ export const subscriptionStatus = asynchandler(async (req, res) => {
 export const getOrganizerAndAttendee = asynchandler(async (req, res) => {
   try {
     const { organizaionId } = req.query;
-
     if (!organizaionId) {
       throw new ApiError(400, "OrganizerId not found");
     }
@@ -588,6 +587,7 @@ export const getOrganizerAndAttendee = asynchandler(async (req, res) => {
     throw new ApiError(400, error.message);
   }
 });
+
 
 
 

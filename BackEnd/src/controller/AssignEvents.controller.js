@@ -5,6 +5,49 @@ import { asynchandler } from "../utils/AsyncHandler/AsyncHandler.js";
  import { AssignEvent } from "../models/AssignEvent.model.js";
 import ApiResponse from "../utils/ApiResponse/ApiResponse.js";
 
+// export const assignEvent = asynchandler(async (req, res) => {
+//   try {
+//     const { eventId, organizationId, userId } = req.body;
+
+//     if (!eventId) throw new ApiError(400, "eventId is required");
+//     if (!userId) throw new ApiError(400, "userId is required");
+//     if (!organizationId) throw new ApiError(400, "organizationId is required");
+
+//     const existAssignEvent = await AssignEvent.findOne({
+//       organizationId,
+//       userId,
+//       eventIds: { $in: [eventId] }
+//     });
+
+//     let updatedDoc;
+
+//     if (existAssignEvent) {
+//       updatedDoc = await AssignEvent.findOneAndUpdate(
+//         { organizationId, userId },
+//         { $pull: { eventIds: eventId } },
+//         { new: true }
+//       ).populate({ path: "eventIds" });
+
+//       return res.status(200).json(
+//         new ApiResponse(200, updatedDoc, "Event unassigned successfully")
+//       );
+//     } else {
+//       updatedDoc = await AssignEvent.findOneAndUpdate(
+//         { organizationId, userId },
+//         { $addToSet: { eventIds: eventId } },
+//         { upsert: true, new: true, setDefaultsOnInsert: true }
+//       );
+//       return res.status(200).json(
+//         new ApiResponse(200, updatedDoc, "Event assigned successfully")
+//       );
+//     }
+
+//   } catch (error) {
+//     throw new ApiError(400, error.message);
+//   }
+// });
+
+
 export const assignEvent = asynchandler(async (req, res) => {
   try {
     const { eventId, organizationId, userId } = req.body;
@@ -26,7 +69,8 @@ export const assignEvent = asynchandler(async (req, res) => {
         { organizationId, userId },
         { $pull: { eventIds: eventId } },
         { new: true }
-      );
+      ).populate("eventIds").populate("organizationId").populate("userId");  // ✅ populate here
+
       return res.status(200).json(
         new ApiResponse(200, updatedDoc, "Event unassigned successfully")
       );
@@ -36,8 +80,12 @@ export const assignEvent = asynchandler(async (req, res) => {
         { $addToSet: { eventIds: eventId } },
         { upsert: true, new: true, setDefaultsOnInsert: true }
       );
+
+      // ✅ populate here also
+      const populatedDoc = await AssignEvent.findById(updatedDoc._id).populate("eventIds").populate("organizationId").populate("userId");
+
       return res.status(200).json(
-        new ApiResponse(200, updatedDoc, "Event assigned successfully")
+        new ApiResponse(200, populatedDoc, "Event assigned successfully")
       );
     }
 
@@ -45,6 +93,7 @@ export const assignEvent = asynchandler(async (req, res) => {
     throw new ApiError(400, error.message);
   }
 });
+
 
 
 
