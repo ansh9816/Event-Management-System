@@ -34,6 +34,18 @@ const EventSchema = new Schema({
         enum:["active","inactive","postpond"],
         default:"active"
      },
+     eventstatus:{
+        type:String,
+        enum:["Upcoming","Delayed","Completed","Cancelled"],
+        default:"Upcoming"
+     },
+    Event_update_messege: {
+    type: String,
+    required: function () {
+        return this.eventstatus === "Delayed" || this.eventstatus === "Cancelled";
+    }
+},
+
      image:{
         type:String,
         required:true

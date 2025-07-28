@@ -109,6 +109,8 @@ function UserManagement() {
   const { allevents } = useAppSelector((state) => state.createEvents)
   const { auth } = useAuth()
 
+   
+
   const filteredUsers = users.filter((user) => {
     const matchesSearch =
       user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -151,12 +153,15 @@ function UserManagement() {
     try {
       const response = await getAssignEvents(auth?._id, userId)
       if (response?.statuscode == 200) {
-        setAssignedEvents(response?.data?.eventIds || [])
+        setAssignedEvents(response?.data[0]?.eventIds || [])
       }
     } catch (error) {
       setAssignedEvents([])
     }
   }
+
+
+   console.log("assignedEvents",assignedEvents)
 
   const handleAssignEvent = async (eventId: string, isAssigning: boolean) => {
     if (!eventAssignmentUser) return
@@ -644,7 +649,7 @@ function UserManagement() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {paginatedUsers.map((user) => (
               <Card
-                key={user._id}
+                key={user?._id}
                 className="bg-white/80 backdrop-blur-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 group border-white/20"
               >
                 <CardHeader className="pb-3">

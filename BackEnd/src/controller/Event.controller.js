@@ -64,8 +64,6 @@ export const createEvent = asynchandler(async (req, res) => {
 
 
 
-
-
 export const updateEvents = asynchandler(async (req, res) => {
   try {
     const {
@@ -345,5 +343,48 @@ export const Remove_Registered_Event = asynchandler(async (req, res) => {
     throw new ApiError(400, error.message);
   }
 });
+
+
+export const updateEventStatus = asynchandler(async (req, res) => {
+  try {
+    const { organizationId, eventId, eventstatus, Event_update_messege } = req.body;
+
+    if (!eventId) {
+      throw new ApiError(400, "eventId is required");
+    }
+
+    if (!organizationId) {
+      throw new ApiError(400, "OrganizationId is required");
+    }
+
+   
+    const foundEvent = await Event.findOne({ createdBy: organizationId, _id: eventId });
+    if (!foundEvent) {
+      throw new ApiError(404, "Event not found or you are not the organizer");
+    }
+
+    if ((eventstatus === "Delayed" || eventstatus === "Cancelled") && !Event_update_messege) {
+      throw new ApiError(400, "Update message is required for delayed or cancelled events");
+    }
+
+    // Event update karo
+    const updatedEvent = await Event.findByIdAndUpdate(
+      eventId,
+      {
+        eventstatus,
+        ...(Event_update_messege && { Event_update_messege })
+      },
+      { new: true }
+    );
+
+    return res
+      .status(200)
+      .json(new ApiResponse(200, updatedEvent, "Event status updated successfully"));
+  } catch (error) {
+    throw new ApiError(400, error.message);
+  }
+});
+
+
 
 

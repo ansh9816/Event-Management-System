@@ -373,6 +373,29 @@ export const getAllCategory = async () => {
       }
    }
 
+   // ======================get Assigned Events =======================================
+
+    export const getAssignedEvents = async(organizationId:string,userId:string) => {
+      try {
+         const response = await getData(`/assignevnents/get-assign-event?organizationId=${organizationId}&userId=${userId}`)
+         return response
+      } catch (error) {
+         throw error
+      }
+   }
+
+
+   // ====================update event status ============================
+
+    export const UpdateEventStaus = async(formData: any) => {
+      try {
+         const response = await putData("/event/update-event-status", formData,)
+         return response
+      } catch (error) {
+         throw error
+      }
+   }
+
 
 
 

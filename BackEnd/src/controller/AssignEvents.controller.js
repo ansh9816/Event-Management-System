@@ -97,19 +97,36 @@ export const assignEvent = asynchandler(async (req, res) => {
 
 
 
-export const getEvenetById = asynchandler(async (req, res) => {
-     try {
-         const {organizationId, userId} = req.query;
-         if(!userId){
-           throw new ApiError(400,"eventId is required")
-         }
-         const event = await AssignEvent.findOne({organizationId,userId});
-         if(!event){
-           throw new ApiError(400,"Event not found")
-         }
-         return res.status(201).json(new ApiResponse(200,event,"Event found successfully"))
-     } catch (error) {
-       throw new ApiError(400, error.message)
+// export const getEvenetById = asynchandler(async (req, res) => {
+//      try {
+//          const {organizationId, userId} = req.query;
+//          if(!userId){
+//            throw new ApiError(400,"eventId is required")
+//          }
+//          const event = await AssignEvent.findOne({organizationId,userId});
+//          if(!event){
+//            throw new ApiError(400,"Event not found")
+//          }
+//          return res.status(201).json(new ApiResponse(200,event,"Event found successfully"))
+//      } catch (error) {
+//        throw new ApiError(400, error.message)
+//      }
+// })
+
+
+export const getAssignEvents = asynchandler(async (req, res) => {
+  try {
+     const {organizationId,userId} = req.query;
+     if(!organizationId){
+       throw new ApiError(400,"organizationId is required")
      }
+     const event = await AssignEvent.find({organizationId,userId}).populate("organizationId").populate("userId");
+     if(!event){
+       throw new ApiError(400,"Event not found")
+     }
+     return res.status(201).json(new ApiResponse(200,event,"Event found successfully"))
+  } catch (error) {
+    throw new ApiError(400, error.message)
+  }
 })
 
