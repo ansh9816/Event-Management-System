@@ -18,12 +18,17 @@ export default function FeaturedEventsPreview() {
    
   const {auth} = useAuth();
 
+
+   const organizationId = auth?.role == "attendee" ? auth?.createdBy : auth?._id
+
+   console.log("organizationId",organizationId)
+
   const dispatch = useAppDispatch();
   const {allevents,loading} = useAppSelector((state) => state.createEvents);
 
 
     useEffect(()=>{
-      dispatch(getAllEventsThunk());
+      dispatch(getAllEventsThunk(organizationId));
     },[auth])
 
   useEffect(() => {

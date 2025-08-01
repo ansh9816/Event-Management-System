@@ -169,7 +169,7 @@ export const getEventById = asynchandler(async (req, res) => {
        if(!eventId){
          throw new ApiError(400,"eventId is required")
        }
-       const event = await Event.findById({_id:eventId,createdBy:organizationId}).populate({path:"Category"});
+       const event = await Event.findById({_id:eventId,createdBy:organizationId}).populate({path:"Category"}).populate("organizer")
        if(!event){
          throw new ApiError(400,"Event not found")
        }
@@ -220,7 +220,7 @@ export const filterEvents = asynchandler(async (req, res) => {
     }
 
     // Fetch events
-    let events = await Event.find(query).populate("Category").populate("Organizer");
+    let events = await Event.find(query).populate("Category")
 
     // If it's a custom category like "Weddings", "Concerts", etc.
     if (

@@ -1,192 +1,4 @@
-// "use client"
-
-// import { useState } from "react"
-// import {
-//   Dialog,
-//   DialogContent,
-//   DialogDescription,
-//   DialogFooter,
-//   DialogHeader,
-//   DialogTitle,
-// } from "@/components/ui/dialog"
-// import { Button } from "@/components/ui/button"
-// import { Label } from "@/components/ui/label"
-// import { Textarea } from "@/components/ui/textarea"
-// import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-// import { Loader2, CheckCircle, AlertTriangle, XCircle, Clock } from "lucide-react"
-// import { useToast } from "@/components/ui/use-toast"
-// import { useEffect } from "react"
-// import { useAuth } from "@/lib/auth/auth-provider"
-// import { UpdateEventStaus } from "../ApiServices/ApiServices"
-// interface EventStatusModalProps {
-//   isOpen: boolean
-//   onClose: () => void
-//   event: any
-//   getAssignEvents: () => Promise<any>
-// }
-
-// export function EventStatusModal({ isOpen, onClose, event,getAssignEvents }: EventStatusModalProps) {
-//   const [selectedStatus, setSelectedStatus] = useState(event?.eventStatus || "upcoming")
-//   const [reason, setReason] = useState(event?.delayReason || "")
-//   const [isLoading, setIsLoading] = useState(false)
-//  const [eventStatus, setEventStatus] = useState("")
-//   const [updateEvenetMsg, setEventUpdateMsg] = useState("")
-
-//   const { auth} = useAuth()
-
-//   const {toast} = useToast()
-
-
-//     const handleEventUpdateStatus = async () => {
-//       setIsLoading(true)
-//       try {
-//         const formData = {
-//           organizationId: auth?.createdBy,
-//           eventId: event?._id,
-//           eventstatus: eventStatus,
-//           Event_update_messege: updateEvenetMsg
-//         }
-
-//         const response = await UpdateEventStaus(formData)
-//         if (response.statuscode == 200) {
-//           toast({
-//             title: "Using Offline Data",
-//             description:  response?.message || "Your status has been updated successfully.",
-//             variant: "default",
-//           })
-//           setIsLoading(false)
-//           await getAssignEvents()
-//         }
-//       } catch (error) {
-//           toast({
-//           title: "Update Failed",
-//           description:  error?.response?.data?.message || "Failed to update status. Please try again.",
-//           variant: "destructive",
-//         })
-//         setIsLoading(false)
-//       }
-//     }
-  
-     
-//     // useEffect(()=>{
-//     //      if(eventStatus){
-//     //       handleEventUpdateStatus()
-//     //      }
-//     // },[])
-
-//   const handleSubmit = async () => {
-   
-//   }
-
-//   const statusOptions = [
-//     {
-//       value: "upcoming",
-//       label: "Upcoming",
-//       description: "Event is scheduled and on track",
-//       icon: <Clock className="w-5 h-5 text-blue-600" />,
-//       color: "text-blue-600",
-//     },
-//     {
-//       value: "delayed",
-//       label: "Delayed",
-//       description: "Event is postponed or facing delays",
-//       icon: <AlertTriangle className="w-5 h-5 text-yellow-600" />,
-//       color: "text-yellow-600",
-//     },
-//     {
-//       value: "completed",
-//       label: "Completed",
-//       description: "Event has been successfully completed",
-//       icon: <CheckCircle className="w-5 h-5 text-green-600" />,
-//       color: "text-green-600",
-//     },
-//     {
-//       value: "cancelled",
-//       label: "Cancelled",
-//       description: "Event has been cancelled",
-//       icon: <XCircle className="w-5 h-5 text-red-600" />,
-//       color: "text-red-600",
-//     },
-//   ]
-
-
-
-//   if (!event) return null
-
-//   return (
-//     <Dialog open={isOpen} onOpenChange={onClose}>
-//       <DialogContent className="sm:max-w-[500px]">
-//         <DialogHeader>
-//           <DialogTitle>Update Event Status</DialogTitle>
-//           <DialogDescription>
-//             Update the status of "{event.Event_title}" and provide reason if needed.
-//           </DialogDescription>
-//         </DialogHeader>
-
-//         <div className="space-y-6 py-4">
-//           <div className="space-y-3">
-//             <Label className="text-base font-medium">Event Status</Label>
-//             <RadioGroup
-//              value={selectedStatus} 
-//              onValueChange={(value)=>setEventStatus(value)}
-//              >
-//               {statusOptions.map((option) => (
-//                 <div key={option.value} className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50">
-//                   <RadioGroupItem value={option.value} id={option.value} />
-//                   <div className="flex items-center space-x-3 flex-1">
-//                     {option.icon}
-//                     <div>
-//                       <Label htmlFor={option.value} className={`font-medium ${option.color} cursor-pointer`}>
-//                         {option.label}
-//                       </Label>
-//                       <p className="text-sm text-gray-500">{option.description}</p>
-//                     </div>
-//                   </div>
-//                 </div>
-//               ))}
-//             </RadioGroup>
-//           </div>
-
-//           {(eventStatus === "delayed" || eventStatus === "cancelled") && (
-//             <div className="space-y-2">
-//               <Label htmlFor="reason">Reason for {eventStatus === "delayed" ? "Delay" : "Cancellation"} *</Label>
-//               <Textarea
-//                 id="reason"
-//                 value={updateEvenetMsg}
-//                 onChange={(e) => setEventUpdateMsg(e.target.value)}
-//                 placeholder={`Please provide the reason for ${eventStatus === "delayed" ? "delaying" : "cancelling"} this event...`}
-//                 rows={4}
-//                 className="resize-none"
-//               />
-//               <p className="text-xs text-gray-500">
-//                 This reason will be visible to the admin and can help in future planning.
-//               </p>
-//             </div>
-//           )}
-//         </div>
-
-//         <DialogFooter>
-//           <Button type="button" variant="outline" onClick={onClose}>
-//             Cancel
-//           </Button>
-
-//           <Button
-//             type="button"
-//             onClick={handleEventUpdateStatus}
-//             disabled={isLoading || ((eventStatus === "delayed" || eventStatus === "cancelled") && !reason.trim())}
-//           >
-//             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-//             Update Status
-//           </Button>
-//         </DialogFooter>
-//       </DialogContent>
-//     </Dialog>
-//   )
-// }
-
-
-
-
+ 
 "use client"
 
 import { useState } from "react"
@@ -217,7 +29,6 @@ interface EventStatusModalProps {
 }
 
 export function EventStatusModal({ isOpen, onClose, event, getAssignEvents }: EventStatusModalProps) {
-  const [selectedStatus, setSelectedStatus] = useState(event?.eventStatus || "upcoming")
   const [isLoading, setIsLoading] = useState(false)
   const [eventStatus, setEventStatus] = useState("")
   const [updateEvenetMsg, setEventUpdateMsg] = useState("")
@@ -233,7 +44,6 @@ export function EventStatusModal({ isOpen, onClose, event, getAssignEvents }: Ev
       })
       return
     }
-
     setIsLoading(true)
     try {
       const formData = {
@@ -250,7 +60,7 @@ export function EventStatusModal({ isOpen, onClose, event, getAssignEvents }: Ev
           variant: "default",
         })
         setIsLoading(false)
-        await getAssignEvents()
+        await getAssignEvents(auth?.createdBy, auth?._id)
         onClose()
         // Reset form
         setEventStatus("")

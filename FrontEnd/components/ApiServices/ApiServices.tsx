@@ -3,6 +3,7 @@ import { get } from "http";
 import api from "../axiosIntance/axiosinstance";
 
 export const getData = async (url: string) => {
+   console.log("url", url);
    try {
       const response = await api.get(url)
       return response?.data
@@ -390,6 +391,45 @@ export const getAllCategory = async () => {
     export const UpdateEventStaus = async(formData: any) => {
       try {
          const response = await putData("/event/update-event-status", formData,)
+         return response
+      } catch (error) {
+         throw error
+      }
+   }
+
+   // ===================== Payments ====================
+
+   export const CreateOrder = async (formData: any) => {
+      try {
+         const response = await postData("/payment/create-order", formData,)
+         return response
+      } catch (error) {
+         throw error
+      }
+   }
+
+   export const VerifyPayment = async (formData: any) => {
+      try {
+         const response = await postData("/payment/verify-payment", formData,)
+         return response
+      } catch (error) {
+         throw error
+      }
+   }
+
+   export const getRevenue = async(organizationId:string) => {
+      try {
+         const response = await getData(`/payment/get-revenue?organizationId=${organizationId}`)
+         return response
+      } catch (error) {
+         throw error
+      }
+   }
+
+
+   export const getTopPayments = async(organizationId:string) => {
+      try {
+         const response = await getData(`/payment/get-top-status?organizationId=${organizationId}`)
          return response
       } catch (error) {
          throw error

@@ -160,12 +160,10 @@ function UserManagement() {
     }
   }
 
-
-   console.log("assignedEvents",assignedEvents)
-
+ 
   const handleAssignEvent = async (eventId: string, isAssigning: boolean) => {
     if (!eventAssignmentUser) return
-
+    
     setIsAssigningEvents(true)
     try {
       const response = await AssignEvents({
@@ -186,9 +184,7 @@ function UserManagement() {
           title: "Success",
           description: isAssigning ? "Event assigned successfully" : "Event unassigned successfully",
         })
-
-        // Refresh users to get updated data
-        fetchUsers()
+         await fetchAssignedEvents(eventAssignmentUser?._id,)
       }
     } catch (error) {
       toast({
@@ -995,7 +991,7 @@ function UserManagement() {
                 <div className="space-y-4">
                   {allevents && allevents.length > 0 ? (
                     allevents.map((event) => {
-                      const isAssigned = assignedEvents.includes(event._id)
+                      const isAssigned =  assignedEvents.some((assignedEvent) => assignedEvent._id === event._id)
                       return (
                         <Card
                           key={event._id}

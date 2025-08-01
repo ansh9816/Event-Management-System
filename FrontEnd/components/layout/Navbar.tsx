@@ -251,7 +251,7 @@ export default function Navbar() {
               <>
 
 
-                {canCreateEvent && (
+                {/* {canCreateEvent && (
                   <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                     <Button asChild variant="default" className="rounded-full">
                       <Link href="/events/create">
@@ -260,7 +260,7 @@ export default function Navbar() {
                       </Link>
                     </Button>
                   </motion.div>
-                )}
+                )} */}
 
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -279,16 +279,16 @@ export default function Navbar() {
                       </div>
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem asChild>
-                      <Link href="/dashboard" className="cursor-pointer">
-                        Dashboard
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
+                     
+                    {
+                      auth?.role =="attendee" && (
+                         <DropdownMenuItem asChild>
                       <Link href="/profile" className="cursor-pointer">
                         Profile
                       </Link>
                     </DropdownMenuItem>
+                      )
+                    }
 
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
@@ -316,11 +316,7 @@ export default function Navbar() {
                     </Link>
                   </Button>
                 </motion.div>
-                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                  <Button asChild className="rounded-full">
-                    <a href="/register">Register</a>
-                  </Button>
-                </motion.div>
+                
               </>
             )}
           </div>

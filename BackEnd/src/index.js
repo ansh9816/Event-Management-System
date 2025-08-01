@@ -15,6 +15,7 @@ import userRouter from "./router/user.router.js"
 import createEventRouter from "./router/event.router.js"
 import CategoryRouter from "./router/category.router.js"
 import assignEventRouter from "./router/assignevent.router.js"
+import paymentRouter from "./router/payment.router.js"
 
  
 const PORT = process.env.PORT || 6000
@@ -46,6 +47,7 @@ app.use("/api/v1/user",userRouter)
 app.use('/api/v1/event',createEventRouter)
 app.use('/api/v1/category',CategoryRouter)
 app.use("/api/v1/assignevnents",assignEventRouter)
+app.use("/api/v1/payment",paymentRouter)
 
 
 app.use((err, req, res, next) => {

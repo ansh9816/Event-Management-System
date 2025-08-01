@@ -272,7 +272,6 @@ export default function UserProfile() {
           </motion.div>
         </div>
       </motion.div>
-
       <EditProfileModal isOpen={showEditModal} onClose={() => setShowEditModal(false)} user={auth} />
     </>
   )

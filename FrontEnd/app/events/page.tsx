@@ -28,57 +28,6 @@ export default function EventsPage() {
   const [searchTerm, setSearchTerm] = useState("")
 
 
-
-//   useEffect(() => {
-//     const handleFavoriteToggle = async () => {
-//       if (!favariteId?._id) return;
-
-//       try {
-//         setLoading(true);
-//         const res = await AddTofaverate(favariteId?._id);
-//         if (res?.data) {
-//           toast({
-//             title: "Event Added to Favorites",
-//             description: res?.message,
-//           });
-//         setAuth((prev) => {
-//   const alreadyFavorited = prev.favorate_events.some(e => e._id === favariteId);
-
-//   const updatedFavorites = alreadyFavorited
-//     ? prev.favorate_events.filter(e => e._id !== favariteId)
-//     : [...prev.favorate_events, pendingEvent]; // ✅ use full event object
-
-//   return {
-//     ...prev,
-//     favorate_events: updatedFavorites,
-//   };
-// });
-
-
-//           setfavorate(res.data);
-//         } else {
-//           toast({
-//             title: "Error",
-//             description: res?.data?.message || "Something went wrong while toggling favorite.",
-//             variant: "destructive",
-//           });
-//         }
-//       } catch (err) {
-//         toast({
-//           title: "Error",
-//           description: err?.response?.data?.message || "Something went wrong.",
-//           variant: "destructive",
-//         });
-//       } finally {
-//         setLoading(false);
-//       }
-//     };
-
-//     handleFavoriteToggle();
-//   }, [favariteId]);
-
-
-
 useEffect(() => {
   const handleFavoriteToggle = async () => {
     if (!favariteId?._id) return;

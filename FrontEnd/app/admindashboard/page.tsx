@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import {
     Users,
     Calendar,
@@ -31,6 +31,8 @@ import UserManagement from "@/components/Admindashboard/UserManagement"
 import AdmindashboardHome from "@/components/Admindashboard/homedashboard"
 import EventManagement from "@/components/Admindashboard/eventmanagement"
 import RevenueDashboard from "@/components/Admindashboard/revenueanalytics"
+import { useAuth } from "@/lib/auth/auth-provider"
+import { getRevenue } from "@/components/ApiServices/ApiServices"
 import {
     Sidebar,
     SidebarContent,
@@ -59,6 +61,17 @@ const sidebarItems = [
 
 function AdminDashboard() {
     const [activeTab, setActiveTab] = useState("dashboard")
+
+     const {auth} = useAuth();
+
+     useEffect(()=>{
+        const   handlegetpayment = async()=>{
+            const response = await getRevenue(auth?._id);
+            console.log(response);
+        }
+        handlegetpayment()
+     },[auth])
+
 
     const renderContent = () => {
         switch (activeTab) {
@@ -154,8 +167,6 @@ function AdminDashboard() {
                 )
         }
     }
-
-
 
 
     return (

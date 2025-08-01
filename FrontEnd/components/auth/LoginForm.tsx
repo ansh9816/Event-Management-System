@@ -325,12 +325,6 @@ export default function LoginForm() {
               Forgot password?
             </Link>
           </div>
-          <div className="text-sm text-center text-muted-foreground">
-            Don&apos;t have an account?{" "}
-            <Link href="/register" className="text-primary hover:underline">
-              Register
-            </Link>
-          </div>
         </CardFooter>
       </Card>
     </>

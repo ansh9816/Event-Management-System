@@ -30,8 +30,9 @@ export default function EventsList({
   const [searchTerm, setSearchTerm] = useState("")
   const [isRefreshing, setIsRefreshing] = useState(false)
 
+
   useEffect(() => {
-    dispatch(getAllEventsThunk())
+    dispatch(getAllEventsThunk(auth?._id))
   }, [auth, dispatch])
 
   const handleRefresh = async () => {
