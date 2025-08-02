@@ -249,7 +249,7 @@
 //           )
 //          }
 //        </div>
-        
+
 //     </>
 //   )
 // }
@@ -270,11 +270,11 @@ import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { useParams } from "next/navigation"
 import { useAuth } from "@/lib/auth/auth-provider"
-import { getEventById,addRegisterEvent } from "@/components/ApiServices/ApiServices"
+import { getEventById, addRegisterEvent } from "@/components/ApiServices/ApiServices"
 import { Loader2 } from "lucide-react"
 import { useToast } from "@/components/ui/use-toast"
 import { useRouter } from "next/navigation"
- import PaymentModel from "../paymentsModel/paymentmodel"
+import PaymentModel from "../paymentsModel/paymentmodel"
 
 export default function EventDetail() {
   const [eventdata, setEventData] = useState<any>({})
@@ -321,16 +321,16 @@ export default function EventDetail() {
 
 
 
-   const handleRegisterEvent = async (id: string) => {
+  const handleRegisterEvent = async (id: string) => {
     try {
-      
+
       const response = await addRegisterEvent(id)
       if (response?.data) {
         toast({
           title: "Event Registered",
           description: "You have successfully registered for the event.",
         })
-          await refreshUser()
+        await refreshUser()
       } else {
         toast({
           title: "Error",
@@ -339,11 +339,11 @@ export default function EventDetail() {
       }
       return response?.data
     } catch (error) {
-        toast({
-          title: "Error",
-          description: error?.response?.data?.message || "Something went wrong",
-          variant: "destructive",
-        })
+      toast({
+        title: "Error",
+        description: error?.response?.data?.message || "Something went wrong",
+        variant: "destructive",
+      })
     }
   }
 
@@ -368,6 +368,23 @@ export default function EventDetail() {
       </div>
     )
   }
+
+  const isRegisteredDisable = () => {
+    if (auth?.role == "organizer" || auth?.role == "admin" || auth?.role == "super Admin") return true
+    const isRegistered = auth?.registered_attendees?.some((event: any) => event._id === eventdata?._id)
+    return isRegistered
+  }
+
+  const getButtonText = () => {
+    if (auth?.role == "organizer" || auth?.role == "admin" || auth?.role == "super Admin") {
+      return auth?.role == "admin" ? "Admin Can not Apply any events" : "Organizer Can not Apply any events"
+    }
+    const isRegistered = auth?.registered_attendees?.some((event: any) => event._id === eventdata?._id)
+
+    if (isRegistered) return "Already Registered in this event"
+    return `Register Now - ₹${eventdata?.Price}`;
+  }
+
 
   const isRegistered = auth?.registered_attendees?.some((event: any) => event._id === eventdata?._id)
 
@@ -459,7 +476,7 @@ export default function EventDetail() {
                   <p className="text-gray-600">{eventdata?.Category?.Category_name}</p>
                 </div>
 
-                 <div>
+                <div>
                   <h4 className="font-medium text-gray-700">Organizer</h4>
                   <p className="text-gray-600">{eventdata?.organizer?.name}</p>
                 </div>
@@ -467,8 +484,8 @@ export default function EventDetail() {
 
               <Separator className="my-6" />
 
-              <Button onClick={handleRegisterClick} disabled={isRegistered} className="w-full" size="lg">
-                {isRegistered ? (
+              {/* <Button onClick={handleRegisterClick} disabled={isRegistered} className="w-full" size="lg">
+                {isRegistered && auth?.role !== "admin" && auth?.role !== "organizer" ? (
                   <span className="text-muted-foreground">Already Registered</span>
                 ) : (
                   <span>Register Now - ₹{eventdata?.Price}</span>
@@ -477,7 +494,29 @@ export default function EventDetail() {
 
               {isRegistered && (
                 <p className="text-sm text-green-600 text-center mt-2">✓ You are registered for this event</p>
+              )} */}
+
+
+
+
+              <Button
+                onClick={handleRegisterClick}
+                disabled={isRegisteredDisable()}
+                className="w-full"
+                size="lg"
+              >
+                <span className={isRegisteredDisable() ? "text-muted-foreground text-white" : ""}>
+                  {getButtonText()}
+                </span>
+              </Button>
+
+              {/* Show success message only for attendee */}
+              {auth?.role === "attendee" && isRegistered && (
+                <p className="text-sm text-green-600 text-center mt-2">
+                  ✓ You are registered for this event
+                </p>
               )}
+
             </div>
           </div>
         </div>

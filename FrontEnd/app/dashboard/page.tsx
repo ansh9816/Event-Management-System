@@ -50,7 +50,7 @@ const sidebarItems = [
   { title: "Events Management", icon: Calendar, id: "events" },
   { title: "Users Management", icon: Users, id: "users" },
   { title: "Revenue Analytics", icon: DollarSign, id: "revenue" },
-  { title: "Notifications", icon: Bell, id: "notifications" },
+  // { title: "Notifications", icon: Bell, id: "notifications" },
   { title: "Categoryes", icon: Bell, id: "Categoryes" },
 ]
 
@@ -187,14 +187,7 @@ function AdminDashboard() {
           <SidebarTrigger className="-ml-1" />
           <div className="flex items-center justify-between w-full">
             <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
-            <div className="flex items-center space-x-4">
-              <Button variant="outline" size="sm" className="border-gray-300 bg-white hover:bg-gray-50">
-                <Bell className="h-4 w-4 mr-2" />
-                Notifications
-                <Badge className="ml-2 bg-red-500">3</Badge>
-              </Button>
-
-            </div>
+            
           </div>
         </header>
 

@@ -436,6 +436,34 @@ export const getAllCategory = async () => {
       }
    }
 
+   export const getMonthlyRevenue = async(organizationId:string) => {
+      try {
+         const response = await getData(`/payment/get-monthly-revenue?organizationId=${organizationId}`)
+         return response
+      } catch (error) {
+         throw error
+      }
+   }
+
+
+   export const getEventsRevenue = async(organizationId:string) => {
+      try {
+         const response = await getData(`/payment/get-event-revenue?organizationId=${organizationId}`)
+         return response
+      } catch (error) {
+         throw error
+      }
+   }
+
+   export const getAllPayments = async(organizationId:string) => {
+      try {
+         const response = await getData(`/payment/get-all-payments?organizationId=${organizationId}`)
+         return response
+      } catch (error) {
+         throw error
+      }
+   }
+
 
 
 

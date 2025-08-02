@@ -222,3 +222,145 @@ export const getTopEventStats = asynchandler(async (req, res) => {
   }
 });
 
+
+
+ export const getMonthlyRevenue = asynchandler(async (req, res) => {
+  try {
+    const { organizationId } = req.query;
+
+    if (!organizationId) {
+      throw new ApiError(400, "OrganizationId is required");
+    }
+
+    const monthlyRevenue = await Payment.aggregate([
+      {
+        $match: {
+          organizationId: new mongoose.Types.ObjectId(organizationId),
+          status: "paid",
+        },
+      },
+      {
+        $addFields: {
+          monthName: {
+            $dateToString: { format: "%B", date: "$createdAt" }, // Extract month name (e.g., January, February)
+          },
+        },
+      },
+      {
+        $group: {
+          _id: "$monthName",
+          totalRevenue: { $sum: "$amount" },
+          averagePrice: { $avg: "$amount" },
+          payments: {
+            $push: {
+              _id: "$_id",
+              amount: "$amount",
+              username: "$username",
+              ordername: "$ordername",
+              status: "$status",
+              createdAt: "$createdAt",
+            },
+          },
+        },
+      },
+      {
+        $sort: { "_id": 1 }, // Sort by month name alphabetically (optional)
+      },
+    ]);
+
+    // Convert array to object with month names as keys
+    const revenueByMonth = {};
+    monthlyRevenue.forEach((month) => {
+      revenueByMonth[month._id] = month;
+    });
+
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        revenueByMonth,
+        "Monthly revenue fetched successfully"
+      )
+    );
+  } catch (error) {
+    throw new ApiError(400, error?.message || "Failed to get monthly revenue");
+  }
+});
+
+
+export const getEventWiseRevenue = asynchandler(async (req, res) => {
+  try {
+    const { organizationId } = req.query;
+
+    if (!organizationId) {
+      throw new ApiError(400, "OrganizationId is required");
+    }
+
+    const eventRevenue = await Payment.aggregate([
+      {
+        $match: {
+          organizationId: new mongoose.Types.ObjectId(organizationId),
+          status: "paid",
+        },
+      },
+      {
+        $group: {
+          _id: "$ordername", // Event-wise group
+          totalRevenue: { $sum: "$amount" }, // Total revenue for event
+          averagePrice: { $avg: "$amount" }, // Average payment per event
+          payments: {
+            $push: {
+              _id: "$_id",
+              amount: "$amount",
+              username: "$username",
+              ordername: "$ordername",
+              status: "$status",
+              createdAt: "$createdAt",
+            },
+          },
+        },
+      },
+      {
+        $sort: { totalRevenue: -1 }, // Sort by highest revenue event
+      },
+    ]);
+
+    // Format response as eventName: { details... }
+    const formattedResponse = {};
+    eventRevenue.forEach((event) => {
+      formattedResponse[event._id] = {
+        _id: event._id,
+        totalRevenue: event.totalRevenue,
+        averagePrice: event.averagePrice,
+        payments: event.payments,
+      };
+    });
+
+    return res.status(200).json(
+      new ApiResponse(200, formattedResponse, "Event-wise revenue fetched successfully")
+    );
+  } catch (error) {
+    throw new ApiError(400, error?.message || "Failed to fetch event-wise revenue");
+  }
+});
+
+
+export const getAllPayments = asynchandler(async (req, res) => {
+  try {
+    const { organizationId } = req.query;
+
+    if (!organizationId) {
+      throw new ApiError(400, "OrganizationId is required");
+    }
+
+    const payments = await Payment.find({ organizationId });
+
+    return res.status(200).json(
+      new ApiResponse(200, payments, "All payments fetched successfully")
+    );
+  } catch (error) {
+    throw new ApiError(400, error?.message || "Failed to fetch all payments");
+  }
+});
+
+
+

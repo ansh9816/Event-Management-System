@@ -61,13 +61,11 @@ const sidebarItems = [
 
 function AdminDashboard() {
     const [activeTab, setActiveTab] = useState("dashboard")
-
      const {auth} = useAuth();
 
      useEffect(()=>{
         const   handlegetpayment = async()=>{
             const response = await getRevenue(auth?._id);
-            console.log(response);
         }
         handlegetpayment()
      },[auth])
