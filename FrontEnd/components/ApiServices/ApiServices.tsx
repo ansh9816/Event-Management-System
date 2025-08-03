@@ -137,6 +137,15 @@ export const DeleteUser = async (organizationId:string,userId: string) => {
    }
 }
 
+export const deleteAdminUser = async (organizationId:string,userId: string) => {
+   try {
+      const response = await deleteDataWithId(`/user/delete-admin?organizaionId=${organizationId}&userID=${userId}`)
+      return response
+   } catch (error) {
+      throw error
+   }
+}
+
 // =================Event================
 
 export const craeteEvents = async (formData: any) => {
@@ -458,6 +467,16 @@ export const getAllCategory = async () => {
    export const getAllPayments = async(organizationId:string) => {
       try {
          const response = await getData(`/payment/get-all-payments?organizationId=${organizationId}`)
+         return response
+      } catch (error) {
+         throw error
+      }
+   }
+
+
+   export const getAllAdminPayments = async(organizationId:string) => {
+      try {
+         const response = await getData(`/payment/get-admin-payments?organizationId=${organizationId}`)
          return response
       } catch (error) {
          throw error

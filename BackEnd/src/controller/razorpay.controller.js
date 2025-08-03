@@ -21,15 +21,15 @@ const instance = new Razorpay({
  
 export const Createorder = asynchandler(async (req, res) => {
   try {
-    const { amount, currency = "INR", ordername, username, organizationId } = req.body;
-
-    // 🔴 Validation
+    const { amount, currency = "INR", ordername, username, organizationId,role } = req.body;
+    //  Validation
     if (!amount) throw new ApiError(400, "Amount is required");
     if (!ordername) throw new ApiError(400, "Order name is required");
     if (!username) throw new ApiError(400, "Username is required");
     if (!organizationId) throw new ApiError(400, "Organization ID is required");
+    if(!role) throw new ApiError(400, "Role is required")
 
-    // ✅ Razorpay Order Create (amount converted to paise)
+    //  Razorpay Order Create (amount converted to paise)
     const options = {
       amount: Math.round(amount * 100), // convert to paise
       currency,
@@ -38,16 +38,16 @@ export const Createorder = asynchandler(async (req, res) => {
     };
 
     const order = await instance.orders.create(options);
-
-    // ✅ Convert Razorpay's paise amount back to INR for response
+    //  Convert Razorpay's paise amount back to INR for response
     const formattedOrder = {
       ...order,
-      amount: order.amount / 100, // ✅ Convert paise to INR
-      amount_due: order.amount_due / 100,
-      amount_paid: order.amount_paid / 100,
+      amount: order.amount , //  Convert paise to INR
+      amount_due: order.amount_due,
+      amount_paid: order.amount_paid,
       ordername,
       username,
       organizationId,
+      role
     };
 
     return res.status(200).json(
@@ -70,6 +70,7 @@ export const Createorder = asynchandler(async (req, res) => {
       username,
       ordername,
       organizationId,
+      role
     } = req.body;
 
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
@@ -99,7 +100,8 @@ export const Createorder = asynchandler(async (req, res) => {
       ordername,
       organizationId,
       status,
-      monthName,   
+      monthName,  
+      role 
     });
 
     if (isValidSignature) {
@@ -115,9 +117,6 @@ export const Createorder = asynchandler(async (req, res) => {
     throw new ApiError(400, error?.message || "Payment verification failed");
   }
 });
-
-
-
 
 
  
@@ -353,6 +352,24 @@ export const getAllPayments = asynchandler(async (req, res) => {
     }
 
     const payments = await Payment.find({ organizationId });
+
+    return res.status(200).json(
+      new ApiResponse(200, payments, "All payments fetched successfully")
+    );
+  } catch (error) {
+    throw new ApiError(400, error?.message || "Failed to fetch all payments");
+  }
+});
+
+export const getAdminPayments = asynchandler(async (req, res) => {
+  try {
+    const { organizationId } = req.query;
+
+    if (!organizationId) {
+      throw new ApiError(400, "OrganizationId is required");
+    }
+
+    const payments = await Payment.find({ organizationId,role:"admin" });
 
     return res.status(200).json(
       new ApiResponse(200, payments, "All payments fetched successfully")

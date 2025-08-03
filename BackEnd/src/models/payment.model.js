@@ -9,6 +9,9 @@ const PaymentSchema = new mongoose.Schema({
   username: String,
   ordername: String,
   organizationId: { type: mongoose.Schema.Types.ObjectId, ref: "Organization" },
+  role:{
+     type:String
+  },
   status: { type: String, enum: ["pending", "paid", "failed"], default: "paid" },
   monthName: { type: String }, // New field for tracking income by month
 }, { timestamps: true });

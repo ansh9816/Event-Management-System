@@ -242,7 +242,32 @@ export const deleteUser = asynchandler(async (req, res) => {
   }
 });
 
+export const deleteAdmin = asynchandler(async (req, res) => {
+     try {
+       const {organizaionId,userID} = req.query;
+       console.log(organizaionId,userID)
+       if(!organizaionId || !userID){
+          throw new ApiError(400, "UserIds not found");
+       }
 
+       const user = await User.findOne({ _id: userID, createdBy: organizaionId,role:"admin" });
+       if (!user) {
+         throw new ApiError(400, "User not found");
+       }
+ 
+       
+       if (req.user.role !== "super Admin") {
+         throw new ApiError(400, "Only Admin User deleted to any user");
+       }
+       const DeletedUser = await User.deleteOne({ _id: userID });
+       return res
+         .status(200)
+         .json(new ApiResponse(200, DeletedUser, "User deleted successfully"));
+
+     } catch (error) {
+        throw new ApiError(400, error.message)
+     }
+})
 
 export const logoutUser = asynchandler(async (req, res) => {
   try {
@@ -524,21 +549,38 @@ export const changePassword = asynchandler(async (req, res) => {
   }
 });
 
+
 export const getAllAdmins = asynchandler(async (req, res) => {
   try {
     const getAllAdmins = await User.find({ role: "admin" });
 
-    console.log("getAllAdmins", getAllAdmins);
-    if (!getAllAdmins) {
+    if (!getAllAdmins || getAllAdmins.length === 0) {
       throw new ApiError(400, "Admin not found");
     }
+
+    const currentDate = new Date();
+
+    // Calculate remaining days dynamically
+    const adminsWithRemainingDays = getAllAdmins.map((admin) => {
+      const expiryDate = new Date(admin.expiryDate);
+      const timeDiff = expiryDate - currentDate; // in milliseconds
+      const remainingDays = Math.max(Math.ceil(timeDiff / (1000 * 60 * 60 * 24)), 0); // avoid negative values
+
+      return {
+        ...admin._doc, // spread MongoDB document data
+        dayremaining: remainingDays, // dynamically calculated
+      };
+    });
+
     return res
       .status(201)
-      .json(new ApiResponse(201, getAllAdmins, "Admin found successfully"));
+      .json(new ApiResponse(201, adminsWithRemainingDays, "Admin found successfully"));
   } catch (error) {
     throw new ApiError(400, error.message);
   }
 });
+
+
 
 export const subscriptionStatus = asynchandler(async (req, res) => {
   try {

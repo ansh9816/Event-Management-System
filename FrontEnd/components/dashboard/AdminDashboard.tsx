@@ -3,9 +3,10 @@
 import type React from "react"
 
 import { useState, useEffect } from "react"
+import { Lock, Mail, Phone } from "lucide-react"
 import Link from "next/link"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle,CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { PlusCircle, Users, Calendar, TrendingUp, ArrowUpRight } from "lucide-react"
 import { motion } from "framer-motion"
@@ -95,6 +96,8 @@ export default function AdminDashboard() {
     hidden: { opacity: 0, y: 20 },
     show: { opacity: 1, y: 0 },
   }
+
+   
 
   return (
     <motion.div variants={container} initial="hidden" animate="show" className="space-y-8">

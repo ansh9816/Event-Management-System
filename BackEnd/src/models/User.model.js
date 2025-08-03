@@ -20,10 +20,8 @@ const UserSchema = new Schema(
           `${props.value} is not a valid 10-digit phone number!`,
       },
     },
-
     address: {
       type: String,
-      
     },
     password: {
       type: String,
@@ -51,9 +49,7 @@ const UserSchema = new Schema(
       {
         type: Schema.Types.ObjectId,
         ref: "Event",
-        // required:function(){
-        //    this.role == "organizer"
-        // }
+        
       },
     ],
     favorate_events: [
@@ -86,7 +82,6 @@ const UserSchema = new Schema(
       },
     },
 
-    
     monthName: {
       type: String,
       required: function () {

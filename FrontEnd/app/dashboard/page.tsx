@@ -9,8 +9,11 @@ import {
   BarChart3,
   Plus,
   Send,
+  Mail,
+  Lock,
+  Phone
 } from "lucide-react"
-import { Card, CardContent } from "@/components/ui/card"
+import { Card, CardContent,CardHeader,CardTitle,CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
@@ -30,6 +33,7 @@ import UserManagement from "@/components/Admindashboard/UserManagement"
 import AdmindashboardHome from "@/components/Admindashboard/homedashboard"
 import EventManagement from "@/components/Admindashboard/eventmanagement"
 import RevenueDashboard from "@/components/Admindashboard/revenueanalytics"
+import { useAuth } from "@/lib/auth/auth-provider"
 import {
   Sidebar,
   SidebarContent,
@@ -57,6 +61,44 @@ const sidebarItems = [
 
 function AdminDashboard() {
   const [activeTab, setActiveTab] = useState("dashboard")
+
+  const {auth} = useAuth()
+
+  if(auth?.status=="inActive"){
+      return (
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+      <div className="w-full max-w-md">
+        <Card className="border-red-200 bg-red-50">
+          <CardHeader className="text-center pb-4">
+            <div className="mx-auto w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-4">
+              <Lock className="w-8 h-8 text-red-600" />
+            </div>
+            <CardTitle className="text-xl text-red-800">Account Inactive</CardTitle>
+            <CardDescription className="text-red-600">
+              You are currently inactive and cannot use any services
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="text-center space-y-4">
+            <p className="text-red-700 text-sm">
+              Your account is currently inactive. Please contact support to reactivate your services.
+            </p>
+
+            {/* <div className="space-y-3 pt-4">
+              <Button className="w-full bg-red-600 hover:bg-red-700">
+                <Mail className="w-4 h-4 mr-2" />
+                Contact Support
+              </Button>
+              <Button variant="outline" className="w-full border-red-200 text-red-700 hover:bg-red-50 bg-transparent">
+                <Phone className="w-4 h-4 mr-2" />
+                Call Support
+              </Button>
+            </div> */}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+      )
+  }
 
   const renderContent = () => {
     switch (activeTab) {

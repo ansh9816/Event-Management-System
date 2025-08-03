@@ -43,6 +43,7 @@ const PaymentModal = ({ eventdata, setPaymentData, handleRegisterEvent }: Paymen
         username: auth?.name || "",
         organizationId: auth?.createdBy || eventdata?.organizationId || "",
         eventId: eventdata?._id || "",
+        role: auth?.role || "",
         userId: auth?.id || auth?._id || "",
       })
     }
@@ -96,9 +97,7 @@ const PaymentModal = ({ eventdata, setPaymentData, handleRegisterEvent }: Paymen
     try {
       setIsCreatingOrder(true)
       setIsLoading(true)
-
       const response = await CreateOrder(orderformData)
-
       if (response?.data || response?.success) {
         const orderData = response?.data || response
         setGetOrderData(orderData)
@@ -135,15 +134,10 @@ const PaymentModal = ({ eventdata, setPaymentData, handleRegisterEvent }: Paymen
  
   // Handle Razorpay payment
   const handlePayment = async (orderData: any) => {
-
-     console.log("orderData",orderData)
-
     try {
       if (!window.Razorpay) {
         throw new Error("Razorpay SDK not loaded. Please refresh and try again.")
       }
-
-        
       const options = {
         key: process.env.NEXT_PUBLIC_RAZORPAY_API_KEY,
         amount: orderData?.amount*100 , // Convert to paise
@@ -229,6 +223,7 @@ const PaymentModal = ({ eventdata, setPaymentData, handleRegisterEvent }: Paymen
         ordername: eventdata?.Event_title,
         organizationId: eventdata?.organizationId || auth?.createdBy,
         eventId: eventdata?._id,
+        role: auth?.role,
         userId: auth?.id || auth?._id,
       }
 

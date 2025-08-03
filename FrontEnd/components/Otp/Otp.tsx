@@ -47,9 +47,9 @@ const OtpModel = ({ openotpModel, HandleCloseOtpModel }: { openotpModel: boolean
                 localStorage.removeItem("user")
                 localStorage.setItem("user", JSON.stringify(result?.data));
                 await refreshUser()
-             console.log("result",result)
+             console.log("result",result?.data?.user?.role)
                 switch (result?.data?.user?.role) {
-                    case "superadmin":
+                    case "super Admin":
                         router.push("/superadmindashboard")
                         break;
                     case "admin":
