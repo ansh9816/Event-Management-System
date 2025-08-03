@@ -177,6 +177,8 @@ export const getEvents = async (organizationId:string) => {
    }
 }
 
+ 
+
 export const addRegisterEvent = async(id: string) => {
    try {
       const response = await getData(`/event/add-register-event?eventId=${id}`)
@@ -186,9 +188,9 @@ export const addRegisterEvent = async(id: string) => {
    }
 }
 
- export const getEventById = async (organizationId:string,id: string,) => {
+ export const getEventById = async (id: string,) => {
    try {
-      const response = await getData(`/event/get-event-byid?organizationId=${organizationId}&eventId=${id}`)
+      const response = await getData(`/event/get-event-byid?eventId=${id}`)
       return response
    } catch (error) {
       throw error

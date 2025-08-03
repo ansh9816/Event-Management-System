@@ -49,7 +49,8 @@ export function middleware(request: NextRequest) {
     "/events",
     "/organizerdashboard",
     "/favorites",
-    "/profile"
+    "/profile",
+  
   ];
 
   // ✅ Allow public paths or dynamic edit path

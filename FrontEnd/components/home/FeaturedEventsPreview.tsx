@@ -6,47 +6,13 @@ import { motion } from "framer-motion"
 import { Calendar, MapPin, Users, ArrowRight } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { fetchEvents } from "@/lib/api"
 import type { Event } from "@/lib/types"
 import { getAllEventsThunk } from "../ReduxSlices/CreateEventSlice"
  import { useAppDispatch,useAppSelector } from "@/lib/store"
  import { useAuth } from "@/lib/auth/auth-provider"
+ import axios from "axios"
 
-export default function FeaturedEventsPreview() {
-  const [events, setEvents] = useState<Event[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-   
-  const {auth} = useAuth();
-
-
-   const organizationId = auth?.role == "attendee" ? auth?.createdBy : auth?._id
-
-   console.log("organizationId",organizationId)
-
-  const dispatch = useAppDispatch();
-  const {allevents,loading} = useAppSelector((state) => state.createEvents);
-
-
-    useEffect(()=>{
-      dispatch(getAllEventsThunk(organizationId));
-    },[auth])
-
-  useEffect(() => {
-    const getEvents = async () => {
-      try {
-        const data = await fetchEvents()
-        setEvents(data.slice(0, 3))
-      } catch (error) {
-        console.error("Error fetching events:", error)
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    getEvents()
-  }, [])
-
-    console.log("allevents",allevents)
+export default function FeaturedEventsPreview({evetsdata,isLoading}:{evetsdata:Event[],isLoading:boolean}) {
 
   return (
     <section className="py-16 bg-gradient-to-b from-black to-gray-900 text-white">
@@ -91,7 +57,7 @@ export default function FeaturedEventsPreview() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {allevents?.slice(0, 3).map((event, index) => (
+            {evetsdata?.slice(0, 3).map((event, index) => (
               <motion.div
                 key={event?._id}
                 initial={{ opacity: 0, y: 20 }}

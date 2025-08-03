@@ -1,38 +1,14 @@
 "use client"
-
-import { useState, useEffect } from "react"
 import Link from "next/link"
 import { motion } from "framer-motion"
 import { ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import EventCard from "@/components/events/EventCard"
 import type { Event } from "@/lib/types"
-import { fetchEvents } from "@/lib/api"
-
- import { getAllCategoryThunk } from "../ReduxSlices/CategorySlice"
- import { useAppDispatch,useAppSelector } from "@/lib/store"
-import { useAuth } from "@/lib/auth/auth-provider"
-
-export default function FeaturedEvents() {
-  const [events, setEvents] = useState<Event[]>([])
-  const [isLoading, setIsLoading] = useState(false)
-
-
-  const dispatch = useAppDispatch();
-
-   const {auth} = useAuth();
-
-    const{allevents,loading} = useAppSelector((state) => state.createEvents);
-
-   useEffect(() => {
-     dispatch(getAllCategoryThunk());
-   }, [auth]);
-
-
-
-
  
 
+export default function FeaturedEvents({evetsdata,isLoading} :{evetsdata:Event[],isLoading:boolean}) {
+   
   const handleToggleFavorite = (event: Event) => {
     // Get current favorites from local storage
     const storedFavorites = localStorage.getItem("favoriteEvents")
@@ -101,7 +77,7 @@ export default function FeaturedEvents() {
           viewport={{ once: true }}
           className="grid grid-cols-1 md:grid-cols-3 gap-8"
         >
-          {allevents?.slice(0, 3)?.map((event) => (
+          {evetsdata?.slice(0, 3)?.map((event) => (
             <EventCard
               key={event?._id}
               event={event}

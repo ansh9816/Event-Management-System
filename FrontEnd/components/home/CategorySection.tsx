@@ -1,28 +1,11 @@
 "use client"
 
-import { useState, useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { motion } from "framer-motion"
-import { fetchCategories } from "@/lib/api"
-import type { Category } from "@/lib/types"
- import { getAllCategoryThunk } from "../ReduxSlices/CategorySlice"
- import { useAppDispatch,useAppSelector } from "@/lib/store"
-import { useAuth } from "@/lib/auth/auth-provider"
-
-export default function CategorySection() {
-  const dispatch = useAppDispatch();
-
-   const {auth} = useAuth();
-
-    const{allevents,loading} = useAppSelector((state) => state.createEvents);
-
-   useEffect(() => {
-     dispatch(getAllCategoryThunk());
-   }, [auth]);
-
-  
-
+ 
+export default function CategorySection({evetsdata, isLoading}:{evetsdata:Event[],isLoading:boolean}) {
+ 
   const container = {
     hidden: { opacity: 0 },
     show: {
@@ -55,7 +38,7 @@ export default function CategorySection() {
           </p>
         </motion.div>
 
-        {loading ? (
+        {isLoading ? (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
             {[...Array(5)].map((_, index) => (
               <div key={index} className="h-40 bg-gray-200 rounded-lg animate-pulse"></div>
@@ -69,7 +52,7 @@ export default function CategorySection() {
             viewport={{ once: true }}
             className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6"
           >
-            {allevents?.slice(0,4)?.map((category) => (
+            {evetsdata?.slice(0,5)?.map((category) => (
               <motion.div key={category._id} variants={item}>
                 <Link href={`/events/${category._id}`} className="block">
                   <div className="relative h-40 rounded-lg overflow-hidden group">

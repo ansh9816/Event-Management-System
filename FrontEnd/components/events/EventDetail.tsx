@@ -287,13 +287,13 @@ export default function EventDetail() {
   const [paymentData, setPaymentData] = useState({})
 
   useEffect(() => {
-    if (auth?._id && id) {
-      getEventById(auth._id, id).then((data) => {
+    if (id) {
+      getEventById(id).then((data) => {
         setEventData(data?.data)
         setIsLoading(false)
       })
     }
-  }, [id, auth?._id])
+  }, [id])
 
   const handleRegisterClick = () => {
     if (!auth) {
