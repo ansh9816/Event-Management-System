@@ -369,22 +369,23 @@ export default function OrganizerDashboard() {
     const statusConfig = {
       completed: {
         className: "bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border-emerald-300",
-        text: "✅ Completed",
+        text: "Completed",
       },
       delayed: {
         className: "bg-amber-100 text-amber-800 hover:bg-amber-200 border-amber-300",
-        text: "⏰ Delayed",
+        text: "Delayed",
       },
       cancelled: {
         className: "bg-red-100 text-red-800 hover:bg-red-200 border-red-300",
-        text: "❌ Cancelled",
+        text: "Cancelled",
       },
       upcoming: {
         className: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-300",
-        text: "🚀 Upcoming",
+        text: "Upcoming",
       },
     }
 
+    
     const config = statusConfig[status] || statusConfig.upcoming
     return <Badge className={`${config.className} border font-medium`}>{config.text}</Badge>
   }
@@ -794,25 +795,10 @@ export default function OrganizerDashboard() {
                                     <div className="flex items-center space-x-2">
                                       <Users className="w-4 h-4 text-purple-500" />
                                       <span className="text-sm font-semibold text-gray-900">
-                                        {attendeeStats.total} / {event.maxCapacity || "∞"}
+                                        {attendeeStats.total}  
                                       </span>
                                     </div>
-                                    <div className="flex space-x-2 text-xs">
-                                      <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
-                                        ✓ {attendeeStats?.confirmed}
-                                      </Badge>
-                                      <Badge
-                                        variant="outline"
-                                        className="bg-yellow-50 text-yellow-700 border-yellow-200"
-                                      >
-                                        ⏳ {attendeeStats?.pending}
-                                      </Badge>
-                                      {attendeeStats.noShow > 0 && (
-                                        <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200">
-                                          ✗ {attendeeStats?.noShow}
-                                        </Badge>
-                                      )}
-                                    </div>
+                                    
                                   </div>
                                 </TableCell>
                                 <TableCell className="py-6">
@@ -826,19 +812,10 @@ export default function OrganizerDashboard() {
                                 <TableCell className="py-6">
                                   <div className="space-y-3">
                                     <div className="flex items-center space-x-2">
-                                      {getStatusIcon(event?.eventstatus)}
+                                       
                                       {getStatusBadge(event?.eventstatus)}
                                     </div>
-                                    {event.delayReason && (
-                                      <div className="max-w-xs">
-                                        <Alert className="bg-yellow-50 border-yellow-200">
-                                          <AlertTriangle className="h-4 w-4 text-yellow-600" />
-                                          <AlertDescription className="text-xs text-yellow-800">
-                                            <strong>Reason:</strong> {event?.delayReason}
-                                          </AlertDescription>
-                                        </Alert>
-                                      </div>
-                                    )}
+                                    
                                   </div>
                                 </TableCell>
                                 <TableCell className="py-6">

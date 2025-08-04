@@ -137,6 +137,8 @@ export const getAllOrganizer = asynchandler(async (req, res) => {
   }
 });
 
+
+
 export const loginUser = asynchandler(async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -192,6 +194,8 @@ export const loginUser = asynchandler(async (req, res) => {
     throw new ApiError(400, error.message);
   }
 });
+
+
 
 export const EditUser = asynchandler(async (req, res) => {
   try {
@@ -394,6 +398,8 @@ export const EditUserProfile = asynchandler(async (req, res) => {
   }
 });
 
+
+
 export const refreshAccessToken = asynchandler(async (req, res) => {
   const token = req.cookies.refreshToken;
 
@@ -451,6 +457,12 @@ export const verifyOtp = asynchandler(async (req, res) => {
       sameSite: "none",
       maxAge: 24 * 60 * 60 * 1000,
     });
+    res.cookie("role", user.role, {
+  httpOnly: false, // Accessible in middleware & browser
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "strict",
+  path: "/",
+});
     return res
       .status(200)
       .json(new ApiResponse(200, { user, acessToken }, "Login successful"));

@@ -1,21 +1,28 @@
+ 
 // "use client"
 
-// import { createContext, useContext, useState, useEffect, type ReactNode } from "react"
-// import { useRouter } from "next/navigation"
-// import { getCurrentUser } from "@/components/ApiServices/ApiServices" 
- 
- 
+// import {
+//   createContext,
+//   useContext,
+//   useState,
+//   useEffect,
+//   type ReactNode,
+//   useCallback,
+// } from "react"
+// import { getCurrentUser } from "@/components/ApiServices/ApiServices"
 
-// interface User{
-//   id: string,
-//   name: string,
-//   email: string,
+// interface User {
+//   id: string
+//   name: string
+//   email: string
 //   role: string
 // }
+
 // interface AuthContextType {
-//   auth:null,
-//   setAuth:()=>void,
-//   loading: boolean
+//   auth: User | null
+//   setAuth: (user: User | null) => void
+//   refreshUser: () => Promise<void>         
+//   isLoading: boolean
 // }
 
 // const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -23,38 +30,48 @@
 // export function AuthProvider({ children }: { children: ReactNode }) {
 //   const [auth, setAuth] = useState<User | null>(null)
 //   const [isLoading, setIsLoading] = useState(true)
-  
 
-//   useEffect(()=>{
-//       const authUser = async()=>{
-//          try {
-//              setIsLoading(true);
-//              const userData = await getCurrentUser()
-              
-//               if(userData?.data){
-//                  setAuth(userData?.data)
-//               }
-//          } catch (error) {
-//             setAuth(null)
-//          }finally{
-//            setIsLoading(false)
-//          }
+//   //  create reusable refresh function
+
+//    const authUser = localStorage.getItem("user")
+   
+//   const refreshUser = useCallback(async () => {
+//     try {
+//       setIsLoading(true)
+//       const response = await getCurrentUser()
+//       if (response?.data) {
+//         setAuth(response.data)
+//       } else {
+//         setAuth(null)
 //       }
-//       authUser()
-//   },[])
+//     } catch (error) {
+//       console.error("Failed to fetch current user", error)
+//       setAuth(null)
+//     } finally {
+//       setIsLoading(false)
+//     }
+//   }, [])
 
-//   return <AuthContext.Provider value={{ auth, setAuth, isLoading }}>{children}</AuthContext.Provider>
+//   useEffect(() => {
+//     if(authUser){
+//       refreshUser()
+//     }
+//   }, [refreshUser])
+
+//   return (
+//     <AuthContext.Provider value={{ auth, setAuth, refreshUser, isLoading }}>
+//       {children}
+//     </AuthContext.Provider>
+//   )
 // }
 
 // export function useAuth() {
 //   const context = useContext(AuthContext)
-//   if (context === undefined) {
+//   if (!context) {
 //     throw new Error("useAuth must be used within an AuthProvider")
 //   }
 //   return context
 // }
-
-
 
 
 
@@ -80,7 +97,7 @@ interface User {
 interface AuthContextType {
   auth: User | null
   setAuth: (user: User | null) => void
-  refreshUser: () => Promise<void>         
+  refreshUser: () => Promise<void>
   isLoading: boolean
 }
 
@@ -90,7 +107,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [auth, setAuth] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
-  // ✅ create reusable refresh function
   const refreshUser = useCallback(async () => {
     try {
       setIsLoading(true)
@@ -109,7 +125,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    refreshUser()
+    //  Run only on client
+    const authUser = typeof window !== "undefined" ? localStorage.getItem("user") : null
+    if (authUser) {
+      refreshUser()
+    } else {
+      setIsLoading(false)  
+    }
   }, [refreshUser])
 
   return (
@@ -126,4 +148,3 @@ export function useAuth() {
   }
   return context
 }
-

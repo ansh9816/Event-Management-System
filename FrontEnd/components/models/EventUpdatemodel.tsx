@@ -210,12 +210,12 @@ export function EventDetailsModal({ isOpen, onClose, event }: EventDetailsModalP
                 <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                   <div className="flex items-center space-x-3">
                     <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
-                      <span className="text-sm font-medium text-gray-700">
+                      {/* <span className="text-sm font-medium text-gray-700">
                         {attendee.name
                           .split(" ")
                           .map((n: string) => n[0])
                           .join("")}
-                      </span>
+                      </span> */}
                     </div>
                     <div>
                       <p className="font-medium text-gray-900">{attendee.name}</p>

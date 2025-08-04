@@ -51,12 +51,12 @@ const formatDate = (d: string) =>
 
 const statusColor = (s: string) => {
   switch (s) {
-    case "active":
-      return "bg-green-100 text-green-800 border-green-200"
+    case "delayed":
+      return "bg-orange-600 text-orange-100 border-green-200"
     case "upcoming":
       return "bg-blue-100 text-blue-800 border-blue-200"
     case "completed":
-      return "bg-gray-100 text-gray-800 border-gray-200"
+      return "bg-green-100 text-green-800 border-green-200"
     case "cancelled":
       return "bg-red-100 text-red-800 border-red-200"
     default:
@@ -134,7 +134,7 @@ function EventManagement() {
         e.location.toLowerCase().includes(search.toLowerCase()) ||
         e.Category?.Category_name.toLowerCase().includes(search.toLowerCase())
       const mCat = cat === "all" || e.Category?.Category_name === cat
-      const mStatus = status === "all" || e.status === status
+      const mStatus = status === "all" || e.eventstatus === status
       return mSearch && mCat && mStatus
     }) || []
 
@@ -238,8 +238,8 @@ function EventManagement() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="active">Active</SelectItem>
-                  <SelectItem value="upcoming">Upcoming</SelectItem>
+                  <SelectItem value="delayed">Delayed</SelectItem>
+                  <SelectItem value="Upcoming">Upcoming</SelectItem>
                   <SelectItem value="completed">Completed</SelectItem>
                   <SelectItem value="cancelled">Cancelled</SelectItem>
                 </SelectContent>
@@ -263,10 +263,7 @@ function EventManagement() {
                   <List className="h-4 w-4" />
                 </Button>
               </div>
-              <Button variant="outline" className="bg-white hover:bg-gray-50">
-                <Download className="mr-2 h-4 w-4" />
-                Export
-              </Button>
+ 
             </div>
           </div>
         </CardContent>
@@ -321,7 +318,7 @@ function EventManagement() {
                           `/placeholder.svg?height=200&width=300&query=${encodeURIComponent(e?.Event_title)}`
                       }}
                     />
-                    <Badge className={`absolute top-3 right-3 ${statusColor(e?.status)}`}>{e?.status}</Badge>
+                    <Badge className={`absolute top-3 right-3 ${statusColor(e?.eventstatus)}`}>{e?.eventstatus}</Badge>
                   </div>
                   {/* body */}
                   <CardContent className="p-6 space-y-4">
@@ -448,7 +445,7 @@ function EventManagement() {
                           {e.attendee?.length || 0}
                         </TableCell>
                         <TableCell>
-                          <Badge className={statusColor(e?.status)}>{e?.status}</Badge>
+                          <Badge className={statusColor(e?.eventstatus)}>{e?.eventstatus}</Badge>
                         </TableCell>
                         <TableCell>
                           <DropdownMenu>

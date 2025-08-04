@@ -1,81 +1,60 @@
-// // middleware.js
-// import { NextResponse } from "next/server";
-// import type { NextRequest } from "next/server";
-
-// export function middleware(request: NextRequest) {
-//   const accessToken = request.cookies.get("accessToken")?.value;
-//   const { pathname } = request.nextUrl;
-
-//   const publicPaths = ["/login", "/signup", "/","/events","/contact","/dashboard", "/superadmindashboard","/admindashboard","/events/create"];
-    
-
-//   if (publicPaths.includes(pathname)) {
-//     return NextResponse.next();
-//   }
-
-//   if (accessToken) {
-//     return NextResponse.next();
-//   }
-
-//   const loginUrl = new URL("/login", request.url);
-//   return NextResponse.redirect(loginUrl);
-// }
-
-// export const config = {
-//   matcher: [
-//     "/((?!_next/|api/|static/|images/|fonts/|favicon.ico|.*\\..*$).*)",
-//   ],
-// };
-
-
-
-
-import { NextResponse } from "next/server";
+ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
-  const accessToken = request.cookies.get("accessToken")
+  const role = request.cookies.get("role")?.value; 
   const { pathname } = request.nextUrl;
 
-  const publicPaths = [
-    "/",
-    "/login",
-    "/signup",
-    "/events",
-    "/contact",
-    "/dashboard",
-    "/superadmindashboard",
-    "/events/create",
-    "/events",
-    "/organizerdashboard",
-    "/favorites",
-    "/profile",
-  
-  ];
+  //  Publicly accessible routes
+  const publicPaths = ["/", "/login", "/signup", "/contact", "/events"];
 
-  // ✅ Allow public paths or dynamic edit path
-  if (
-    publicPaths.includes(pathname) ||
-    pathname.startsWith("/events/edit/")
-  ) {
+  //  Allow public routes and event details (dynamic)
+  if (publicPaths.includes(pathname) || pathname.startsWith("/events/")) {
     return NextResponse.next();
   }
 
-  if(pathname.startsWith("/events/")){
-    return NextResponse.next();
+  //  If no role (not authenticated), redirect to login
+  if (!role) {
+    return NextResponse.redirect(new URL("/login", request.url));
   }
 
-  // ✅ Allow if user is authenticated
-  if (accessToken) {
-    return NextResponse.next();
+  //  Admin Routes Access
+  if (role === "admin") {
+    const adminAllowed = ["/", "/events", "/contact", "/dashboard"];
+    if (adminAllowed.includes(pathname) || pathname.startsWith("/events/")) {
+      return NextResponse.next();
+    } else {
+      return NextResponse.redirect(new URL("/dashboard", request.url));
+    }
   }
 
-  // 🔒 Redirect to login if not authenticated
-  const loginUrl = new URL("/login", request.url);
-  return NextResponse.redirect(loginUrl);
+  if(role === "organizer"){
+    const organizerAllowed = ["/", "/events", "/contact", "/organizerdashboard"];
+    if (organizerAllowed.includes(pathname) || pathname.startsWith("/events/")) {
+      return NextResponse.next();
+    } else {
+      return NextResponse.redirect(new URL("/dashboard", request.url));
+    }
+  }
+
+  //  Super Admin Routes Access
+  if (role === "super Admin") {
+    if (pathname.startsWith("/superadmindashboard")) {
+      return NextResponse.next();
+    } else {
+      return NextResponse.redirect(new URL("/superadmindashboard", request.url));
+    }
+  }
+
+
+
+  //  Organizer or Attendee accessing restricted routes → redirect to login
+  return NextResponse.redirect(new URL("/login", request.url));
 }
 
+//  Match all routes except static assets & API routes
 export const config = {
-  matcher: ["/((?!_next/|api/|static/|images/|fonts/|favicon.ico|.*\\..*$).*)"],
+  matcher: [
+    "/((?!_next/|api/|static/|images/|fonts/|favicon.ico|.*\\..*$).*)",
+  ],
 };
-

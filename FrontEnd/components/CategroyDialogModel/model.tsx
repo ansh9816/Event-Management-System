@@ -31,7 +31,7 @@ export function CategoryModel({
   loading: Boolean,
   setCategory: () => React.SetStateAction<string>,
   action: string
-  setAction: () =>  React.SetStateAction<string>,
+  setAction: () => React.SetStateAction<string>,
   editcategory: string,
   setEditCategory: () => React.SetStateAction<string>,
   category: string,
@@ -43,7 +43,6 @@ export function CategoryModel({
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
             <DialogTitle>Add Category</DialogTitle>
-
           </DialogHeader>
           <div className="grid gap-4">
             <div className="grid gap-3">
@@ -58,7 +57,6 @@ export function CategoryModel({
                 }}
                 defaultValue="Pedro Duarte" />
             </div>
-
           </div>
           <DialogFooter>
             <DialogClose asChild>
@@ -75,7 +73,6 @@ export function CategoryModel({
                 </div>
               ) : action === "add" ? "Add Category" : "Update Category"}
             </Button>
-
           </DialogFooter>
         </DialogContent>
       </form>

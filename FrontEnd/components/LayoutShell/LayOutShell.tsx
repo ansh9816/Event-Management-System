@@ -10,9 +10,6 @@ import Footer from "@/components/layout/Footer";
 export default function LayoutShell({ children }: { children: React.ReactNode }) {
   const { auth,refreshUser } = useAuth();
 
-    console.log("auth",auth)
-
-
   return (
     <>
       {/* Navbar only if not superadmin */}

@@ -38,7 +38,6 @@ export default function EventCard({ event, onDelete,setFavariteId,setPendingEven
   
    const path = usePathname()
 
-   console.log("path",path)
   const formatDate = (dateString: string) => {
     const date = new Date(dateString)
     return date.toLocaleDateString("en-US", {
@@ -55,7 +54,6 @@ export default function EventCard({ event, onDelete,setFavariteId,setPendingEven
     show: { opacity: 1, y: 0 },
   }
 
-  console.log("auth",auth)
 
 
   return (

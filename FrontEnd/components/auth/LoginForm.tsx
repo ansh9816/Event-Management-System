@@ -34,13 +34,9 @@ const formSchema = z.object({
 
 })
 
-
-
-
 type FormValues = z.infer<typeof formSchema>
 
 export default function LoginForm() {
-  const [isLoading, setIsLoading] = useState(false)
   const { loginformdata, loading } = useAppSelector((state) => state.user)
   const [openotpModel, setopenotpModel] = useState(false)
 
@@ -48,9 +44,7 @@ export default function LoginForm() {
 
 
   const dispatch = useAppDispatch()
-  const router = useRouter()
   const { toast } = useToast()
-  const { refreshUser } = useAuth()
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -65,150 +59,6 @@ export default function LoginForm() {
     dispatch(setloginformdata({ [field]: value }));
   }
 
-
-  // const onSubmit = (data: FormValues) => {
-  //   dispatch(loginUserThunk(data))
-  //     .then((res) => {
-
-  //       if (
-  //         res.type === "user/loginUserThunk/fulfilled" &&
-  //         res.payload?.statuscode === 201
-  //       ) {
-  //         toast({
-  //           title: "Login successful",
-  //           description: "You have been logged in successfully.",
-  //         });
-  //         localStorage.setItem("user", JSON.stringify(res.payload.data));
-  //         const userString = localStorage.getItem("user")
-  //            if(userString){
-  //             const user = JSON.parse(userString)
-  //             switch (user?.role) {
-  //             case  "admin":
-  //               router.push("/dashboard")
-  //               break;
-  //             case "organizer":
-  //               router.push("/dashboard");
-  //               break;
-  //             case "attendee":
-  //               router.push("/dashboard");
-  //               break;
-  //             default:
-  //               toast({
-  //                 title: "Unknown role",
-  //                 description: "This role is not recognized.",
-  //                 variant: "destructive",
-  //               });
-  //           }
-  //            }
-  //         dispatch(resetloginformdata());
-  //       } else {
-  //         // Handle rejected payload here if needed
-  //         toast({
-  //           title: "Error",
-  //           description:
-  //             res.payload ||
-  //             "Something went wrong while creating your account.",
-  //           variant: "destructive",
-  //         });
-  //       }
-  //     })
-  //     .catch((error) => {
-  //       // NOTE: This `.catch()` only catches JS/dispatch-level errors, not rejected thunk
-  //       toast({
-  //         title: "Error",
-  //         description:
-  //           error.message ||
-  //           "Something went wrong while creating your account.",
-  //         variant: "destructive",
-  //       });
-  //     });
-  // }
-
-
-
-  //   const onSubmit = (data: FormValues) => {
-  //   dispatch(loginUserThunk(data))
-  //     .then((res) => {
-  //       if (
-  //         res.type === "user/loginUserThunk/fulfilled" &&
-  //         res.payload?.statuscode === 201
-  //       ) {
-  //         toast({
-  //           title: "Login successful",
-  //           description: "You have been logged in successfully.",
-  //         });
-
-  //         const { user, accessToken } = res.payload.data;
-
-
-  //         localStorage.setItem("accessToken", accessToken);
-
-  //         // ✅ Optional: also store user if needed
-  //         localStorage.setItem("user", JSON.stringify(user));
-
-  //         // ✅ Navigate based on role
-  //         switch (user?.role) {
-  //           case "admin":
-  //           case "organizer":
-  //           case "attendee":
-  //             router.push("/dashboard");
-  //             break;
-  //           default:
-  //             toast({
-  //               title: "Unknown role",
-  //               description: "This role is not recognized.",
-  //               variant: "destructive",
-  //             });
-  //         }
-
-  //         dispatch(resetloginformdata());
-  //       } else {
-  //         toast({
-  //           title: "Login Failed",
-  //           description:
-  //             res.payload?.message ||
-  //             "Something went wrong while logging in.",
-  //           variant: "destructive",
-  //         });
-  //       }
-  //     })
-  //     .catch((error) => {
-  //       toast({
-  //         title: "Error",
-  //         description:
-  //           error.message || "Something went wrong during login.",
-  //         variant: "destructive",
-  //       });
-  //     });
-  // };
-
-
-
-  //  await refreshUser()
-  //       const { user, accessToken } = res.data;
-
-  //       console.log(user, accessToken);
-
-  //       // ✅ Store token and user
-  //       localStorage.setItem("accessToken", accessToken);
-  //       localStorage.setItem("user", JSON.stringify(user));
-
-  //       // ✅ Navigate based on role
-  //       switch (user?.role) {
-  //         case "admin":
-  //         case "organizer":
-  //         case "attendee":
-  //           router.push("/dashboard");
-  //           break;
-  //         default:
-  //           toast({
-  //             title: "Unknown role",
-  //             description: "This role is not recognized.",
-  //             variant: "destructive",
-  //           });
-  //       }
-
-  //       dispatch(resetloginformdata());
 
   const HandleCloseOtpModel = () => {
     setopenotpModel(false)
@@ -245,8 +95,6 @@ export default function LoginForm() {
       });
     }
   };
-
-
 
 
   return (

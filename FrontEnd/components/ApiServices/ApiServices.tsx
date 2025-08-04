@@ -2,8 +2,8 @@
 import { get } from "http";
 import api from "../axiosIntance/axiosinstance";
 
+
 export const getData = async (url: string) => {
-   console.log("url", url);
    try {
       const response = await api.get(url)
       return response?.data

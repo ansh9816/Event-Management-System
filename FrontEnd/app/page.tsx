@@ -16,45 +16,45 @@ export default function Home() {
   const [events, setEvents] = useState<Event[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const { auth } = useAuth()
-  const organizationId = auth?.role == "attendee" ? auth?.createdBy : auth?._id
+  const organizationId = auth?.role == "admin" ? auth?._id : auth?.createdBy
 
   const dispatch = useAppDispatch();
   const { allevents, loading } = useAppSelector((state) => state.createEvents);
 
 
   useEffect(() => {
-    dispatch(getAllEventsThunk(organizationId));
+    if (auth) {
+      dispatch(getAllEventsThunk(organizationId));
+    } else {
+      const getAllEventsWithoutAuth = async () => {
+        const apiURL = "http://localhost:4000/api/v1/event/get-allevents-without-auth"
+        setIsLoading(true)
+        try {
+          const response = await axios.get(apiURL);
+          console.log("response", response?.status)
+          if (response?.status == 201) {
+            setEvents(response?.data?.data);
+            setIsLoading(false)
+          }
+        } catch (error) {
+          setIsLoading(false)
+          console.error("Failed to fetch events:", error);
+        }
+      };
+      getAllEventsWithoutAuth();
+    }
   }, [auth])
 
-  useEffect(() => {
-    const getAllEventsWithoutAuth = async () => {
-      const apiURL = "http://localhost:4000/api/v1/event/get-allevents-without-auth"
-      setIsLoading(true)
-      try {
-        const response = await axios.get(apiURL);
-        console.log("response", response?.status)
-        if (response?.status == 201) {
-          setEvents(response?.data?.data);
-          setIsLoading(false)
-        }
-      } catch (error) {
-        setIsLoading(false)
-        console.error("Failed to fetch events:", error);
-      }
-    };
-
-    getAllEventsWithoutAuth();
-  }, [auth]);
-
-   const evetsdata = auth ? allevents : events
+  
+  const evetsdata = auth ? allevents : events
 
   return (
     <div className="flex flex-col gap-0 pb-16">
       <HeroSectionPage />
-      <FeaturedEventsPreview  evetsdata={evetsdata} isLoading={isLoading}/>
-      <CategorySection  evetsdata={evetsdata} isLoading={isLoading} />
+      <FeaturedEventsPreview evetsdata={evetsdata} isLoading={isLoading} />
+      <CategorySection evetsdata={evetsdata} isLoading={isLoading} />
       <StatsSection />
-      <FeaturedEvents  evetsdata={evetsdata} isLoading={isLoading} />
+      <FeaturedEvents evetsdata={evetsdata} isLoading={isLoading} />
       <TestimonialSection />
       <CTASection />
     </div>
