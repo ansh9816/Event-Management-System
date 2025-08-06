@@ -17,24 +17,21 @@ export const registerUser = asynchandler(async (req, res) => {
       password,
       role,
       organization,
-      subscriptionType,
-      price,
+     
       phone,
       address,
+      membershipType,
+      enquiryId,
+      organizaionId
     } = req.body;
 
-    console.log("req.body", req.body);
-
-    if (!name || !email || !password || !role || !phone || !address) {
+    if (!name || !email || !password || !role || !phone || !address || !membershipType) {
       throw new ApiError(400, "All fields are required");
     }
-
-    const organizationId = req.user._id;
-    console.log("organizationId", organizationId);
-
+      
     if (
-      (role === "admin" || role === "super Admin") &&
-      (!organization || !subscriptionType || !price)
+      (role === "admin") &&
+      (!organization)
     ) {
       throw new ApiError(
         400,
@@ -49,33 +46,6 @@ export const registerUser = asynchandler(async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const now = new Date();
-    let expiryDate = null;
-    let dayremaining = 0;
-    let monthName = now.toLocaleString("default", { month: "long" });
-    let amount = price;
-
-    // Subscription handling
-    if (role === "admin" || role === "super Admin") {
-      if (subscriptionType === "Monthly") {
-        expiryDate = new Date(now);
-        expiryDate.setMonth(expiryDate.getMonth() + 1); // add 1 month
-        amount;
-      } else if (subscriptionType === "Yearly") {
-        expiryDate = new Date(now);
-        expiryDate.setFullYear(expiryDate.getFullYear() + 1); // add 1 year
-        amount;
-      } else if (subscriptionType === "demo") {
-        expiryDate = new Date(now);
-        expiryDate.setDate(expiryDate.getDate() + 7); // 7-day demo
-        amount;
-      }
-
-      // Calculate day remaining
-      const diffInMs = expiryDate - now;
-      dayremaining = Math.ceil(diffInMs / (1000 * 60 * 60 * 24));
-    }
-
     const userData = {
       name,
       email,
@@ -83,18 +53,13 @@ export const registerUser = asynchandler(async (req, res) => {
       role,
       phone,
       address,
-      createdBy: organizationId,
+      membershipType,
+      enquiryId,
+      createdBy:organizaionId
     };
 
-    if (role === "admin" || role === "super Admin") {
-      userData.role = role;
+    if (role === "admin") {
       userData.organization = organization;
-      userData.subscriptionType = subscriptionType;
-      userData.status = "Active";
-      userData.expiryDate = expiryDate;
-      userData.dayremaining = dayremaining;
-      userData.monthName = monthName;
-      userData.price = amount;
     }
 
     const newUser = await User.create(userData);

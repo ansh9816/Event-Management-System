@@ -1,5 +1,5 @@
-import { Schema } from "mongoose";
-const EnquirySchema = new Schema({
+import mongoose   from "mongoose";
+const EnquirySchema = new mongoose.Schema({
   name: {
     type: String,
     required: true,
@@ -22,6 +22,15 @@ const EnquirySchema = new Schema({
     type: String,
     required: true,
   },
+  status: {
+    type: String,
+    enum: ["pending", "accepted", "rejected"],
+    default: "pending",
+  },
+  updatedBy:{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+  }
 });
 
 export const Enquiry = mongoose.model("Enquiry", EnquirySchema);

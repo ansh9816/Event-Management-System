@@ -1,6 +1,6 @@
 
 "use client"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import {
   Users,
   Calendar,
@@ -34,6 +34,7 @@ import AdmindashboardHome from "@/components/Admindashboard/homedashboard"
 import EventManagement from "@/components/Admindashboard/eventmanagement"
 import RevenueDashboard from "@/components/Admindashboard/revenueanalytics"
 import { useAuth } from "@/lib/auth/auth-provider"
+import { getAllEnquiry } from "@/components/ApiServices/ApiServices"
 import {
   Sidebar,
   SidebarContent,
@@ -48,14 +49,19 @@ import {
   SidebarInset,
 } from "@/components/ui/sidebar"
 import CategoriesTable from "@/components/dashboard/CategoriesTable"
+import EnquiryTable from "@/components/Admindashboard/EnquirySection"
 
 const sidebarItems = [
   { title: "Dashboard", icon: BarChart3, id: "dashboard" },
   { title: "Events Management", icon: Calendar, id: "events" },
   { title: "Users Management", icon: Users, id: "users" },
   { title: "Revenue Analytics", icon: DollarSign, id: "revenue" },
-  // { title: "Notifications", icon: Bell, id: "notifications" },
+ 
   { title: "Categoryes", icon: Bell, id: "Categoryes" },
+  { title: "Enquiry Management", icon: Bell, id: "Enquiry Management" },
+
+
+   
 ]
 
 
@@ -100,6 +106,11 @@ function AdminDashboard() {
       )
   }
 
+
+  useEffect(()=>{
+    getAllEnquiry()
+  },[auth])
+
   const renderContent = () => {
     switch (activeTab) {
       case "dashboard":
@@ -112,86 +123,9 @@ function AdminDashboard() {
         return <RevenueDashboard />
       case "Categoryes":
         return <CategoriesTable />
-      case "notifications":
-        return (
-          <div className="space-y-6">
-            <div className="flex justify-between items-center">
-              <h2 className="text-2xl font-bold text-gray-900">Platform Notifications</h2>
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button className="bg-blue-500 hover:bg-blue-600">
-                    <Plus className="h-4 w-4 mr-2" />
-                    Send Notification
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Send Platform-wide Notification</DialogTitle>
-                    <DialogDescription>Send a notification to all users or specific groups</DialogDescription>
-                  </DialogHeader>
-                  <div className="space-y-4">
-                    <div>
-                      <Label htmlFor="title">Title</Label>
-                      <Input id="title" placeholder="Notification title" />
-                    </div>
-                    <div>
-                      <Label htmlFor="message">Message</Label>
-                      <Textarea id="message" placeholder="Notification message" />
-                    </div>
-                    <div>
-                      <Label htmlFor="audience">Audience</Label>
-                      <Select>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select audience" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">All Users</SelectItem>
-                          <SelectItem value="organizers">Organizers Only</SelectItem>
-                          <SelectItem value="attendees">Attendees Only</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <Switch id="urgent" />
-                      <Label htmlFor="urgent">Mark as urgent</Label>
-                    </div>
-                    <Button className="w-full bg-blue-500 hover:bg-blue-600">
-                      <Send className="h-4 w-4 mr-2" />
-                      Send Notification
-                    </Button>
-                  </div>
-                </DialogContent>
-              </Dialog>
-            </div>
-
-            <div className="grid gap-4">
-              <Card className="border-l-4 border-l-green-500">
-                <CardContent className="p-4">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h3 className="font-semibold text-gray-900">System Maintenance Completed</h3>
-                      <p className="text-sm text-gray-600">All systems are now operational</p>
-                      <p className="text-xs text-gray-500">Sent 2 hours ago • All Users</p>
-                    </div>
-                    <Badge className="bg-green-100 text-green-800">Sent</Badge>
-                  </div>
-                </CardContent>
-              </Card>
-              <Card className="border-l-4 border-l-blue-500">
-                <CardContent className="p-4">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h3 className="font-semibold text-gray-900">New Feature Release</h3>
-                      <p className="text-sm text-gray-600">Enhanced event analytics now available</p>
-                      <p className="text-xs text-gray-500">Sent 1 day ago • Organizers</p>
-                    </div>
-                    <Badge className="bg-blue-100 text-blue-800">Sent</Badge>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-        )
+      case "Enquiry Management":
+        return <EnquiryTable />
+      
     }
   }
 
@@ -229,12 +163,12 @@ function AdminDashboard() {
           <SidebarTrigger className="-ml-1" />
           <div className="flex items-center justify-between w-full">
             <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
-            
           </div>
         </header>
-
-        <main className="flex-1 p-6 bg-gray-50 overflow-auto">{renderContent()}</main>
+        <span className="flex-1 p-6 bg-gray-50 overflow-auto">{renderContent()}</span>
       </SidebarInset>
+
+      
     </SidebarProvider>
   )
 }

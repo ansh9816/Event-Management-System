@@ -306,11 +306,13 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { ChevronRight, X } from "lucide-react"
+import { ChevronRight, Loader2, X } from "lucide-react"
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion"
 import { useAuth } from "@/lib/auth/auth-provider"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
+import axios from "axios"
+import { useToast } from "../ui/use-toast"
 
 const carouselImages = [
   {
@@ -337,13 +339,16 @@ export default function HeroSection() {
   const [hydrated, setHydrated] = useState(false)
   const [currentSlide, setCurrentSlide] = useState(0)
   const [isTransitioning, setIsTransitioning] = useState(false)
+  const[loading, setLoading] = useState(false)
   const [showPopup, setShowPopup] = useState(false)
   const [formData, setFormData] = useState({
-    fullName: "",
+    name: "",
     email: "",
-    phoneNo: "",
+    phone: "",
     address: "",
   })
+
+  const {toast} = useToast()
   const { auth } = useAuth()
   const containerRef = useRef(null)
   const { scrollYProgress } = useScroll({
@@ -400,6 +405,31 @@ export default function HeroSection() {
     }
   }
 
+
+  const createEnquire =async (e: React.FormEvent)=>{
+     e.preventDefault()
+        try {
+           setLoading(true)
+            const response = await axios.post("http://localhost:4000/api/v1/enquiry/create-enquire", formData)
+              console.log("response",response)
+                   if(response.status == 200){
+                    setLoading(false)
+                    toast({
+                      title: 'Enquiry created successfully',
+                      description: "We will get back to you soon",
+                      duration: 9000,
+                    })
+                   }
+        } catch (error) {
+            setLoading(false)
+            toast({
+              title: 'Error',
+              description: response?.data?.message || "Failed to create enquiry. Please try again",
+              variant: 'destructive',
+            })
+        }
+  } 
+
   // Handle form input changes
   const handleInputChange = (field: string, value: string) => {
     setFormData((prev) => ({
@@ -408,13 +438,9 @@ export default function HeroSection() {
     }))
   }
 
+    console.log("formData",formData)
   // Handle form submission
-  const handleFormSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    console.log("Form submitted:", formData)
-    // Add your form submission logic here
-    setShowPopup(false)
-  }
+ 
 
   const canCreateEvent = auth && (auth?.role === "admin" || auth?.role === "organizer")
 
@@ -571,7 +597,7 @@ export default function HeroSection() {
             </button>
 
             {/* Form */}
-            <form onSubmit={handleFormSubmit} className="space-y-4">
+            <form onSubmit={createEnquire} className="space-y-4">
               <div className="text-center mb-4">
                 <h3 className="text-xl font-bold text-white mb-1">Host Your Event</h3>
                 <p className="text-sm text-gray-300">Get started with your event planning</p>
@@ -583,10 +609,10 @@ export default function HeroSection() {
                     Full Name
                   </Label>
                   <Input
-                    id="fullName"
+                    id="name"
                     type="text"
-                    value={formData.fullName}
-                    onChange={(e) => handleInputChange("fullName", e.target.value)}
+                    value={formData.name}
+                    onChange={(e) => handleInputChange("name",e.target.value)}
                     className="mt-1 bg-white/10 border-white/20 text-white placeholder:text-gray-400 focus:border-primary focus:ring-primary"
                     placeholder="Enter your full name"
                     required
@@ -600,6 +626,7 @@ export default function HeroSection() {
                   <Input
                     id="email"
                     type="email"
+                   
                     value={formData.email}
                     onChange={(e) => handleInputChange("email", e.target.value)}
                     className="mt-1 bg-white/10 border-white/20 text-white placeholder:text-gray-400 focus:border-primary focus:ring-primary"
@@ -615,8 +642,9 @@ export default function HeroSection() {
                   <Input
                     id="phoneNo"
                     type="tel"
-                    value={formData.phoneNo}
-                    onChange={(e) => handleInputChange("phoneNo", e.target.value)}
+                 
+                    value={formData.phone}
+                    onChange={(e) => handleInputChange("phone", e.target.value)}
                     className="mt-1 bg-white/10 border-white/20 text-white placeholder:text-gray-400 focus:border-primary focus:ring-primary"
                     placeholder="Enter your phone number"
                     required
@@ -630,6 +658,7 @@ export default function HeroSection() {
                   <Input
                     id="address"
                     type="text"
+                  
                     value={formData.address}
                     onChange={(e) => handleInputChange("address", e.target.value)}
                     className="mt-1 bg-white/10 border-white/20 text-white placeholder:text-gray-400 focus:border-primary focus:ring-primary"
@@ -643,7 +672,14 @@ export default function HeroSection() {
                 type="submit"
                 className="w-full bg-primary hover:bg-primary/90 text-white font-medium py-2 rounded-lg transition-colors"
               >
-                Submit Request
+                 <div className="flex justify-center gap-2">
+                   {
+                     loading ?  <span>
+                      <Loader2 className="animate-spin h-4 w-4" />
+                      <span>Loading...</span> 
+                     </span>: "Submit"
+                   }
+                 </div>
               </Button>
             </form>
           </motion.div>

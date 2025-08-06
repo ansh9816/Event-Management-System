@@ -486,5 +486,29 @@ export const getAllCategory = async () => {
    }
 
 
+   // ==============Enquiry Section ====================
+
+   export const getAllEnquiry = async() => {
+      try {
+         const response = await getData(`/enquiry/get-all-enquiry`)
+         return response
+      } catch (error) {
+         throw error
+      }
+   }
+
+   export const updateEnquiryStatus = async(formData: any) => {
+      try {
+         const response = await putData("/enquiry/update-enquiry-status", formData,)
+         return response
+      } catch (error) {
+         throw error
+      }
+   }
+
+
+  
+
+
 
 

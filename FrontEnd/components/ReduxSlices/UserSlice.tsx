@@ -78,9 +78,6 @@ export const getAllUsersThunk = createAsyncThunk(
   }
 )
 
-
-
-
 const InitialsState = {
       users:[],
       allUsers:[],
@@ -93,12 +90,11 @@ const InitialsState = {
         password:"",
         role:"",
         organization:"",
-        subscriptionType:"",
-        price:0,
-        Monthly:"",
-        Yearly:"",
         phone:9027130674,
-        address:""
+        address:"",
+        membershipType:"",
+        enquiryId:"",
+        organizationId:""
       },
       loginformdata:{
         email:"",

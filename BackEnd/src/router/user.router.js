@@ -3,7 +3,7 @@ import { registerUser,loginUser,logoutUser, getprofile, getAllOrganizer,getAllUs
 import { isAuth } from "../middleware/Auth.middleware.js"
 const router = Router()
 
-router.post("/register",isAuth,registerUser)
+router.post("/register",registerUser)
 router.post("/login",loginUser)
 router.get("/logout",logoutUser)
 router.get('/getprofile',isAuth,getprofile)
