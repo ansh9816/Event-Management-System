@@ -7,7 +7,7 @@ import {getAllCategory,createCategory,updateCategory,deleteCategory} from "../Ap
      async (formData: any, { rejectWithValue }) => {
        try {
          const response = await createCategory(formData);
-         return response // ✅ If using Axios, return response.data instead of response
+         return response 
        } catch (error: any) {
          // ✅ Proper error structure for known error formats
          const message =
@@ -19,10 +19,10 @@ import {getAllCategory,createCategory,updateCategory,deleteCategory} from "../Ap
 
    export const getAllCategoryThunk = createAsyncThunk(
      'category/getAllCategoryThunk',
-     async (_, { rejectWithValue }) => {
+     async (id, { rejectWithValue }) => {
        try {
-         const response = await getAllCategory();
-         return response // ✅ If using Axios, return response.data instead of response
+         const response = await getAllCategory(id);
+         return response 
        } catch (error: any) {
          // ✅ Proper error structure for known error formats
          const message =
@@ -37,9 +37,9 @@ import {getAllCategory,createCategory,updateCategory,deleteCategory} from "../Ap
      async (formData: any, { rejectWithValue }) => {
        try {
          const response = await updateCategory(formData);
-         return response // ✅ If using Axios, return response.data instead of response
+         return response  
        } catch (error: any) {
-         // ✅ Proper error structure for known error formats
+         //  Proper error structure for known error formats
          const message =
            error.response?.data?.message || error.message || 'Something went wrong';
          return rejectWithValue(message);
@@ -52,7 +52,7 @@ import {getAllCategory,createCategory,updateCategory,deleteCategory} from "../Ap
      async (id: any, { rejectWithValue }) => {
        try {
          const response = await deleteCategory(id);
-         return response // ✅ If using Axios, return response.data instead of response
+         return response  
        } catch (error: any) {
          // ✅ Proper error structure for known error formats
          const message =

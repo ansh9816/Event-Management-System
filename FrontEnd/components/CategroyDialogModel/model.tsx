@@ -50,12 +50,13 @@ export function CategoryModel({
               <Input
                 id="name"
                 name="name"
+                defaultValue="Pedro Duarte" 
                 type="text"
                 value={action == "add" ? category : editcategory}
                 onChange={(e) => {
                   action == "add" ? setCategory(e.target.value) : setEditCategory(e.target.value)
                 }}
-                defaultValue="Pedro Duarte" />
+                 />
             </div>
           </div>
           <DialogFooter>

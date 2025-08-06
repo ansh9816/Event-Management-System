@@ -42,24 +42,20 @@ const OtpModel = ({ openotpModel, HandleCloseOtpModel }: { openotpModel: boolean
                     title: "Login Successful",
                     description: result?.message || "Welcome to Super Admin Dashboard",
                 })
-
                 HandleCloseOtpModel()
                 localStorage.removeItem("user")
                 localStorage.setItem("user", JSON.stringify(result?.data));
                 await refreshUser()
              console.log("result",result?.data?.user?.role)
                 switch (result?.data?.user?.role) {
-                    case "super Admin":
-                        router.push("/superadmindashboard")
-                        break;
                     case "admin":
                         router.push("/dashboard")
                         break;
                     case "organizer":
-                        router.push("/organizerdashboard")
+                        router.push("/outer/dashboard")
                         break;
                     case "attendee":
-                        router.push("/dashboard")
+                        router.push("/")
                         break;
                     default:
                         toast({

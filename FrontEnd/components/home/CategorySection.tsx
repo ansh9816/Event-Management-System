@@ -6,6 +6,8 @@ import { motion } from "framer-motion"
  
 export default function CategorySection({evetsdata, isLoading}:{evetsdata:Event[],isLoading:boolean}) {
  
+
+   console.log("evetsdata",evetsdata)
   const container = {
     hidden: { opacity: 0 },
     show: {
@@ -53,8 +55,8 @@ export default function CategorySection({evetsdata, isLoading}:{evetsdata:Event[
             className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6"
           >
             {evetsdata?.slice(0,5)?.map((category) => (
-              <motion.div key={category._id} variants={item}>
-                <Link href={`/events/${category._id}`} className="block">
+              <motion.div key={category?._id} variants={item}>
+                <Link href={`/events/${category?._id}`} className="block">
                   <div className="relative h-40 rounded-lg overflow-hidden group">
                     <Image
                       src={category?.image || "/placeholder.svg"}

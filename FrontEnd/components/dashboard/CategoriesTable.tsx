@@ -45,7 +45,9 @@ export default function CategoriesTable() {
 
 
   useEffect(() => {
-    dispatch(getAllCategoryThunk())
+     if(auth?._id){
+      dispatch(getAllCategoryThunk(auth?._id))
+     }
   }, [dispatch, auth]);
 
 
@@ -63,7 +65,7 @@ export default function CategoriesTable() {
             description: "Your category has been successfully created.",
           })
         }
-        dispatch(getAllCategoryThunk());
+        dispatch(getAllCategoryThunk(auth?._id));
         setOpen(false);
       })
       setCategory("");

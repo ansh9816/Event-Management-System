@@ -12,26 +12,34 @@ import { useState, useEffect } from "react"
 import { useAppDispatch, useAppSelector } from "@/lib/store"
 import { getAllEventsThunk } from "@/components/ReduxSlices/CreateEventSlice"
 import axios from "axios"
+
+
 export default function Home() {
   const [events, setEvents] = useState<Event[]>([])
-  const [isLoading, setIsLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(false)
   const { auth } = useAuth()
-  const organizationId = auth?.role == "admin" ? auth?._id : auth?.createdBy
+  const organizationId = auth?.role == "attendee" 
+                         ? ""
+                         :auth?._id
 
   const dispatch = useAppDispatch();
   const { allevents, loading } = useAppSelector((state) => state.createEvents);
-
-
+  
   useEffect(() => {
     if (auth) {
-      dispatch(getAllEventsThunk(organizationId));
+      setIsLoading(true)
+      dispatch(getAllEventsThunk(organizationId)).then((res) => {
+        if (res?.payload?.statuscode == 201) {
+          setIsLoading(false)
+        }
+      })
     } else {
       const getAllEventsWithoutAuth = async () => {
         const apiURL = "http://localhost:4000/api/v1/event/get-allevents-without-auth"
         setIsLoading(true)
         try {
           const response = await axios.get(apiURL);
-          console.log("response", response?.status)
+
           if (response?.status == 201) {
             setEvents(response?.data?.data);
             setIsLoading(false)
@@ -45,7 +53,7 @@ export default function Home() {
     }
   }, [auth])
 
-  
+
   const evetsdata = auth ? allevents : events
 
   return (

@@ -133,87 +133,58 @@ export default function Navbar() {
             </motion.span>
           </Link>
 
-          {/* Desktop Navigation */}
-          {/* <nav className="hidden md:flex items-center space-x-8">
-            {["Home", "Events", "Contact", auth ? "Dashboard" : null, auth?.role == "attendee" ? "Favorites" : null]
-              .filter(Boolean)
-              .map((item, i) => {
-                const path = item === "Home"
-                  ? "/"
-                  : `${auth?.role === "admin"
-                    ? "/dashboard"
-                    : auth?.role === "organizer"
-                      ? "/organizerdashboard"
-                      : "/attendeedashboard"
-                  }`;
-
-                return (
-                  item && (
-                    <motion.div key={item} custom={i} variants={menuItemVariants}>
-                      <Link
-                        href={path}
-                        className={cn(
-                          "text-foreground transition-colors relative group",
-                          isActive(path) ? "text-primary font-medium" : "hover:text-primary",
-                          pathname === "/" && !isScrolled ? "text-white hover:text-white" : "",
-                        )}
-                      >
-                        {item}
-                        <span
-                          className={cn(
-                            "absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full",
-                            isActive(path) ? "w-full" : "",
-                          )}
-                        ></span>
-                      </Link>
-                    </motion.div>
-                  )
-                )
-              })}
-          </nav> */}
+         
 
 
-          <nav className="hidden md:flex items-center space-x-8">
-            {[
-              { label: "Home", path: "/" },
-              { label: "Events", path: "/events" },
-              { label: "Contact", path: "/contact" },
-              auth ? {
-                label: "Dashboard",
-                path: auth?.role === "admin"
-                  ? "/dashboard"
-                  : auth?.role === "organizer"
-                    ? "/organizerdashboard"
-                    : "/attendeedashboard"
-              } : null,
-              auth?.role === "attendee" ? { label: "Favorites", path: "/favorites" } : null,
-            ]
-              .filter(Boolean)
-              .map((item, i) => {
-                const isLinkActive = pathname === item.path;
+         <nav className="hidden md:flex items-center space-x-8">
+  {[
+    { label: "Home", path: "/" },
+    { label: "Events", path: "/events" },
+    { label: "Contact", path: "/contact" },
+    // ✅ Show dashboard only for admin/organizer roles
+    auth && auth.role !== "attendee"
+      ? {
+          label: "Dashboard",
+          path:
+            auth?.role === "admin"
+              ? "/dashboard"
+              : auth?.role === "organizer" && auth?.membershipType == "outer"
+              ? "/outer/dashboard"
+              : auth?.role === "organizer" && auth?.membershipType == "inner"
+              ? "/inner/dashboard"
+              : null,
+        }
+      : null,
+    //  Show favorites only for attendee role
+    auth?.role === "attendee" ? { label: "Favorites", path: "/favorites" } : null,
+  ]
+    .filter(Boolean)
+    .map((item, i) => {
+      const isLinkActive = pathname === item.path;
 
-                return (
-                  <motion.div key={item.label} custom={i} variants={menuItemVariants}>
-                    <Link
-                      href={item.path}
-                      className={cn(
-                        "text-foreground transition-colors relative group",
-                        isLinkActive ? "text-primary font-medium" : "hover:text-primary",
-                        pathname === "/" && !isScrolled ? "text-white hover:text-white" : "",
-                      )}
-                    >
-                      {item.label}
-                      <span
-                        className={cn(
-                          "absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full",
-                          isLinkActive ? "w-full" : "",
-                        )}
-                      ></span>
-                    </Link>
-                  </motion.div>
-                )
-              })}
-          </nav>
+      return (
+        <motion.div key={item.label} custom={i} variants={menuItemVariants}>
+          <Link
+            href={item.path}
+            className={cn(
+              "text-foreground transition-colors relative group",
+              isLinkActive ? "text-primary font-medium" : "hover:text-primary",
+              pathname === "/" && !isScrolled ? "text-white hover:text-white" : "",
+            )}
+          >
+            {item.label}
+            <span
+              className={cn(
+                "absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full",
+                isLinkActive ? "w-full" : "",
+              )}
+            ></span>
+          </Link>
+        </motion.div>
+      );
+    })}
+</nav>
+
 
 
           <div className="hidden md:flex items-center space-x-4">

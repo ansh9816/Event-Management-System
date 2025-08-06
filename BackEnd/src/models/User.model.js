@@ -71,7 +71,6 @@ const UserSchema = new Schema(
     membershipType: {
       type: String,
       enum: ["inner", "outer"],
-      required: true,
     },
 
     otp: {
@@ -89,9 +88,6 @@ const UserSchema = new Schema(
     createdBy: {
       type: Schema.Types.ObjectId,
       ref: "User",
-      required: function () {
-        return this.role === "organizer" || this.role === "attendee";
-      },
     },
   },
   { timestamps: true }

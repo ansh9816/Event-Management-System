@@ -1,6 +1,5 @@
  
 "use client"
-
 import { useState, useEffect } from "react"
 import {
   AlertTriangle,
@@ -170,10 +169,6 @@ function EventManagement() {
     <div className="space-y-6 p-6 bg-gray-50 min-h-screen">
       {/* header */}
       <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Event Management</h1>
-          <p className="text-gray-600 mt-1">Manage and monitor all events</p>
-        </div>
         <Button onClick={() => router.push("/events/create")} className="bg-blue-600 hover:bg-blue-700">
           <Plus className="mr-2 h-4 w-4" />
           Create Event

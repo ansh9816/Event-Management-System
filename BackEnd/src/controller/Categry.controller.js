@@ -51,20 +51,22 @@ export const deleteCategory = asynchandler(async(req,res)=>{
          if(!categoryId){
             throw new ApiError(400,"categoryId is required")
         }
-    
+
         const category = await Category.findByIdAndDelete(categoryId);
         if(!category){
             throw new ApiError(400,"Category not found")
         }
-        return res.status(201).json(new ApiResponse(true,category,"Category deleted successfully"))
+        return res.status(201).json(new ApiResponse(201,category,"Category deleted successfully"))
     } catch (error) {
-        throw new ApiError(error.message,400)
+        throw new ApiError(201,error.message)
     }
 })
 
 export const getAllCategory = asynchandler(async(req,res)=>{
+     const {organizationId} = req.query
+     const checkorganizationId = organizationId ? {createdBy:organizationId} : {}
     try {
-        const category = await Category.find();
+        const category = await Category.find(checkorganizationId);
         if(!category){
             throw new ApiError(400,"Category not found")
         }

@@ -10,6 +10,16 @@ import { AddTofaverate } from "@/components/ApiServices/ApiServices"
 import { useToast } from "@/components/ui/use-toast"
 import { useAuth, } from "@/lib/auth/auth-provider"
 
+interface Event {
+  _id: string
+  title: string
+  description: string
+  image: string
+  date: string
+  location: string
+  category: string
+}
+
 export default function EventsPage() {
 
   const [categoryName, setCategoryName] = useState("All Events")
@@ -87,16 +97,19 @@ useEffect(() => {
 }, [favariteId]);
 
 
+  console.log("auth",auth)
+   const organizationId = auth?.role == "attendee" 
+                          ? ""
+                          :auth?._id
 
-  useEffect(() => {
-    if (categoryName) {
-      setLoading(true)
-      filterEvents(categoryName).then((res) => {
-        setFilterdata(res?.data)
-        setLoading(false)
-      })
-    }
-  }, [categoryName])
+ useEffect(() => {
+  if (!categoryName) return;
+  setLoading(true);
+  filterEvents(organizationId || "", categoryName).then((res) => {
+    setFilterdata(res?.data);
+    setLoading(false);
+  });
+}, [categoryName, auth]);
 
 
   const filteredEvents =

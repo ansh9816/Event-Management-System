@@ -5,15 +5,21 @@ import { Button } from "@/components/ui/button"
  import { getAllCategoryThunk } from "../ReduxSlices/CategorySlice"
  import { useAppDispatch,useAppSelector } from "@/lib/store"
  import { useEffect,useState } from "react"
+ import { useAuth } from "@/lib/auth/auth-provider"
 
 
 export default function EventsHeader({setCategoryName,setSearchTerm,searchTerm}:{setCategoryName:any,setSearchTerm:any,searchTerm:any}) {
 
- 
+  const {auth} = useAuth()
   const dispatch = useAppDispatch()
   const {allcategory} = useAppSelector((state) => state.category)
+
+  let  organizationId = auth?._id ? auth?._id : "";
+  
   useEffect(() => {
-    dispatch(getAllCategoryThunk())
+    if(auth?._id){
+      dispatch(getAllCategoryThunk(organizationId))
+    }
   }, [dispatch])
 
 

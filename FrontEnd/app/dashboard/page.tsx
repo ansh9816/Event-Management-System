@@ -14,22 +14,9 @@ import {
   Phone
 } from "lucide-react"
 import { Card, CardContent,CardHeader,CardTitle,CardDescription } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
-import { Textarea } from "@/components/ui/textarea"
-import { Switch } from "@/components/ui/switch"
-import { Label } from "@/components/ui/label"
-import UserManagement from "@/components/Admindashboard/UserManagement"
+ 
+ 
+ import UserManagement from "@/components/Admindashboard/UserManagement"
 import AdmindashboardHome from "@/components/Admindashboard/homedashboard"
 import EventManagement from "@/components/Admindashboard/eventmanagement"
 import RevenueDashboard from "@/components/Admindashboard/revenueanalytics"
@@ -50,6 +37,7 @@ import {
 } from "@/components/ui/sidebar"
 import CategoriesTable from "@/components/dashboard/CategoriesTable"
 import EnquiryTable from "@/components/Admindashboard/EnquirySection"
+ 
 
 const sidebarItems = [
   { title: "Dashboard", icon: BarChart3, id: "dashboard" },
@@ -128,7 +116,6 @@ function AdminDashboard() {
       
     }
   }
-
 
   return (
     <SidebarProvider className="mt-[50px]">

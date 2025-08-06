@@ -33,7 +33,7 @@ const PaymentModal = ({ eventdata, setPaymentData, handleRegisterEvent }: Paymen
   const { toast } = useToast()
   const [orderformData, setOrderFormData] = useState({})
   const [getOrderData, setGetOrderData] = useState({})
-
+ 
   // Initialize order form data
   useEffect(() => {
     if (eventdata && auth) {
@@ -44,10 +44,11 @@ const PaymentModal = ({ eventdata, setPaymentData, handleRegisterEvent }: Paymen
         organizationId: auth?.createdBy || eventdata?.organizationId || "",
         eventId: eventdata?._id || "",
         role: auth?.role || "",
-        userId: auth?.id || auth?._id || "",
+        userId:  auth?._id || "",
       })
     }
   }, [auth, eventdata])
+
 
   // Control dialog visibility
   useEffect(() => {

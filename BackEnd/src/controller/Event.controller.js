@@ -15,7 +15,7 @@ export const createEvent = asynchandler(async (req, res) => {
       location,
       Category,
       Price,
-      organizationId
+      organizationId,
     } = req.body;
     if (
       !Event_title ||
@@ -24,13 +24,13 @@ export const createEvent = asynchandler(async (req, res) => {
       !Time ||
       !location ||
       !Category ||
-      !Price 
+      !Price
     ) {
       throw new ApiError(400, "All fields are required");
     }
 
-    if(!organizationId){
-      throw new ApiError(400,"OrganizationId is required")
+    if (!organizationId) {
+      throw new ApiError(400, "OrganizationId is required");
     }
     if (!req.file || !req.file.path) {
       throw new ApiError(400, "Image not found");
@@ -42,7 +42,7 @@ export const createEvent = asynchandler(async (req, res) => {
       throw new ApiError(400, "Image not uploaded");
     }
 
-    const event = await Event.create({
+    const createevent = {
       Event_title,
       Description,
       Date: eventdate,
@@ -51,8 +51,14 @@ export const createEvent = asynchandler(async (req, res) => {
       Category,
       Price,
       image: fileUrl.secure_url,
-      createdBy: organizationId
-    });
+      createdBy: organizationId,
+    };
+
+    if (req.user.role === "organizer" && req.user.membershipType === "outer") {
+      createevent.organizer = req.user._id;
+    }
+
+    const event = await Event.create(createevent);
     return res
       .status(201)
       .json(new ApiResponse(true, event, "Event created successfully"));
@@ -60,9 +66,6 @@ export const createEvent = asynchandler(async (req, res) => {
     throw new ApiError(400, error.message);
   }
 });
-
-
-
 
 export const updateEvents = asynchandler(async (req, res) => {
   try {
@@ -75,16 +78,14 @@ export const updateEvents = asynchandler(async (req, res) => {
       Category,
       Price,
       Organizer,
-      
     } = req.body || {};
 
-       const { eventId } = req.query;
+    const { eventId } = req.query;
     if (!eventId) {
       throw new ApiError(400, "Event ID is required");
     }
-    
 
-    const event = await Event.findById(eventId).populate({path:"Category"});
+    const event = await Event.findById(eventId).populate({ path: "Category" });
     if (!event) {
       throw new ApiError(404, "Event not found");
     }
@@ -121,15 +122,14 @@ export const updateEvents = asynchandler(async (req, res) => {
   }
 });
 
-
 export const deleteEvent = asynchandler(async (req, res) => {
   try {
-    const {organizationId, eventId } = req.query;
+    const { organizationId, eventId } = req.query;
     if (!eventId) {
       throw new ApiError(400, "eventId is required");
     }
-    if(!organizationId){
-      throw new ApiError(400,"organizationId is required")
+    if (!organizationId) {
+      throw new ApiError(400, "organizationId is required");
     }
 
     const event = await Event.findByIdAndDelete({});
@@ -144,15 +144,17 @@ export const deleteEvent = asynchandler(async (req, res) => {
   }
 });
 
-
-
 export const getEvents = asynchandler(async (req, res) => {
   try {
-     
-    const {organizationId} = req.query;
+    const { organizationId } = req.query;
 
-    const evets = await Event.find({createdBy:organizationId}).populate({ path: "Category" }).populate("attendee")
-   
+    const authId =
+      req.user.role == "attendee" ? {} : { createdBy: organizationId };
+
+    const evets = await Event.find(authId).populate("createdBy")
+      .populate({ path: "Category" })
+      .populate("attendee");
+
     return res
       .status(201)
       .json(new ApiResponse(201, evets, "Events fetched successfully"));
@@ -161,35 +163,33 @@ export const getEvents = asynchandler(async (req, res) => {
   }
 });
 
-
-
 export const getEventById = asynchandler(async (req, res) => {
-     try {
-       const { eventId} = req.query;
-       if(!eventId){
-         throw new ApiError(400,"eventId is required")
-       }
-       const event = await Event.findById({_id:eventId}).populate({path:"Category"}).populate("organizer")
-       if(!event){
-         throw new ApiError(400,"Event not found")
-       }
-       return res.status(201).json(new ApiResponse(true,event,"Event found successfully"))
-     } catch (error) {
-       throw new ApiError(400, error.message)
-     }
-})
-
-
+  try {
+    const { eventId } = req.query;
+    if (!eventId) {
+      throw new ApiError(400, "eventId is required");
+    }
+    const event = await Event.findById({ _id: eventId })
+      .populate({ path: "Category" })
+      .populate("organizer");
+    if (!event) {
+      throw new ApiError(400, "Event not found");
+    }
+    return res
+      .status(201)
+      .json(new ApiResponse(true, event, "Event found successfully"));
+  } catch (error) {
+    throw new ApiError(400, error.message);
+  }
+});
 
 export const filterEvents = asynchandler(async (req, res) => {
   try {
-    const { category } = req.query;
+    const { organizationId, category } = req.query;
 
     if (!category) {
       throw new ApiError(400, "Category is required");
     }
-
-    let query = {};
 
     const now = new Date();
     const todayStart = new Date(now.setHours(0, 0, 0, 0));
@@ -202,36 +202,33 @@ export const filterEvents = asynchandler(async (req, res) => {
     const monthAgo = new Date();
     monthAgo.setMonth(monthAgo.getMonth() - 1);
 
-    // Set query based on category
-    if (category === "All Events") {
-      query = {};
-    } else if (category === "Today") {
-      query = {
-        createdAt: { $gte: todayStart, $lt: todayEnd },
-      };
-    } else if (category === "This Weekend") {
-      query = {
-        createdAt: { $gte: weekAgo },
-      };
-    } else if (category === "This Month") {
-      query = {
-        createdAt: { $gte: monthAgo },
-      };
+    let query = {};
+
+    if (organizationId) {
+      query.createdBy = organizationId;
     }
 
-    // Fetch events
-    let events = await Event.find(query).populate("Category")
+    //  Apply category filter
+    if (category === "Today") {
+      query.createdAt = { $gte: todayStart, $lt: todayEnd };
+    } else if (category === "This Weekend") {
+      query.createdAt = { $gte: weekAgo };
+    } else if (category === "This Month") {
+      query.createdAt = { $gte: monthAgo };
+    }
+    // "All Events" → No additional filter (keeps org filter if present)
 
-    // If it's a custom category like "Weddings", "Concerts", etc.
+    // Fetch events from DB
+    let events = await Event.find(query).populate("Category");
+
+    //  Custom categories (like "Weddings", "Concerts", etc.)
     if (
-      category !== "All Events" &&
-      category !== "Today" &&
-      category !== "This Weekend" &&
-      category !== "This Month"
+      !["All Events", "Today", "This Weekend", "This Month"].includes(category)
     ) {
       events = events.filter(
         (event) =>
-          event?.Category?.Category_name?.toLowerCase() === category.toLowerCase()
+          event?.Category?.Category_name?.toLowerCase() ===
+          category.toLowerCase()
       );
     }
 
@@ -242,7 +239,6 @@ export const filterEvents = asynchandler(async (req, res) => {
     throw new ApiError(400, error.message);
   }
 });
-
 
 export const Registed_Attendees = asynchandler(async (req, res) => {
   try {
@@ -262,25 +258,24 @@ export const Registed_Attendees = asynchandler(async (req, res) => {
       throw new ApiError(404, "Event not found");
     }
 
-    // ✅ 3. Check if already registered
+    // 3. Check if already registered
     const alreadyRegisteredInUser =
       existingUser.registered_attendees.includes(eventId);
 
-    const alreadyInEventAttendees =
-      event.attendee.includes(existingUser._id); // 👈 fix: use `event.attendee`
+    const alreadyInEventAttendees = event.attendee.includes(existingUser._id);
 
     if (alreadyRegisteredInUser || alreadyInEventAttendees) {
       throw new ApiError(400, "You have already registered for this event");
     }
 
-    // 🛠️ 4. Update Event: add user to attendee list
+    //  4. Update Event: add user to attendee list
     await Event.findByIdAndUpdate(
       event._id,
       { $push: { attendee: existingUser._id } },
       { new: true }
     );
 
-    // 🛠️ 5. Update User: add event to registered_attendees
+    //  5. Update User: add event to registered_attendees
     const updatedUser = await User.findByIdAndUpdate(
       existingUser._id,
       { $push: { registered_attendees: event._id } },
@@ -332,22 +327,24 @@ export const Remove_Registered_Event = asynchandler(async (req, res) => {
       { new: true }
     );
 
-    return res.status(200).json(
-      new ApiResponse(
-        200,
-        updatedUser,
-        "Event registration removed successfully"
-      )
-    );
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(
+          200,
+          updatedUser,
+          "Event registration removed successfully"
+        )
+      );
   } catch (error) {
     throw new ApiError(400, error.message);
   }
 });
 
-
 export const updateEventStatus = asynchandler(async (req, res) => {
   try {
-    const { organizationId, eventId, eventstatus, Event_update_messege } = req.body;
+    const { organizationId, eventId, eventstatus, Event_update_messege } =
+      req.body;
 
     if (!eventId) {
       throw new ApiError(400, "eventId is required");
@@ -357,14 +354,22 @@ export const updateEventStatus = asynchandler(async (req, res) => {
       throw new ApiError(400, "OrganizationId is required");
     }
 
-   
-    const foundEvent = await Event.findOne({ createdBy: organizationId, _id: eventId });
+    const foundEvent = await Event.findOne({
+      createdBy: organizationId,
+      _id: eventId,
+    });
     if (!foundEvent) {
       throw new ApiError(404, "Event not found or you are not the organizer");
     }
 
-    if ((eventstatus === "Delayed" || eventstatus === "Cancelled") && !Event_update_messege) {
-      throw new ApiError(400, "Update message is required for delayed or cancelled events");
+    if (
+      (eventstatus === "Delayed" || eventstatus === "Cancelled") &&
+      !Event_update_messege
+    ) {
+      throw new ApiError(
+        400,
+        "Update message is required for delayed or cancelled events"
+      );
     }
 
     // Event update karo
@@ -372,30 +377,33 @@ export const updateEventStatus = asynchandler(async (req, res) => {
       eventId,
       {
         eventstatus,
-        ...(Event_update_messege && { Event_update_messege })
+        ...(Event_update_messege && { Event_update_messege }),
       },
       { new: true }
     );
 
     return res
       .status(200)
-      .json(new ApiResponse(200, updatedEvent, "Event status updated successfully"));
+      .json(
+        new ApiResponse(200, updatedEvent, "Event status updated successfully")
+      );
   } catch (error) {
     throw new ApiError(400, error.message);
   }
 });
 
- export const getAllEventsWithoutAuth = asynchandler(async (req, res) => {
-     try {
-         const events = await Event.find({}).populate({path:"Category"}).populate("organizer") 
-         if(!events){
-           throw new ApiError(400,"Events not found")
-         }
-         return res.status(201).json(new ApiResponse(200,events,"Events found successfully"))
-     } catch (error) {
-         throw new ApiError(400, error.message)
-     }
-})
-
-
-
+export const getAllEventsWithoutAuth = asynchandler(async (req, res) => {
+  try {
+    const events = await Event.find({})
+      .populate({ path: "Category" })
+      .populate("organizer");
+    if (!events) {
+      throw new ApiError(400, "Events not found");
+    }
+    return res
+      .status(201)
+      .json(new ApiResponse(200, events, "Events found successfully"));
+  } catch (error) {
+    throw new ApiError(400, error.message);
+  }
+});

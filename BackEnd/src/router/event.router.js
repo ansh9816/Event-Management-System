@@ -7,7 +7,7 @@ import { createEvent,updateEvents,getEvents,deleteEvent, getEventById, filterEve
  router.post("/create-event", isAuth, upload.single("file"),createEvent)
  router.put("/update-event",isAuth,upload.single("file"),updateEvents)
  router.delete("/delete-event",isAuth,deleteEvent)
- router.get("/get-events",getEvents)
+ router.get("/get-events",isAuth,getEvents)
  router.get("/get-event-byid",getEventById)
  router.get("/filter-events",filterEvents)
  router.get("/add-register-event",isAuth,Registed_Attendees)

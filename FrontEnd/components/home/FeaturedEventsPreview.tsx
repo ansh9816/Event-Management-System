@@ -7,13 +7,11 @@ import { Calendar, MapPin, Users, ArrowRight } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import type { Event } from "@/lib/types"
-import { getAllEventsThunk } from "../ReduxSlices/CreateEventSlice"
- import { useAppDispatch,useAppSelector } from "@/lib/store"
- import { useAuth } from "@/lib/auth/auth-provider"
- import axios from "axios"
+ 
 
 export default function FeaturedEventsPreview({evetsdata,isLoading}:{evetsdata:Event[],isLoading:boolean}) {
 
+   console.log("isLoading",isLoading)
   return (
     <section className="py-16 bg-gradient-to-b from-black to-gray-900 text-white">
       <div className="container mx-auto px-4">

@@ -1,15 +1,18 @@
 import dotenv from "dotenv";
 dotenv.config({
   path: "./.env",
-})
+});
 import ApiResponse from "../utils/ApiResponse/ApiResponse.js";
 import ApiError from "../utils/ApiError/ApiError.js";
 import { asynchandler } from "../utils/AsyncHandler/AsyncHandler.js";
 import Razorpay from "razorpay";
 import crypto from "crypto";
-import {Payment} from "../models/Payment.model.js";
+import { Payment } from "../models/Payment.model.js";
 import mongoose from "mongoose";
-
+import { Event } from "../models/Event.model.js";
+import { User } from "../models/User.model.js";
+import { AdminEarning } from "../models/AdminEarning.model.js";
+import { OrganizerEarning } from "../models/OrganizerEarning.model.js";
 
 // Razorpay instance
 
@@ -18,48 +21,53 @@ const instance = new Razorpay({
   key_secret: process.env.RAZORPAY_KEY_SECRET,
 });
 
- 
 export const Createorder = asynchandler(async (req, res) => {
   try {
-    const { amount, currency = "INR", ordername, username, organizationId,role } = req.body;
-    //  Validation
+    const {
+      amount,
+      currency = "INR",
+      ordername,
+      username,
+      role,
+    } = req.body;
     if (!amount) throw new ApiError(400, "Amount is required");
     if (!ordername) throw new ApiError(400, "Order name is required");
     if (!username) throw new ApiError(400, "Username is required");
-    if (!organizationId) throw new ApiError(400, "Organization ID is required");
-    if(!role) throw new ApiError(400, "Role is required")
+    
+    if (!role) throw new ApiError(400, "Role is required");
 
     //  Razorpay Order Create (amount converted to paise)
     const options = {
       amount: Math.round(amount * 100), // convert to paise
       currency,
       receipt: `order_rcpt_${Date.now()}`,
-      notes: { ordername, username, organizationId },
+      notes: { ordername, username },
     };
 
     const order = await instance.orders.create(options);
     //  Convert Razorpay's paise amount back to INR for response
     const formattedOrder = {
       ...order,
-      amount: order.amount , //  Convert paise to INR
+      amount: order.amount, //  Convert paise to INR
       amount_due: order.amount_due,
       amount_paid: order.amount_paid,
       ordername,
       username,
-      organizationId,
-      role
+      
+      role,
     };
 
-    return res.status(200).json(
-      new ApiResponse(200, formattedOrder, "Order created successfully")
-    );
+    return res
+      .status(200)
+      .json(new ApiResponse(200, formattedOrder, "Order created successfully"));
   } catch (error) {
     throw new ApiError(400, error?.message || "Failed to create order");
   }
 });
 
+ 
 
- export const verifyPayment = asynchandler(async (req, res) => {
+export const verifyPayment = asynchandler(async (req, res) => {
   try {
     const {
       razorpay_order_id,
@@ -70,7 +78,8 @@ export const Createorder = asynchandler(async (req, res) => {
       username,
       ordername,
       organizationId,
-      role
+      role,
+      eventId,
     } = req.body;
 
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
@@ -82,36 +91,106 @@ export const Createorder = asynchandler(async (req, res) => {
     hmac.update(`${razorpay_order_id}|${razorpay_payment_id}`);
     const generatedSignature = hmac.digest("hex");
 
-    //  Determine status dynamically
     const isValidSignature = generatedSignature === razorpay_signature;
     const status = isValidSignature ? "paid" : "failed";
 
-    //  Generate month name dynamically
     const monthName = new Date().toLocaleString("default", { month: "long" });
+     
+    //  Save payment record
 
-    //  Save payment in DB
+    let amountinrupees = amount / 100;
     const paymentData = await Payment.create({
       orderId: razorpay_order_id,
       paymentId: razorpay_payment_id,
       signature: razorpay_signature,
-      amount: amount,
+      amount:amountinrupees,
       currency,
       username,
       ordername,
       organizationId,
       status,
-      monthName,  
-      role 
+      monthName,
+      role,
     });
 
     if (isValidSignature) {
-      return res.status(200).json(
-        new ApiResponse(200, paymentData, "Payment verified & saved successfully")
-      );
+      // ✅ Fetch event with creator info
+      const event = await Event.findById({_id:eventId}).populate("createdBy");
+      if (!event) throw new ApiError(404, "Event not found");
+
+      let adminId = await User.findOne({ role: "admin" }).select("_id");
+      let commissionAmount = 0;
+      let organizerAmount = 0;
+
+      let adminEarning;
+      let organizerEarning;
+     
+
+      //  If Admin created the event: Admin gets 100%
+      if (event.createdBy.role === "admin") {
+        commissionAmount = amount;
+       await AdminEarning.create({
+          eventId: event._id,
+          adminId: event.createdBy._id,
+          organizerId: null,
+          attendeeName: username,
+          eventName: ordername,
+          commissionAmount,
+          amountFromOrganizers: 0,  
+          monthName,
+        });
+      }
+      // If Outer Organizer created the event: Admin gets 25%
+      else if (
+        event.createdBy.role === "organizer" &&
+        event.createdBy.membershipType === "outer"
+      ) {
+        commissionAmount = (amountinrupees * 25) / 100;
+        organizerAmount = amountinrupees - commissionAmount;
+
+       adminEarning = await AdminEarning.create({
+          eventId: event._id,
+          adminId: adminId._id,
+          organizerId: event.createdBy._id,
+          attendeeName: username,
+          eventName: ordername,
+          commissionAmount,
+          amountFromOrganizers: commissionAmount,  
+          monthName,
+        });
+
+        //  Organizer's earning record
+     organizerEarning =  await OrganizerEarning.create({
+          eventId: event._id,
+          organizerId: event.createdBy._id,
+          attendeeName: username,
+          eventName: ordername,
+          totalAmount: amountinrupees,
+          amountPaidToAdmin: commissionAmount,
+          organizerEarning: organizerAmount,
+          monthName,
+        });
+      }
+
+      return res
+        .status(200)
+        .json(
+          new ApiResponse(
+            200,
+            {paymentData,adminEarning,organizerEarning},
+            "Payment verified & earnings distributed successfully"
+          )
+        );
     } else {
-      return res.status(400).json(
-        new ApiResponse(400, paymentData, "Payment verification failed, saved as failed")
-      );
+      return res
+        .status(400)
+        .json(
+          new ApiResponse(
+            400,
+            paymentData,
+            "Payment verification failed, saved as failed"
+          )
+        );
     }
   } catch (error) {
     throw new ApiError(400, error?.message || "Payment verification failed");
@@ -119,7 +198,6 @@ export const Createorder = asynchandler(async (req, res) => {
 });
 
 
- 
 export const getRevenue = asynchandler(async (req, res) => {
   try {
     const { organizationId } = req.query;
@@ -137,8 +215,10 @@ export const getRevenue = asynchandler(async (req, res) => {
       },
       {
         $addFields: {
-          superAdminCommission: { $multiply: ["$amount", 0.02] }, // Har document ka 2% nikal rahe hain
-          adminRevenue: { $subtract: ["$amount", { $multiply: ["$amount", 0.02] }] } // Har document ka amount - 2%
+          superAdminCommission: { $multiply: ["$amount", 0.02] },
+          adminRevenue: {
+            $subtract: ["$amount", { $multiply: ["$amount", 0.02] }],
+          },
         },
       },
       {
@@ -146,7 +226,7 @@ export const getRevenue = asynchandler(async (req, res) => {
           _id: null,
           totalAmount: { $sum: "$amount" }, // Total revenue ka sum
           superAdminTotal: { $sum: "$superAdminCommission" }, // Super admin ka total commission
-          adminTotal: { $sum: "$adminRevenue" }, // Admin ka total revenue (after 2% cut)
+          adminTotal: { $sum: "$adminRevenue" },
         },
       },
     ]);
@@ -167,8 +247,6 @@ export const getRevenue = asynchandler(async (req, res) => {
   }
 });
 
-
-
 export const getTopEventStats = asynchandler(async (req, res) => {
   try {
     const { organizationId } = req.query;
@@ -187,7 +265,9 @@ export const getTopEventStats = asynchandler(async (req, res) => {
       {
         $addFields: {
           superAdminCommission: { $multiply: ["$amount", 0.02] }, // Har payment ka 2%
-          adminRevenue: { $subtract: ["$amount", { $multiply: ["$amount", 0.02] }] }, // Amount - 2%
+          adminRevenue: {
+            $subtract: ["$amount", { $multiply: ["$amount", 0.02] }],
+          }, // Amount - 2%
         },
       },
       {
@@ -198,32 +278,32 @@ export const getTopEventStats = asynchandler(async (req, res) => {
           totalSuperAdmin: { $sum: "$superAdminCommission" }, // Super Admin commission ka sum
           totalAdmin: { $sum: "$adminRevenue" }, // Admin revenue ka sum
           usernames: { $push: "$username" }, // All usernames (repeat allowed)
-          payments: { $push: "$$ROOT" } // Full payment docs
+          payments: { $push: "$$ROOT" }, // Full payment docs
         },
       },
       {
-        $sort: { totalAmount: -1 } // Highest revenue event first
+        $sort: { totalAmount: -1 }, // Highest revenue event first
       },
       {
-        $limit: 1 // Sirf top event
-      }
+        $limit: 1, // Sirf top event
+      },
     ]);
 
-    return res.status(200).json(
-      new ApiResponse(
-        200,
-        eventStats[0] || {},
-        "Top event stats fetched successfully"
-      )
-    );
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(
+          200,
+          eventStats[0] || {},
+          "Top event stats fetched successfully"
+        )
+      );
   } catch (error) {
     throw new ApiError(400, error?.message || "Failed to fetch event stats");
   }
 });
 
-
-
- export const getMonthlyRevenue = asynchandler(async (req, res) => {
+export const getMonthlyRevenue = asynchandler(async (req, res) => {
   try {
     const { organizationId } = req.query;
 
@@ -263,7 +343,7 @@ export const getTopEventStats = asynchandler(async (req, res) => {
         },
       },
       {
-        $sort: { "_id": 1 }, // Sort by month name alphabetically (optional)
+        $sort: { _id: 1 }, // Sort by month name alphabetically (optional)
       },
     ]);
 
@@ -273,18 +353,19 @@ export const getTopEventStats = asynchandler(async (req, res) => {
       revenueByMonth[month._id] = month;
     });
 
-    return res.status(200).json(
-      new ApiResponse(
-        200,
-        revenueByMonth,
-        "Monthly revenue fetched successfully"
-      )
-    );
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(
+          200,
+          revenueByMonth,
+          "Monthly revenue fetched successfully"
+        )
+      );
   } catch (error) {
     throw new ApiError(400, error?.message || "Failed to get monthly revenue");
   }
 });
-
 
 export const getEventWiseRevenue = asynchandler(async (req, res) => {
   try {
@@ -334,14 +415,22 @@ export const getEventWiseRevenue = asynchandler(async (req, res) => {
       };
     });
 
-    return res.status(200).json(
-      new ApiResponse(200, formattedResponse, "Event-wise revenue fetched successfully")
-    );
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(
+          200,
+          formattedResponse,
+          "Event-wise revenue fetched successfully"
+        )
+      );
   } catch (error) {
-    throw new ApiError(400, error?.message || "Failed to fetch event-wise revenue");
+    throw new ApiError(
+      400,
+      error?.message || "Failed to fetch event-wise revenue"
+    );
   }
 });
-
 
 export const getAllPayments = asynchandler(async (req, res) => {
   try {
@@ -353,9 +442,11 @@ export const getAllPayments = asynchandler(async (req, res) => {
 
     const payments = await Payment.find({ organizationId });
 
-    return res.status(200).json(
-      new ApiResponse(200, payments, "All payments fetched successfully")
-    );
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(200, payments, "All payments fetched successfully")
+      );
   } catch (error) {
     throw new ApiError(400, error?.message || "Failed to fetch all payments");
   }
@@ -369,15 +460,14 @@ export const getAdminPayments = asynchandler(async (req, res) => {
       throw new ApiError(400, "OrganizationId is required");
     }
 
-    const payments = await Payment.find({ organizationId,role:"admin" });
+    const payments = await Payment.find({ organizationId, role: "admin" });
 
-    return res.status(200).json(
-      new ApiResponse(200, payments, "All payments fetched successfully")
-    );
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(200, payments, "All payments fetched successfully")
+      );
   } catch (error) {
     throw new ApiError(400, error?.message || "Failed to fetch all payments");
   }
 });
-
-
-

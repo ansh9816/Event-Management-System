@@ -88,7 +88,7 @@ import {
 import { getCurrentUser } from "@/components/ApiServices/ApiServices"
 
 interface User {
-  id: string
+  _id: string
   name: string
   email: string
   role: string

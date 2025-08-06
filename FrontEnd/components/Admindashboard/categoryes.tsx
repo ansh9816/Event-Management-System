@@ -28,7 +28,6 @@ import { set } from "react-hook-form"
 
 export default function CategoriesTable() {
   const [categories, setCategories] = useState<Category[]>([])
-  const [isLoading, setIsLoading] = useState(true)
   const[categoryId,setCategoryId] = useState("")
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
@@ -44,28 +43,28 @@ export default function CategoriesTable() {
 
 
   useEffect(() => {
-    dispatch(getAllCategoryThunk())
+     if(auth?._id){
+      dispatch(getAllCategoryThunk(auth?._id))
+     }
   }, [dispatch, auth]);
 
      
   const handleSubmitCategory = () => {
      if(action=="add"){
          const newCategory = { name: category,organizationId:auth?._id };
-           console.log("newCategory", newCategory);
-      dispatch(createCategoryThunk(newCategory)).then((res) => {
+         dispatch(createCategoryThunk(newCategory)).then((res) => {
       if (res.meta.requestStatus === "fulfilled") {
         toast({
           title: "Category created",
           description: "Your category has been successfully created.",
         })
       }
-      dispatch(getAllCategoryThunk());
+      dispatch(getAllCategoryThunk(auth?._id));
       setOpen(false);
     })
+
     setCategory("");
      }else{
-
-         console.log("editcategory",editcategory);
       dispatch(updateCategoryThunk({ categoryId, name: editcategory })).then((res) => {
         if (res.meta.requestStatus === "fulfilled") {
           toast({
@@ -80,32 +79,6 @@ export default function CategoriesTable() {
      }
   }
 
-
-
-
-
-  const handleDelete = async () => {
-    if (!selectedCategory) return
-    try {
-      await deleteCategory(selectedCategory)
-      setCategories((prev) => prev.filter((category) => category.id !== selectedCategory))
-      toast({
-        title: "Category deleted",
-        description: "The category has been successfully deleted.",
-      })
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to delete the category. Please try again.",
-        variant: "destructive",
-      })
-    } finally {
-      setShowDeleteDialog(false)
-      setSelectedCategory(null)
-    }
-  }
-
-
   const confirmDelete = () => {
     dispatch(deleteCategoryThunk(categoryId)).then((res) => {
       if (res.meta.requestStatus === "fulfilled") {
@@ -114,10 +87,11 @@ export default function CategoriesTable() {
           description: "Your category has been successfully deleted.",
         })
       }
-      dispatch(getAllCategoryThunk());
+      dispatch(getAllCategoryThunk(auth?._id));
     })
   }
-
+ 
+  
   return (
     <>
       <CategoryModel

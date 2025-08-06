@@ -9,82 +9,6 @@ import { Button } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { motion, AnimatePresence } from "framer-motion"
 
-// Sample data based on your API response
-// const apiData = {
-//   statuscode: 200,
-//   data: {
-//     "junaid ki shaadii": {
-//       _id: "junaid ki shaadii",
-//       totalRevenue: 505,
-//       averagePrice: 252.5,
-//       payments: [
-//         {
-//           _id: "688cdc8a7ff1a5ff1dbdc4ad",
-//           amount: 5,
-//           username: "Navazish Chouhan",
-//           ordername: "junaid ki shaadii",
-//           status: "paid",
-//           createdAt: "2025-08-01T15:26:02.959Z",
-//         },
-//         {
-//           _id: "688cf17f5145b231e71cabcc",
-//           amount: 500,
-//           username: "faizaan Khan",
-//           ordername: "junaid ki shaadii",
-//           status: "paid",
-//           createdAt: "2025-08-01T16:55:27.881Z",
-//         },
-//       ],
-//     },
-//     "Anniversary Celebration": {
-//       _id: "Anniversary Celebration",
-//       totalRevenue: 200,
-//       averagePrice: 200,
-//       payments: [
-//         {
-//           _id: "688ce04ef3171e5d5e32be99",
-//           amount: 200,
-//           username: "faizaan Khan",
-//           ordername: "Anniversary Celebration",
-//           status: "paid",
-//           createdAt: "2025-08-01T15:42:06.464Z",
-//         },
-//       ],
-//     },
-//     "Award Saremoney": {
-//       _id: "Award Saremoney",
-//       totalRevenue: 1.9999,
-//       averagePrice: 1.9999,
-//       payments: [
-//         {
-//           _id: "688cdbdd7ff1a5ff1dbdc490",
-//           amount: 1.9999,
-//           username: "Navazish Chouhan",
-//           ordername: "Award Saremoney",
-//           status: "paid",
-//           createdAt: "2025-08-01T15:23:09.665Z",
-//         },
-//       ],
-//     },
-//     "Wedding Ceremony": {
-//       _id: "Wedding Ceremony",
-//       totalRevenue: 1,
-//       averagePrice: 1,
-//       payments: [
-//         {
-//           _id: "688cdfd67ff1a5ff1dbdc4df",
-//           amount: 1,
-//           username: "faizaan Khan",
-//           ordername: "Wedding Ceremony",
-//           status: "paid",
-//           createdAt: "2025-08-01T15:40:07.005Z",
-//         },
-//       ],
-//     },
-//   },
-//   message: "Event-wise revenue fetched successfully",
-//   success: true,
-// }
 
 // Animation variants
 const containerVariants = {
@@ -194,8 +118,8 @@ export default function EventRevenueDashboard({ eventRevenue }: any) {
                 </motion.div>
 
                 {/* Summary Cards */}
-                   
-                    <motion.div
+
+                <motion.div
                     variants={containerVariants}
                     initial="hidden"
                     animate="visible"
@@ -253,11 +177,11 @@ export default function EventRevenueDashboard({ eventRevenue }: any) {
                         </Card>
                     </motion.div>
                 </motion.div>
-                   
+
 
                 {/* Events Table */}
-                
-                   <motion.div
+
+                <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.6, delay: 0.3 }}
@@ -425,7 +349,7 @@ export default function EventRevenueDashboard({ eventRevenue }: any) {
                         </CardContent>
                     </Card>
                 </motion.div>
-                 
+
             </div>
         </div>
     )

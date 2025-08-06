@@ -17,35 +17,45 @@ export const registerUser = asynchandler(async (req, res) => {
       password,
       role,
       organization,
-     
       phone,
       address,
       membershipType,
       enquiryId,
-      organizaionId
+      organizaionId,  
     } = req.body;
 
+    // Basic validations
     if (!name || !email || !password || !role || !phone || !address || !membershipType) {
       throw new ApiError(400, "All fields are required");
     }
-      
-    if (
-      (role === "admin") &&
-      (!organization)
-    ) {
+
+    // If role is admin => organization is required
+    if (role === "admin" && !organization) {
       throw new ApiError(
         400,
-        "Organization, subscriptionType & price are required for admin users"
+        "Organization is required for admin users"
       );
     }
 
+    //  If membership is INNER and role is attendee => organizationId is required
+    if (role === "attendee" && membershipType === "inner" && !organizaionId) {
+      throw new ApiError(400, "Organization ID is required for inner attendees");
+    }
+
+     if (role === "organizer" && membershipType === "outer" && !enquiryId) {
+      throw new ApiError(400, "Organization ID is required for inner attendees");
+    }
+
+    // Check if user already exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       throw new ApiError(400, "User already exists");
     }
 
+    // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    // Build user data
     const userData = {
       name,
       email,
@@ -54,16 +64,27 @@ export const registerUser = asynchandler(async (req, res) => {
       phone,
       address,
       membershipType,
-      enquiryId,
-      createdBy:organizaionId
+       
     };
 
+    //  Set createdBy only if organizationId exists (inner users/admin)
+    if (organizaionId) {
+      userData.createdBy = organizaionId;
+    }
+
+    // Admins also store organization info
     if (role === "admin") {
       userData.organization = organization;
     }
 
+    if(role=="organizer" && membershipType=="outer") {
+      userData.enquiryId = enquiryId;
+    }
+
+    // Create user
     const newUser = await User.create(userData);
 
+    // Send login password email
     await sendOtpToMail({
       email: newUser.email,
       subject: "Your Password for Event Login",
@@ -85,6 +106,7 @@ export const registerUser = asynchandler(async (req, res) => {
     throw new ApiError(400, error.message);
   }
 });
+
 
 export const getAllOrganizer = asynchandler(async (req, res) => {
   try {
@@ -259,7 +281,7 @@ export const getprofile = asynchandler(async (req, res) => {
     const authenticatedUser = await User.findById(user._id)
       .populate({
         path: "favorate_events",
-        populate: [{ path: "Category" }, { path: "Organizer" }],
+        populate: [{ path: "Category" }],
       })
       .populate("registered_attendees");
     return res

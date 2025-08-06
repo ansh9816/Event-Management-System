@@ -95,7 +95,7 @@ export default function EventForm() {
       image:
         createEventFormData?.image && createEventFormData.image instanceof File
           ? createEventFormData.image
-          : undefined, // ✅ Zod ke liye safe
+          : undefined, 
     },
   });
 
@@ -107,8 +107,6 @@ export default function EventForm() {
 
    
   const onSubmit = () => {
-
-      console.log("createEventFormData", createEventFormData);
     const formDate = new FormData()
     formDate.append("Event_title", createEventFormData?.Event_title)
     formDate.append("Description", createEventFormData?.Description)
