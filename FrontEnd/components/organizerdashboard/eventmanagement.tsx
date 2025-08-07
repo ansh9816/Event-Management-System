@@ -114,7 +114,7 @@ function EventManagement() {
           variant: "destructive",
         })
       }
-      dispatch(getAllEventsThunk())
+      dispatch(getAllEventsThunk(auth?._id))
       setDeleteUser(null)
     } catch (error) {
       toast({

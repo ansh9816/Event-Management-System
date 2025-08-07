@@ -91,7 +91,7 @@ export default function FeaturedEventsPreview({evetsdata,isLoading}:{evetsdata:E
                     </div>
                   </div>
                   <div className="mt-4 pt-4 border-t border-white/20 flex justify-between items-center">
-                    <span className="text-primary font-medium">${event?.Price.toFixed(2)}</span>
+                    <span className="text-primary font-medium">₹{event?.Price.toFixed(2)}</span>
                     <span className="text-white/70 text-sm group-hover:text-white transition-colors">
                       View Details →
                     </span>

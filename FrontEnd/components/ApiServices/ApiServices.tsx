@@ -507,6 +507,26 @@ export const getAllCategory = async (organizationId:string) => {
    }
 
 
+   export const getOrganizerDashboardstats = async(organizationId:string) => {
+      try {
+         const response = await getData(`/payment/get-organizer-earning-status?organizerId=${organizationId}`)
+         return response
+      } catch (error) {
+         throw error
+      }
+   }
+
+
+   export const getAdmincommitionfromorganizer = async(organizationId:string) => {
+      try {
+         const response = await getData(`/payment/get-admin-revenue-from-organizer?organizationId=${organizationId}`)
+         return response
+      } catch (error) {
+         throw error
+      }
+   }
+
+
   
 
 

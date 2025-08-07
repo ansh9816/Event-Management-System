@@ -40,6 +40,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent } from "@/components/ui/tabs"
 import { useToast } from "../ui/use-toast"
 import { getAllOrganizerAndAttendee } from "../ApiServices/ApiServices"
+import CommonLoader from "../commonloader/CommonLoader"
 
 /* --------------------------------- UTILS ---------------------------------- */
 const formatCurrency = (amt: number) =>
@@ -266,10 +267,9 @@ function EventManagement() {
 
       {/* Loading state */}
       {loading && (
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="animate-spin h-8 w-8 text-blue-600" />
-          <span className="ml-2 text-gray-600">Loading events...</span>
-        </div>
+          <div>
+            <CommonLoader/>
+          </div>
       )}
 
       {/* No events state */}

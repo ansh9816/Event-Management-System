@@ -1,5 +1,4 @@
 import nodemailer from "nodemailer"
-
 export const sendEnquiryStatusEmail = async ({
   to,
   name,

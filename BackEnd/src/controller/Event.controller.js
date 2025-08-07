@@ -132,7 +132,7 @@ export const deleteEvent = asynchandler(async (req, res) => {
       throw new ApiError(400, "organizationId is required");
     }
 
-    const event = await Event.findByIdAndDelete({});
+    const event = await Event.findByIdAndDelete({_id:eventId,createdBy:organizationId});
     if (!event) {
       throw new ApiError(400, "Event not found");
     }

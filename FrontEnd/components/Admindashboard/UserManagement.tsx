@@ -110,7 +110,7 @@ function UserManagement() {
   const [searchTerm, setSearchTerm] = useState("")
   const [statusFilter, setStatusFilter] = useState<"all" | "Active" | "Inactive">("all")
   const [roleFilter, setRoleFilter] = useState<"all" | "organizer" | "attendee">("all")
-  const [isAddSheetOpen, setIsAddSheetOpen] = useState(false) // Changed from isAddDialogOpen
+  const [isAddSheetOpen, setIsAddSheetOpen] = useState(false) 
   const [editingUser, setEditingUser] = useState<Person | null>(null)
   const [deleteConfirmUser, setDeleteConfirmUser] = useState<Person | null>(null)
   const [deactivateConfirmUser, setDeactivateConfirmUser] = useState<Person | null>(null)
@@ -364,8 +364,11 @@ function UserManagement() {
 
   const handleChangeUser = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
-    dispatch(setFormData({ [name]: value }))
+    dispatch(setFormData({[name]:value}))
   }
+
+   
+
 
   const handleSubmitUser = async () => {
     const response: any = await dispatch(registerUserThunk(formdata))
@@ -579,7 +582,18 @@ function UserManagement() {
                   </Label>
                   <Select
                     value={formdata?.membershipType || ""}
-                    onValueChange={(value) => dispatch(setFormData({ membershipType: value }))}
+                    onValueChange={(value) =>  {
+                        if(value=="inner"){
+                          dispatch(setFormData({
+                             membershipType: value,
+                             organizaionId:auth?._id
+                           })); 
+                        }else{
+                           dispatch(setFormData({
+                             membershipType: value,
+                           })); 
+                        }
+                    }}
                   >
                     <SelectTrigger
                       id="user-type"

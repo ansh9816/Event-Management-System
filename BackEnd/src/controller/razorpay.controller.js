@@ -13,6 +13,7 @@ import { Event } from "../models/Event.model.js";
 import { User } from "../models/User.model.js";
 import { AdminEarning } from "../models/AdminEarning.model.js";
 import { OrganizerEarning } from "../models/OrganizerEarning.model.js";
+import sendEntryCodeEmail from "../utils/Nodemailer/sendentrycode.js";
 
 // Razorpay instance
 
@@ -53,7 +54,6 @@ export const Createorder = asynchandler(async (req, res) => {
       amount_paid: order.amount_paid,
       ordername,
       username,
-      
       role,
     };
 
@@ -65,6 +65,157 @@ export const Createorder = asynchandler(async (req, res) => {
   }
 });
 
+
+
+const generateEntryCode = () => {
+  return 'EVT-' + Math.floor(100000 + Math.random() * 900000); // e.g., EVT-123456
+};
+
+
+
+// export const verifyPayment = asynchandler(async (req, res) => {
+//   try {
+//     const {
+//       razorpay_order_id,
+//       razorpay_payment_id,
+//       razorpay_signature,
+//       amount,
+//       currency,
+//       username,
+//       ordername,
+//       organizationId,
+//       eventId,
+//       role,
+//       userId,
+//       email
+//     } = req.body;
+
+  
+
+//     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+//       throw new ApiError(400, "All payment verification fields are required");
+//     }
+
+//     //  Generate expected signature
+//     const hmac = crypto.createHmac("sha256", process.env.RAZORPAY_KEY_SECRET);
+//     hmac.update(`${razorpay_order_id}|${razorpay_payment_id}`);
+//     const generatedSignature = hmac.digest("hex");
+
+//     const isValidSignature = generatedSignature === razorpay_signature;
+//     const status = isValidSignature ? "paid" : "failed";
+
+//     const monthName = new Date().toLocaleString("default", { month: "long" });
+     
+//     //  Save payment record
+
+//      const entrycode = generateEntryCode();
+
+//     let amountinrupees = amount / 100;
+//     const paymentData = await Payment.create({
+//       orderId: razorpay_order_id,
+//       paymentId: razorpay_payment_id,
+//       signature: razorpay_signature,
+//       amount:amountinrupees,
+//       currency,
+//       username,
+//       ordername,
+//       organizationId,
+//       status,
+//       monthName,
+//       role,
+//       userId
+//     });
+
+//     if (isValidSignature) {
+//       //  Fetch event with creator info
+//       const event = await Event.findById({_id:eventId}).populate("createdBy");
+//       if (!event) throw new ApiError(404, "Event not found");
+
+//       let adminId = await User.findOne({ role: "admin" }).select("_id");
+//       let commissionAmount = 0;
+//       let organizerAmount = 0;
+
+//       let adminEarning;
+//       let organizerEarning;
+     
+
+//       //  If Admin created the event: Admin gets 100%
+//       if (event.createdBy.role === "admin") {
+//         commissionAmount = amount;
+//        await AdminEarning.create({
+//           eventId: event._id,
+//           adminId: event.createdBy._id,
+//           organizerId: null,
+//           attendeeName: username,
+//           eventName: ordername,
+//           commissionAmount,
+//           amountFromOrganizers: 0,  
+//           monthName,
+//         });
+//       }
+//       // If Outer Organizer created the event: Admin gets 25%
+//       else if (
+//         event.createdBy.role === "organizer" &&
+//         event.createdBy.membershipType === "outer"
+//       ) {
+//         commissionAmount = (amountinrupees * 25) / 100;
+//         organizerAmount = amountinrupees - commissionAmount;
+
+//        adminEarning = await AdminEarning.create({
+//           eventId: event._id,
+//           adminId: adminId._id,
+//           organizerId: event.createdBy._id,
+//           attendeeName: username,
+//           eventName: ordername,
+//           commissionAmount,
+//           amountFromOrganizers: commissionAmount,  
+//           monthName,
+//         });
+
+//         //  Organizer's earning record
+//      organizerEarning =  await OrganizerEarning.create({
+//           eventId: event._id,
+//           organizerId: event.createdBy._id,
+//           attendeeName: username,
+//           eventName: ordername,
+//           totalAmount: amountinrupees,
+//           amountPaidToAdmin: commissionAmount,
+//           organizerEarning: organizerAmount,
+//           monthName,
+//         });
+//       }
+
+//       return res
+//         .status(200)
+//         .json(
+//           new ApiResponse(
+//             200,
+//             {paymentData,adminEarning,organizerEarning},
+//             "Payment verified & earnings distributed successfully"
+//           )
+//         );
+//     } else {
+//       return res
+//         .status(400)
+//         .json(
+//           new ApiResponse(
+//             400,
+//             paymentData,
+//             "Payment verification failed, saved as failed"
+//           )
+//         );
+//     }
+//   } catch (error) {
+//     throw new ApiError(400, error?.message || "Payment verification failed");
+//   }
+// });
+
+
+
+ 
+
+// Generate Entry Code (8-character alphanumeric) 
+// Send entry code to user's email
  
 
 export const verifyPayment = asynchandler(async (req, res) => {
@@ -78,121 +229,120 @@ export const verifyPayment = asynchandler(async (req, res) => {
       username,
       ordername,
       organizationId,
-      role,
       eventId,
+      role,
+      userId,
+      email
     } = req.body;
+
+    console.log("req.body",req.body)
 
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
       throw new ApiError(400, "All payment verification fields are required");
     }
 
-    //  Generate expected signature
     const hmac = crypto.createHmac("sha256", process.env.RAZORPAY_KEY_SECRET);
     hmac.update(`${razorpay_order_id}|${razorpay_payment_id}`);
     const generatedSignature = hmac.digest("hex");
 
     const isValidSignature = generatedSignature === razorpay_signature;
     const status = isValidSignature ? "paid" : "failed";
-
     const monthName = new Date().toLocaleString("default", { month: "long" });
-     
-    //  Save payment record
 
-    let amountinrupees = amount / 100;
+    const entrycode = generateEntryCode();
+    const amountinrupees = amount / 100;
+
     const paymentData = await Payment.create({
       orderId: razorpay_order_id,
       paymentId: razorpay_payment_id,
       signature: razorpay_signature,
-      amount:amountinrupees,
+      amount: amountinrupees,
       currency,
       username,
       ordername,
       organizationId,
+      eventId,
+      role,
+      userId,
+      email,
+      entrycode,
       status,
       monthName,
-      role,
     });
 
-    if (isValidSignature) {
-      // ✅ Fetch event with creator info
-      const event = await Event.findById({_id:eventId}).populate("createdBy");
-      if (!event) throw new ApiError(404, "Event not found");
-
-      let adminId = await User.findOne({ role: "admin" }).select("_id");
-      let commissionAmount = 0;
-      let organizerAmount = 0;
-
-      let adminEarning;
-      let organizerEarning;
-     
-
-      //  If Admin created the event: Admin gets 100%
-      if (event.createdBy.role === "admin") {
-        commissionAmount = amount;
-       await AdminEarning.create({
-          eventId: event._id,
-          adminId: event.createdBy._id,
-          organizerId: null,
-          attendeeName: username,
-          eventName: ordername,
-          commissionAmount,
-          amountFromOrganizers: 0,  
-          monthName,
-        });
-      }
-      // If Outer Organizer created the event: Admin gets 25%
-      else if (
-        event.createdBy.role === "organizer" &&
-        event.createdBy.membershipType === "outer"
-      ) {
-        commissionAmount = (amountinrupees * 25) / 100;
-        organizerAmount = amountinrupees - commissionAmount;
-
-       adminEarning = await AdminEarning.create({
-          eventId: event._id,
-          adminId: adminId._id,
-          organizerId: event.createdBy._id,
-          attendeeName: username,
-          eventName: ordername,
-          commissionAmount,
-          amountFromOrganizers: commissionAmount,  
-          monthName,
-        });
-
-        //  Organizer's earning record
-     organizerEarning =  await OrganizerEarning.create({
-          eventId: event._id,
-          organizerId: event.createdBy._id,
-          attendeeName: username,
-          eventName: ordername,
-          totalAmount: amountinrupees,
-          amountPaidToAdmin: commissionAmount,
-          organizerEarning: organizerAmount,
-          monthName,
-        });
-      }
-
-      return res
-        .status(200)
-        .json(
-          new ApiResponse(
-            200,
-            {paymentData,adminEarning,organizerEarning},
-            "Payment verified & earnings distributed successfully"
-          )
-        );
-    } else {
-      return res
-        .status(400)
-        .json(
-          new ApiResponse(
-            400,
-            paymentData,
-            "Payment verification failed, saved as failed"
-          )
-        );
+    if (!isValidSignature) {
+      return res.status(400).json(
+        new ApiResponse(
+          400,
+          paymentData,
+          "Payment verification failed, saved as failed"
+        )
+      );
     }
+
+    const event = await Event.findById(eventId).populate("createdBy");
+    if (!event) throw new ApiError(404, "Event not found");
+
+    const admin = await User.findOne({ role: "admin" }).select("_id");
+    let commissionAmount = 0;
+    let organizerAmount = 0;
+    let adminEarning = null;
+    let organizerEarning = null;
+
+    if (event.createdBy.role === "admin") {
+      commissionAmount = amountinrupees;
+      adminEarning = await AdminEarning.create({
+        eventId,
+        adminId: event.createdBy._id,
+        organizerId: null,
+        attendeeName: username,
+        eventName: ordername,
+        commissionAmount,
+        amountFromOrganizers: 0,
+        monthName,
+      });
+    } else if (
+      event.createdBy.role === "organizer" &&
+      event.createdBy.membershipType === "outer"
+    ) {
+      commissionAmount = (amountinrupees * 25) / 100;
+      organizerAmount = amountinrupees - commissionAmount;
+
+      adminEarning = await AdminEarning.create({
+        eventId,
+        adminId: admin._id,
+        organizerId: event.createdBy._id,
+        attendeeName: username,
+        eventName: ordername,
+        commissionAmount,
+        amountFromOrganizers: commissionAmount,
+        monthName,
+      });
+
+      organizerEarning = await OrganizerEarning.create({
+        eventId,
+        organizerId: event.createdBy._id,
+        attendeeName: username,
+        eventName: ordername,
+        totalAmount: amountinrupees,
+        amountPaidToAdmin: commissionAmount,
+        organizerEarning: organizerAmount,
+        monthName,
+      });
+    }
+
+    // ✅ Send Entry Code Email
+  await sendEntryCodeEmail(email, username, ordername,amountinrupees,entrycode);
+
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        { paymentData, adminEarning, organizerEarning },
+        "Payment verified, code generated & email sent successfully"
+      )
+    );
   } catch (error) {
+    console.error("Payment Verification Error:", error);
     throw new ApiError(400, error?.message || "Payment verification failed");
   }
 });
@@ -471,3 +621,123 @@ export const getAdminPayments = asynchandler(async (req, res) => {
     throw new ApiError(400, error?.message || "Failed to fetch all payments");
   }
 });
+
+ 
+
+export const organizerDashboardstats = asynchandler(async (req, res) => {
+  try {
+    const { organizerId } = req.query;
+
+    if (!organizerId) {
+      return res.status(400).json({ success: false, message: "organizerId is required" });
+    }
+
+    const organizerObjectId = new mongoose.Types.ObjectId(organizerId);
+
+    // 1. Total amount paid to admin (by this organizer)
+    const adminEarning = await AdminEarning.aggregate([
+      { $match: { organizerId: organizerObjectId } },
+      {
+        $group: {
+          _id: null,
+          totalAmountFromOrganizers: { $sum: "$amountFromOrganizers" }
+        }
+      }
+    ]);
+
+    // 2. Total earnings of this organizer
+    const organizerEarning = await OrganizerEarning.aggregate([
+      { $match: { organizerId: organizerObjectId } },
+      {
+        $group: {
+          _id: null,
+          totalOrganizerEarning: { $sum: "$organizerEarning" }
+        }
+      }
+    ]);
+
+    // 3. Total Revenue (sum of all payments of this organizer)
+    const totalRevenueResult = await Payment.aggregate([
+      { $match: { organizationId: organizerObjectId } },
+      {
+        $group: {
+          _id: null,
+          totalRevenue: { $sum: "$amount" }
+        }
+      }
+    ]);
+
+    // 4. Monthly revenue with payments + admin commission
+    const monthlyRevenue = await Payment.aggregate([
+      { $match: { organizationId: organizerObjectId } },
+      {
+        $lookup: {
+          from: "adminearnings",
+          localField: "eventId",
+          foreignField: "eventId",
+          as: "adminCommission"
+        }
+      },
+      {
+        $group: {
+          _id: "$monthName",
+          totalRevenue: { $sum: "$amount" },
+          paymentHistory: {
+            $push: {
+              orderId: "$orderId",
+              paymentId: "$paymentId",
+              username: "$username",
+              eventName: "$ordername",
+              amount: "$amount",
+              status: "$status",
+              date: "$createdAt",
+              adminCommission: { $arrayElemAt: ["$adminCommission.commissionAmount", 0] }
+            }
+          }
+        }
+      },
+      { $sort: { "_id": 1 } }
+    ]);
+
+    // ✅ Final Response
+    res.status(200).json({
+      success: true,
+      totalAmountFromOrganizers: adminEarning[0]?.totalAmountFromOrganizers || 0,
+      totalOrganizerEarning: organizerEarning[0]?.totalOrganizerEarning || 0,
+      totalRevenue: totalRevenueResult[0]?.totalRevenue || 0,
+      monthlyRevenue
+    });
+
+  } catch (error) {
+    console.error("Error in organizer dashboard stats:", error);
+    res.status(500).json({ success: false, message: "Server Error" });
+  }
+});
+
+ 
+     export const getAdminRevenueFromOrganizer = asynchandler(async(req,res)=>{
+         try {
+       const {organizationId} = req.query
+
+    const result = await AdminEarning.aggregate([
+      {
+        $match: {
+          adminId: new mongoose.Types.ObjectId(organizationId),
+        },
+      },
+      {
+        $group: {
+          _id: "$adminId",
+          totalRevenue: { $sum: "$amountFromOrganizers" },
+        },
+      },
+    ]);
+
+    const totalRevenue = result[0]?.totalRevenue || 0;
+
+    res.status(200).json({ totalRevenue });
+  } catch (error) {
+    console.error("Error calculating revenue:", error);
+    res.status(500).json({ error: "Server error" });
+  }
+     })

@@ -223,7 +223,6 @@ export default function EventDetail() {
               </div>
 
               <Separator className="my-6" />
-
             
               <Button
                 onClick={handleRegisterClick}

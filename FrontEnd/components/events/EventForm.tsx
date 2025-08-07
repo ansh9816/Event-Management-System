@@ -78,7 +78,7 @@ export default function EventForm() {
 
   useEffect(() => {
     dispatch(getAllOrganizerThunk());
-    dispatch(getAllCategoryThunk());
+    dispatch(getAllCategoryThunk(auth?._id));
   }, [auth])
 
 
@@ -324,12 +324,11 @@ export default function EventForm() {
                 <FormLabel>Price</FormLabel>
                 <FormControl>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 transform -translate-y-1/2">$</span>
+                    <span className="absolute left-3 top-1/2 transform -translate-y-1/2">₹</span>
                     <Input
                       name="Price"
                       type="number"
                       min="0"
-                      step="0.01"
                       placeholder="0.00"
                       className="pl-8"
                       onChange={(e) => {

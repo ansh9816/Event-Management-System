@@ -9,12 +9,15 @@ import {
   getEvents,
   getTopPayments,
   getMonthlyRevenue,
-  getAllEnquiry
+  getOrganizerDashboardstats,
+  getAllEnquiry,
+  getAdmincommitionfromorganizer
 } from "../ApiServices/ApiServices"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import MonthlyRevenueDashboard from "./monthlyRevenueChartWise"
+import CommonLoader from "../commonloader/CommonLoader"
 
 
 function AdminDashboardHome() {
@@ -26,6 +29,9 @@ function AdminDashboardHome() {
   const [loading, setLoading] = useState(true)
   const [monthlyRevenue, setMonthlyRevenue] = useState({})
   const[getEnquiryData,setGetEnquiryData] = useState([])
+  const[totalcommision,setTotalCommition] = useState({})
+
+
 
   const { auth } = useAuth()
   useEffect(() => {
@@ -39,6 +45,18 @@ function AdminDashboardHome() {
         console.error("Error fetching revenue:", error)
       }
     }
+
+      const getDashboardearnings = async () => {
+          try {
+            const response = await getAdmincommitionfromorganizer(auth?._id)
+             console.log("response",response)
+            if (response) {
+              setTotalCommition(response)
+            }
+          } catch (error) {
+            console.error("Error fetching revenue:", error)
+          }
+        }
 
     const getUsers = async () => {
       try {
@@ -95,7 +113,7 @@ function AdminDashboardHome() {
         getUsers(),
         handlegetpayment(),
         getMonthlyRevenues(),
-        
+        getDashboardearnings()
       ]).finally(() => {
         setLoading(false)
       })
@@ -132,20 +150,36 @@ function AdminDashboardHome() {
     : []
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto"></div>
-        </div>
-      </div>
-    )
+     return <CommonLoader/>
   }
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Stats Cards - Using your API data */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+
+
+           <Card className="bg-gradient-to-br from-green-400 to-green-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+    <CardTitle className="text-sm font-medium text-green-100">Total Commition</CardTitle>
+    <div className="h-12 w-12 bg-white/20 rounded-lg flex items-center justify-center">
+      <IndianRupee className="h-6 w-6 text-white" />
+    </div>
+  </CardHeader>
+  <CardContent>
+    <div className="text-3xl font-bold text-white">
+      {formatCurrency(totalcommision?.totalRevenue)}
+    </div>
+    {/* <div className="flex items-center mt-2">
+      <ArrowUpRight className="h-4 w-4 text-white/80 mr-1" />
+      <span className="text-sm text-white/90 font-medium">+14.2%</span>
+      <span className="text-sm text-white/70 ml-2">from last month</span>
+    </div> */}
+  </CardContent>
+</Card>
+
+
           <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-blue-100">Total Revenue</CardTitle>
@@ -155,11 +189,11 @@ function AdminDashboardHome() {
             </CardHeader>
             <CardContent>
               <div className="text-3xl font-bold text-white">{formatCurrency(totalrevenue?.totalRevenue)}</div>
-              <div className="flex items-center mt-2">
+              {/* <div className="flex items-center mt-2">
                 <ArrowUpRight className="h-4 w-4 text-white/80 mr-1" />
                 <span className="text-sm text-white/90 font-medium">+14.2%</span>
                 <span className="text-sm text-white/70 ml-2">from last month</span>
-              </div>
+              </div> */}
             </CardContent>
           </Card>
 

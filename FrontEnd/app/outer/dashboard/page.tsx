@@ -10,11 +10,12 @@ import {
   Lock,
 } from "lucide-react"
 import { Card, CardContent,CardHeader,CardTitle,CardDescription } from "@/components/ui/card"
-import AdmindashboardHome from "@/components/organizerdashboard/homedashboard"
+import OrganizerDashboardHome from "@/components/organizerdashboard/homedashboard"
 import EventManagement from "@/components/organizerdashboard/eventmanagement"
 import RevenueDashboard from "@/components/organizerdashboard/revenueanalytics"
 import { useAuth } from "@/lib/auth/auth-provider"
-import { getAllEnquiry } from "@/components/ApiServices/ApiServices"
+import { getAllEnquiry,getOrganizerDashboardstats } from "@/components/ApiServices/ApiServices"
+ 
 import {
   Sidebar,
   SidebarContent,
@@ -29,6 +30,7 @@ import {
   SidebarInset,
 } from "@/components/ui/sidebar"
   import CategoriesTable from "@/components/organizerdashboard/categoryes"
+   
  
 const sidebarItems = [
   { title: "Dashboard", icon: BarChart3, id: "dashboard" },
@@ -41,6 +43,8 @@ const sidebarItems = [
 function AdminDashboard() {
   const [activeTab, setActiveTab] = useState("dashboard")
   const {auth} = useAuth()
+
+
 
   if(auth?.status=="inActive"){
       return (
@@ -67,7 +71,6 @@ function AdminDashboard() {
   )
 }
 
-
   useEffect(()=>{
     getAllEnquiry()
   },[auth])
@@ -75,7 +78,7 @@ function AdminDashboard() {
   const renderContent = () => {
     switch (activeTab) {
       case "dashboard":
-        return <AdmindashboardHome />
+        return <OrganizerDashboardHome />
       case "events":
         return <EventManagement />
       case "revenue":

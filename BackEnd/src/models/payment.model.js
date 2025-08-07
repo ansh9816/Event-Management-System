@@ -1,4 +1,5 @@
  import mongoose from "mongoose";
+import { type } from "os";
 
 const PaymentSchema = new mongoose.Schema({
   orderId: String,             // razorpay_order_id
@@ -8,12 +9,26 @@ const PaymentSchema = new mongoose.Schema({
   currency: String,
   username: String,
   ordername: String,
-  organizationId: { type: mongoose.Schema.Types.ObjectId, ref: "Organization" },
+  organizationId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+  eventId:{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Event",
+  },
+  userId:{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+  },
   role:{
      type:String
   },
+  entrycode:{
+    type:String
+  },
+  email:{
+    type:String
+  },
   status: { type: String, enum: ["pending", "paid", "failed"], default: "paid" },
-  monthName: { type: String }, // New field for tracking income by month
+  monthName: { type: String },  
 }, { timestamps: true });
 
 export const Payment = mongoose.model("Payment", PaymentSchema);

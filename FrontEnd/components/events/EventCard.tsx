@@ -121,7 +121,7 @@ export default function EventCard({ event, onDelete,setFavariteId,setPendingEven
         </div>
         <div className="mt-5 flex items-center justify-between">
           <div className="text-sm text-gray-600">
-            By <span className="font-medium">{event?.Organizer?.name}</span>
+             <span className="font-medium">{event?.Organizer?.name}</span>
           </div>
         </div>
       </div>

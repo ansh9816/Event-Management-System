@@ -8,8 +8,9 @@ import {
   getAllOrganizerAndAttendee,
   getEvents,
   getTopPayments,
-  getMonthlyRevenue,
-  getAllEnquiry
+   getMonthlyRevenue,
+  getOrganizerDashboardstats
+  
 } from "../ApiServices/ApiServices"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
@@ -17,23 +18,23 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import MonthlyRevenueDashboard from "./monthlyRevenueChartWise"
 
 
-function AdminDashboardHome() {
+function OrganizerDashboardHome() {
   // Your original state variables
-  const [totalrevenue, setTotalRevenue] = useState({})
+  const [totalOrganizerrevenue, setTotalOrganizerRevenue] = useState({})
   const [users, setUsers] = useState({})
   const [allevents, setAllEvents] = useState({})
   const [bestperformenceevent, setBestPerformenceEvent] = useState({})
   const [loading, setLoading] = useState(true)
-  const [monthlyRevenue, setMonthlyRevenue] = useState({})
-  const[getEnquiryData,setGetEnquiryData] = useState([])
+   
 
   const { auth } = useAuth()
   useEffect(() => {
-    const handlegetpayment = async () => {
+    const getDashboardearnings = async () => {
       try {
-        const response = await getRevenue(auth?._id)
-        if (response?.statuscode == 200) {
-          setTotalRevenue(response?.data)
+        const response = await getOrganizerDashboardstats(auth?._id)
+         console.log("response",response)
+        if (response) {
+          setTotalOrganizerRevenue(response)
         }
       } catch (error) {
         console.error("Error fetching revenue:", error)
@@ -54,6 +55,7 @@ function AdminDashboardHome() {
     const getAllEvents = async () => {
       try {
         const response = await getEvents(auth?._id)
+         
         if (response?.statuscode == 201) {
           setAllEvents(response?.data)
         }
@@ -73,19 +75,6 @@ function AdminDashboardHome() {
       }
     }
 
-    const getMonthlyRevenues = async () => {
-      try {
-        const response = await getMonthlyRevenue(auth?._id)
-        console.log("month", response)
-        if (response?.statuscode == 200) {
-          setMonthlyRevenue(response?.data)
-        }
-      } catch (error) {
-        console.error("Error fetching monthly revenue:", error)
-      }
-    }
-
-
 
     if (auth?._id) {
       setLoading(true)
@@ -93,8 +82,8 @@ function AdminDashboardHome() {
         getBestPerformenceEvent(),
         getAllEvents(),
         getUsers(),
-        handlegetpayment(),
-        getMonthlyRevenues(),
+        getDashboardearnings(),
+         
         
       ]).finally(() => {
         setLoading(false)
@@ -108,6 +97,7 @@ function AdminDashboardHome() {
       currency: "INR",
     }).format(amount || 0)
   }
+
 
   const formatNumber = (num: any) => {
     return new Intl.NumberFormat("en-IN").format(num || 0)
@@ -145,34 +135,57 @@ function AdminDashboardHome() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Stats Cards - Using your API data */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+
+         <Card className="bg-gradient-to-br from-green-400 to-green-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+    <CardTitle className="text-sm font-medium text-green-100">Total Revenue</CardTitle>
+    <div className="h-12 w-12 bg-white/20 rounded-lg flex items-center justify-center">
+      <IndianRupee className="h-6 w-6 text-white" />
+    </div>
+  </CardHeader>
+  <CardContent>
+    <div className="text-3xl font-bold text-white">
+      {formatCurrency(totalOrganizerrevenue?.totalRevenue)}
+    </div>
+    {/* <div className="flex items-center mt-2">
+      <ArrowUpRight className="h-4 w-4 text-white/80 mr-1" />
+      <span className="text-sm text-white/90 font-medium">+14.2%</span>
+      <span className="text-sm text-white/70 ml-2">from last month</span>
+    </div> */}
+  </CardContent>
+</Card>
+
+
+
+
           <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-blue-100">Total Revenue</CardTitle>
+              <CardTitle className="text-sm font-medium text-blue-100">Admin Revenue</CardTitle>
               <div className="h-12 w-12 bg-white/20 rounded-lg flex items-center justify-center">
                 <IndianRupee className="h-6 w-6 text-white" />
               </div>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-white">{formatCurrency(totalrevenue?.totalRevenue)}</div>
-              <div className="flex items-center mt-2">
+              <div className="text-3xl font-bold text-white">{formatCurrency(totalOrganizerrevenue?.totalAmountFromOrganizers)}</div>
+              {/* <div className="flex items-center mt-2">
                 <ArrowUpRight className="h-4 w-4 text-white/80 mr-1" />
                 <span className="text-sm text-white/90 font-medium">+14.2%</span>
                 <span className="text-sm text-white/70 ml-2">from last month</span>
-              </div>
+              </div> */}
             </CardContent>
           </Card>
 
           <Card className="bg-gradient-to-br from-purple-500 to-pink-500 text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-purple-100">Total Users</CardTitle>
-              <div className="h-12 w-12 bg-white/20 rounded-lg flex items-center justify-center">
-                <Users className="h-6 w-6 text-white" />
-              </div>
+              <CardTitle className="text-sm font-medium text-purple-100">Organizer Revenue</CardTitle>
+             <div className="h-12 w-12 bg-white/20 rounded-lg flex items-center justify-center">
+      <IndianRupee className="h-6 w-6 text-white" />
+    </div>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-white">{formatNumber(users?.Users?.length)}</div>
-              <p className="text-sm text-white/80 mt-2">Active platform users</p>
+              <div className="text-3xl font-bold text-white">{formatCurrency(totalOrganizerrevenue?.totalOrganizerEarning)}</div>
+             
             </CardContent>
           </Card>
 
@@ -185,7 +198,7 @@ function AdminDashboardHome() {
             </CardHeader>
             <CardContent>
               <div className="text-3xl font-bold text-white">{formatNumber(allevents?.length)}</div>
-              <p className="text-sm text-white/80 mt-2">Events created</p>
+              
             </CardContent>
           </Card>
         </div>
@@ -194,7 +207,7 @@ function AdminDashboardHome() {
         <div className="grid grid-cols-1 lg:grid-cols-1 gap-6">
           {/* Revenue Chart */}
           <Card className="bg-white shadow-lg">
-            <MonthlyRevenueDashboard monthlyRevenue={monthlyRevenue} />
+            <MonthlyRevenueDashboard monthlyRevenue={totalOrganizerrevenue?.monthlyRevenue} />
           </Card>
 
           {/* Top Event Performance - Using your API data */}
@@ -260,5 +273,5 @@ function AdminDashboardHome() {
   )
 }
 
-export default AdminDashboardHome
+export default OrganizerDashboardHome
 

@@ -41,7 +41,7 @@ const PaymentModal = ({ eventdata, setPaymentData, handleRegisterEvent }: Paymen
         amount: eventdata?.Price || 0,
         ordername: eventdata?.Event_title || "",
         username: auth?.name || "",
-        organizationId: auth?.createdBy || eventdata?.organizationId || "",
+        organizationId: auth?._id || "",
         eventId: eventdata?._id || "",
         role: auth?.role || "",
         userId:  auth?._id || "",
@@ -207,7 +207,7 @@ const PaymentModal = ({ eventdata, setPaymentData, handleRegisterEvent }: Paymen
   const handlePaymentSuccess = async (response: any, orderData: any) => {
     try {
       setIsVerifyingPayment(true)
-
+      
       toast({
         title: "Payment Successful!",
         description: "Verifying payment and registering for event...",
@@ -222,10 +222,11 @@ const PaymentModal = ({ eventdata, setPaymentData, handleRegisterEvent }: Paymen
         currency: "INR",
         username: auth?.name,
         ordername: eventdata?.Event_title,
-        organizationId: eventdata?.organizationId || auth?.createdBy,
+        organizationId:  eventdata?.createdBy,
         eventId: eventdata?._id,
         role: auth?.role,
-        userId: auth?.id || auth?._id,
+        userId: auth?._id,
+        email:  auth?.email 
       }
 
       const paymentResponse = await VerifyPayment(verificationData)
@@ -253,7 +254,7 @@ const PaymentModal = ({ eventdata, setPaymentData, handleRegisterEvent }: Paymen
       setIsLoading(false)
       setIsCreatingOrder(false)
       setIsVerifyingPayment(false)
-      setPaymentData({}) // Close modal
+      setPaymentData({}) 
     }
   }
 
