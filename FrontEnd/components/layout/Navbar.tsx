@@ -151,7 +151,7 @@ export default function Navbar() {
               : auth?.role === "organizer" && auth?.membershipType == "outer"
               ? "/outer/dashboard"
               : auth?.role === "organizer" && auth?.membershipType == "inner"
-              ? "/inner/dashboard"
+              ? "/organizerdashboard"
               : null,
         }
       : null,
@@ -188,51 +188,10 @@ export default function Navbar() {
 
 
           <div className="hidden md:flex items-center space-x-4">
-            {/* <motion.div
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="relative cursor-pointer"
-              onClick={() => setIsSearchOpen(!isSearchOpen)}
-            >
-              <Search
-                className={cn(
-                  "h-5 w-5 transition-colors",
-                  pathname === "/" && !isScrolled ? "text-white" : "text-foreground",
-                )}
-              />
-            </motion.div> */}
-
-            {/* {isSearchOpen && (
-              <motion.div
-                initial={{ opacity: 0, width: 0 }}
-                animate={{ opacity: 1, width: "200px" }}
-                exit={{ opacity: 0, width: 0 }}
-                transition={{ duration: 0.3 }}
-              >
-                <Input
-                  type="text"
-                  placeholder="Search events..."
-                  className="h-9 w-full focus-visible:ring-primary"
-                  autoFocus
-                />
-              </motion.div>
-            )} */}
+            
 
             {auth ? (
               <>
-
-
-                {/* {canCreateEvent && (
-                  <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                    <Button asChild variant="default" className="rounded-full">
-                      <Link href="/events/create">
-                        <PlusCircle className="mr-2 h-4 w-4" />
-                        Create Event
-                      </Link>
-                    </Button>
-                  </motion.div>
-                )} */}
-
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
@@ -250,7 +209,6 @@ export default function Navbar() {
                       </div>
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
-                     
                     {
                       auth?.role =="attendee" && (
                          <DropdownMenuItem asChild>
@@ -260,7 +218,6 @@ export default function Navbar() {
                     </DropdownMenuItem>
                       )
                     }
-
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
                       onClick={handlelogoutUser}

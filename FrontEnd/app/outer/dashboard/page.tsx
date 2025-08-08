@@ -8,6 +8,8 @@ import {
   Bell,
   BarChart3,
   Lock,
+  MessageCircleQuestion, CalendarCheck, Grid,
+  Settings
 } from "lucide-react"
 import { Card, CardContent,CardHeader,CardTitle,CardDescription } from "@/components/ui/card"
 import OrganizerDashboardHome from "@/components/organizerdashboard/homedashboard"
@@ -30,13 +32,19 @@ import {
   SidebarInset,
 } from "@/components/ui/sidebar"
   import CategoriesTable from "@/components/organizerdashboard/categoryes"
+import AssignEvents from "@/components/organizerdashboard/AssignEvents"
+import BookingDetailsTable from "@/components/organizerdashboard/Bookingdetails"
+import UserProfile from "@/components/organizerdashboard/Profile"
    
  
 const sidebarItems = [
   { title: "Dashboard", icon: BarChart3, id: "dashboard" },
   { title: "Events Management", icon: Calendar, id: "events" },
   { title: "Revenue Analytics", icon: DollarSign, id: "revenue" },
-  { title: "Categoryes", icon: Bell, id: "Categoryes" },
+  { title: "Assign Events", icon: MessageCircleQuestion, id: "AssignEvents" },
+   { title: "Categoryes", icon: Grid, id: "Categoryes" },
+  { title: "Booking Details", icon: CalendarCheck, id: "BookingDetails" },
+  {title:"Setting",icon:Settings, id:"Setting"}
 ]
 
 
@@ -85,6 +93,12 @@ function AdminDashboard() {
         return <RevenueDashboard />
       case "Categoryes":
         return <CategoriesTable />
+        case "AssignEvents":
+        return <AssignEvents/>
+        case "BookingDetails":
+        return <BookingDetailsTable/>
+        case "Setting" :
+         return <UserProfile/>
     }
   }
   return (

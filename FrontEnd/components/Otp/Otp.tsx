@@ -1,7 +1,6 @@
 
 'use client'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp"
 import { useState } from "react"
@@ -51,9 +50,14 @@ const OtpModel = ({ openotpModel, HandleCloseOtpModel }: { openotpModel: boolean
                     case "admin":
                         router.push("/dashboard")
                         break;
-                    case "organizer":
-                        router.push("/outer/dashboard")
-                        break;
+                     case "organizer":
+                         if(result?.data?.user?.membershipType=="outer"){
+                             router.push("/outer/dashboard")
+                             break;
+                         }else{
+                             router.push("/organizerdashboard")
+                             break;
+                         } 
                     case "attendee":
                         router.push("/")
                         break;

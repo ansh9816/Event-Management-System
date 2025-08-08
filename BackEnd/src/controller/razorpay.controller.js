@@ -741,3 +741,22 @@ export const organizerDashboardstats = asynchandler(async (req, res) => {
     res.status(500).json({ error: "Server error" });
   }
      })
+
+
+     export const  getBookingDetailsByCheckinNo = asynchandler(async(req,res)=>{
+        try {
+           const {organizationId,checkInNo} = req.query;
+
+           if(!checkInNo){
+            throw new ApiError(400, "checkInNo is required");
+           }
+
+           const result = await Payment.findOne({organizationId,entrycode:checkInNo});
+           if(!result){
+            throw new ApiError(400, "Booking not found");
+           }
+           return res.status(200).json(new ApiResponse(200,result,"Booking details found successfully"));
+        } catch (error) {
+           throw new ApiError(400, error.message);
+        }
+     })

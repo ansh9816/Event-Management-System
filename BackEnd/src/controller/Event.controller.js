@@ -144,24 +144,53 @@ export const deleteEvent = asynchandler(async (req, res) => {
   }
 });
 
+// export const getEvents = asynchandler(async (req, res) => {
+//   try {
+//     const { organizationId } = req.query;
+
+//     const authId =
+//       req.user.role == "attendee" ? {} : { createdBy: organizationId };
+
+//     const evets = await Event.find(authId).populate("createdBy")
+//       .populate({ path: "Category" })
+//       .populate("attendee");
+
+//     return res
+//       .status(201)
+//       .json(new ApiResponse(201, evets, "Events fetched successfully"));
+//   } catch (error) {
+//     throw new ApiError(400, error.message);
+//   }
+// });
+
+
+
 export const getEvents = asynchandler(async (req, res) => {
   try {
     const { organizationId } = req.query;
 
-    const authId =
-      req.user.role == "attendee" ? {} : { createdBy: organizationId };
+    const filter =
+      req.user.role === "attendee"
+        ? {}
+        : { createdBy: organizationId };
 
-    const evets = await Event.find(authId).populate("createdBy")
+    const events = await Event.find(filter)
+      .populate("createdBy")
       .populate({ path: "Category" })
-      .populate("attendee");
+      .populate("attendee")
+      .sort({
+       
+        createdAt: -1 // Then newest first
+      });
 
     return res
       .status(201)
-      .json(new ApiResponse(201, evets, "Events fetched successfully"));
+      .json(new ApiResponse(201, events, "Events fetched successfully"));
   } catch (error) {
     throw new ApiError(400, error.message);
   }
 });
+
 
 export const getEventById = asynchandler(async (req, res) => {
   try {
@@ -392,14 +421,50 @@ export const updateEventStatus = asynchandler(async (req, res) => {
   }
 });
 
+// export const getAllEventsWithoutAuth = asynchandler(async (req, res) => {
+//   try {
+//     const events = await Event.find({})
+//       .populate({ path: "Category" })
+//       .populate("organizer");
+//     if (!events) {
+//       throw new ApiError(400, "Events not found");
+//     }
+//     return res
+//       .status(201)
+//       .json(new ApiResponse(200, events, "Events found successfully"));
+//   } catch (error) {
+//     throw new ApiError(400, error.message);
+//   }
+// });
+
+
+
 export const getAllEventsWithoutAuth = asynchandler(async (req, res) => {
   try {
-    const events = await Event.find({})
-      .populate({ path: "Category" })
-      .populate("organizer");
-    if (!events) {
+    const events = await Event.aggregate([
+      {
+        $addFields: {
+          isMine: {
+            $cond: [
+              { $eq: ["$createdBy", req.user?._id] }, // Check if you created it
+              0, // Yours → priority 0 (comes first)
+              1  // Others → priority 1 (comes later)
+            ]
+          }
+        }
+      },
+      { $sort: { isMine: 1, createdAt: -1 } } // Sort by isMine first, then newest
+    ]);
+
+    await Event.populate(events, [
+      { path: "Category" },
+      { path: "organizer" }
+    ]);
+
+    if (!events.length) {
       throw new ApiError(400, "Events not found");
     }
+
     return res
       .status(201)
       .json(new ApiResponse(200, events, "Events found successfully"));

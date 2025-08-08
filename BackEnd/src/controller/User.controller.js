@@ -6,7 +6,6 @@ import { createAccessToken } from "../utils/AccessToken/AccessToken.js";
 import { createRefreshToken } from "../utils/RefreshToken/RefreshToken.js";
 import { generateOTP } from "../utils/GenrateOtp/genrateOtp.js";
 import { sendOtpToMail } from "../utils/Nodemailer/NodeMailer.js";
-
 import bcrypt from "bcrypt";
 
 export const registerUser = asynchandler(async (req, res) => {
@@ -123,7 +122,6 @@ export const getAllOrganizer = asynchandler(async (req, res) => {
     throw new ApiError(400, error.message);
   }
 });
-
 
 
 export const loginUser = asynchandler(async (req, res) => {
@@ -366,20 +364,41 @@ export const toggleFavorite = asynchandler(async (req, res) => {
   }
 });
 
+ 
+// Edit Profile with Password Change
 export const EditUserProfile = asynchandler(async (req, res) => {
   try {
-    const { name, email, password } = req.body;
-    const user = req.user;
-    const updatedUser = await User.findByIdAndUpdate(
-      user._id,
-      { name, email, password },
-      { new: true }
-    );
+    const { name, email, phone, address, currentPassword, newPassword } = req.body;
+
+    const user = await User.findById(req.user._id);
+
+    if (!user) {
+      throw new ApiError(404, "User not found");
+    }
+   
+    if (currentPassword && newPassword) {
+      const isMatch = await bcrypt.compare(currentPassword, user.password);
+       
+      if (!isMatch) {
+        throw new ApiError(400, "Current password is incorrect");
+      }
+
+      // Hash the new password
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+      user.password = hashedPassword;
+    }
+
+    // Update other profile fields
+    if (name) user.name = name;
+    if (email) user.email = email;
+    if (phone) user.phone = phone;
+    if (address) user.address = address;
+
+    const updatedUser = await user.save();
+
     return res
       .status(200)
-      .json(
-        new ApiResponse(200, updatedUser, "User profile updated successfully")
-      );
+      .json(new ApiResponse(200, updatedUser, "User profile updated successfully"));
   } catch (error) {
     throw new ApiError(400, error.message);
   }
@@ -444,12 +463,21 @@ export const verifyOtp = asynchandler(async (req, res) => {
       sameSite: "none",
       maxAge: 24 * 60 * 60 * 1000,
     });
-    res.cookie("role", user.role, {
+  res.cookie("role", user.role, {
   httpOnly: false, // Accessible in middleware & browser
   secure: process.env.NODE_ENV === "production",
   sameSite: "strict",
   path: "/",
 });
+
+    if(user.role === "organizer"){
+      res.cookie("membershipType", user.membershipType, {
+        httpOnly: false, // Accessible in middleware & browser
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        path: "/",
+      });
+    }
     return res
       .status(200)
       .json(new ApiResponse(200, { user, acessToken }, "Login successful"));

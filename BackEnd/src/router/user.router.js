@@ -33,4 +33,6 @@ router.get('/get-userby-id',isAuth,getUserById)
 
 router.delete('/delete-admin',isAuth,deleteAdmin)
 
+router.put('/edit-user-profile',isAuth,EditUserProfile)
+
 export default router

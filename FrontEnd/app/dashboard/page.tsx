@@ -11,7 +11,9 @@ import {
   Send,
   Mail,
   Lock,
-  Phone
+  Phone,
+   MessageCircleQuestion, CalendarCheck, Grid,
+   Settings
 } from "lucide-react"
 import { Card, CardContent,CardHeader,CardTitle,CardDescription } from "@/components/ui/card"
  
@@ -37,6 +39,8 @@ import {
 } from "@/components/ui/sidebar"
 import CategoriesTable from "@/components/dashboard/CategoriesTable"
 import EnquiryTable from "@/components/Admindashboard/EnquirySection"
+import BookingDetailsTable from "@/components/organizerdashboard/Bookingdetails"
+import UserProfile from "@/components/organizerdashboard/Profile"
  
 
 const sidebarItems = [
@@ -45,11 +49,10 @@ const sidebarItems = [
   { title: "Users Management", icon: Users, id: "users" },
   { title: "Revenue Analytics", icon: DollarSign, id: "revenue" },
  
-  { title: "Categoryes", icon: Bell, id: "Categoryes" },
-  { title: "Enquiry Management", icon: Bell, id: "Enquiry Management" },
-
-
-   
+  { title: "Categoryes", icon: Grid, id: "Categoryes" },
+  { title: "Enquiry Management", icon: MessageCircleQuestion, id: "EnquiryManagement" },
+  { title: "Booking Details", icon: CalendarCheck, id: "BookingDetails" },
+  { title: "Setting", icon: Settings, id: "Seeting" },
 ]
 
 
@@ -111,9 +114,15 @@ function AdminDashboard() {
         return <RevenueDashboard />
       case "Categoryes":
         return <CategoriesTable />
+
       case "Enquiry Management":
         return <EnquiryTable />
-      
+
+        case "BookingDetails":
+                return <BookingDetailsTable/>
+                case "Seeting":
+                return <UserProfile/>
+  
     }
   }
 

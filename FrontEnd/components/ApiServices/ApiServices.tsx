@@ -120,7 +120,7 @@ export const EditProfile = (formData: any) => {
 
  export const EditUsers = async (formData: any) => {
    try {
-      const response = await putDataWIthId('/user/edit-user', formData,)
+      const response = await putDataWIthId('/user/edit-user-profile', formData,)
       return response
    } catch (error) {
       throw error
@@ -520,6 +520,15 @@ export const getAllCategory = async (organizationId:string) => {
    export const getAdmincommitionfromorganizer = async(organizationId:string) => {
       try {
          const response = await getData(`/payment/get-admin-revenue-from-organizer?organizationId=${organizationId}`)
+         return response
+      } catch (error) {
+         throw error
+      }
+   }
+
+   export const getBookingDetailsByCheckinNo = async(organizationId:string,checkinNo:string) => {
+      try {
+         const response = await getData(`/payment/get-booking-data?organizationId=${organizationId}&checkInNo=${checkinNo}`)
          return response
       } catch (error) {
          throw error

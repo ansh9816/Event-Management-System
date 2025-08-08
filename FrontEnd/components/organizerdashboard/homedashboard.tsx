@@ -9,13 +9,15 @@ import {
   getEvents,
   getTopPayments,
    getMonthlyRevenue,
-  getOrganizerDashboardstats
+  getOrganizerDashboardstats,
+  getBookingDetailsByCheckinNo
   
 } from "../ApiServices/ApiServices"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import MonthlyRevenueDashboard from "./monthlyRevenueChartWise"
+import CommonLoader from "../commonloader/CommonLoader"
 
 
 function OrganizerDashboardHome() {
@@ -117,17 +119,17 @@ function OrganizerDashboardHome() {
   const pieData = bestperformenceevent?.totalAdmin
     ? [
         { name: "Admin Revenue", value: bestperformenceevent?.totalAdmin, color: "#3b82f6" },
-        // { name: "Super Admin Commission", value: bestperformenceevent.totalSuperAdmin, color: "#10b981" },
       ]
     : []
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto"></div>
-        </div>
-      </div>
+      // <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      //   <div className="text-center">
+      //     <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto"></div>
+      //   </div>
+      // </div>
+      <CommonLoader/>
     )
   }
 
