@@ -172,6 +172,8 @@ export const getEvents = asynchandler(async (req, res) => {
     const filter =
       req.user.role === "attendee"
         ? {}
+        :  req.user.role ==="organizer" && req.user.membershipType==="inner"
+        ?  {}
         : { createdBy: organizationId };
 
     const events = await Event.find(filter)
@@ -179,8 +181,7 @@ export const getEvents = asynchandler(async (req, res) => {
       .populate({ path: "Category" })
       .populate("attendee")
       .sort({
-       
-        createdAt: -1 // Then newest first
+        createdAt: -1 
       });
 
     return res
@@ -214,7 +215,7 @@ export const getEventById = asynchandler(async (req, res) => {
 
 export const filterEvents = asynchandler(async (req, res) => {
   try {
-    const { organizationId, category } = req.query;
+    const { organizationId, category,role,membershipType } = req.query;
 
     if (!category) {
       throw new ApiError(400, "Category is required");
@@ -231,11 +232,10 @@ export const filterEvents = asynchandler(async (req, res) => {
     const monthAgo = new Date();
     monthAgo.setMonth(monthAgo.getMonth() - 1);
 
-    let query = {};
+    let query = role=="admin" || (role=="organizer" && membershipType=="outer" )
+                ? {createdBy : organizationId} 
+                : {}
 
-    if (organizationId) {
-      query.createdBy = organizationId;
-    }
 
     //  Apply category filter
     if (category === "Today") {
@@ -446,14 +446,14 @@ export const getAllEventsWithoutAuth = asynchandler(async (req, res) => {
         $addFields: {
           isMine: {
             $cond: [
-              { $eq: ["$createdBy", req.user?._id] }, // Check if you created it
-              0, // Yours → priority 0 (comes first)
-              1  // Others → priority 1 (comes later)
+              { $eq: ["$createdBy", req.user?._id] },  
+              0,  
+              1   
             ]
           }
         }
       },
-      { $sort: { isMine: 1, createdAt: -1 } } // Sort by isMine first, then newest
+      { $sort: { isMine: 1, createdAt: -1 } } 
     ]);
 
     await Event.populate(events, [

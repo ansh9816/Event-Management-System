@@ -67,7 +67,16 @@ export const getAssignEvents = asynchandler(async (req, res) => {
      if(!organizationId){
        throw new ApiError(400,"organizationId is required")
      }
-     const event = await AssignEvent.find({organizationId,userId}).populate("eventIds").populate("organizationId").populate("userId");
+    const event = await AssignEvent.find({ organizationId, userId })
+  .populate({
+    path: "eventIds",
+    populate: {
+      path: "attendee",  
+      model: "User"      
+    }
+  })
+  .populate("organizationId")
+  .populate("userId");
      if(!event){
        throw new ApiError(400,"Event not found")
      }
