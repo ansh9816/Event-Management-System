@@ -272,7 +272,7 @@ export const filterEvents = asynchandler(async (req, res) => {
 
 export const Registed_Attendees = asynchandler(async (req, res) => {
   try {
-    const { eventId } = req.query;
+    const { eventId,entrycode } = req.query;
     const user = req.user;
 
     // 🛡️ 1. Check if user is attendee
@@ -301,7 +301,10 @@ export const Registed_Attendees = asynchandler(async (req, res) => {
     //  4. Update Event: add user to attendee list
     await Event.findByIdAndUpdate(
       event._id,
-      { $push: { attendee: existingUser._id } },
+      { 
+        $push: { attendee: existingUser._id } ,
+        $set: {entrycode:entrycode}
+      },
       { new: true }
     );
 
@@ -309,6 +312,7 @@ export const Registed_Attendees = asynchandler(async (req, res) => {
     const updatedUser = await User.findByIdAndUpdate(
       existingUser._id,
       { $push: { registered_attendees: event._id } },
+      
       { new: true }
     ).populate("registered_attendees");
 
@@ -319,6 +323,7 @@ export const Registed_Attendees = asynchandler(async (req, res) => {
     throw new ApiError(400, error.message);
   }
 });
+
 
 export const Remove_Registered_Event = asynchandler(async (req, res) => {
   try {

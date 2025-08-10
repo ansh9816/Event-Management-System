@@ -73,151 +73,6 @@ const generateEntryCode = () => {
 
 
 
-// export const verifyPayment = asynchandler(async (req, res) => {
-//   try {
-//     const {
-//       razorpay_order_id,
-//       razorpay_payment_id,
-//       razorpay_signature,
-//       amount,
-//       currency,
-//       username,
-//       ordername,
-//       organizationId,
-//       eventId,
-//       role,
-//       userId,
-//       email
-//     } = req.body;
-
-  
-
-//     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
-//       throw new ApiError(400, "All payment verification fields are required");
-//     }
-
-//     //  Generate expected signature
-//     const hmac = crypto.createHmac("sha256", process.env.RAZORPAY_KEY_SECRET);
-//     hmac.update(`${razorpay_order_id}|${razorpay_payment_id}`);
-//     const generatedSignature = hmac.digest("hex");
-
-//     const isValidSignature = generatedSignature === razorpay_signature;
-//     const status = isValidSignature ? "paid" : "failed";
-
-//     const monthName = new Date().toLocaleString("default", { month: "long" });
-     
-//     //  Save payment record
-
-//      const entrycode = generateEntryCode();
-
-//     let amountinrupees = amount / 100;
-//     const paymentData = await Payment.create({
-//       orderId: razorpay_order_id,
-//       paymentId: razorpay_payment_id,
-//       signature: razorpay_signature,
-//       amount:amountinrupees,
-//       currency,
-//       username,
-//       ordername,
-//       organizationId,
-//       status,
-//       monthName,
-//       role,
-//       userId
-//     });
-
-//     if (isValidSignature) {
-//       //  Fetch event with creator info
-//       const event = await Event.findById({_id:eventId}).populate("createdBy");
-//       if (!event) throw new ApiError(404, "Event not found");
-
-//       let adminId = await User.findOne({ role: "admin" }).select("_id");
-//       let commissionAmount = 0;
-//       let organizerAmount = 0;
-
-//       let adminEarning;
-//       let organizerEarning;
-     
-
-//       //  If Admin created the event: Admin gets 100%
-//       if (event.createdBy.role === "admin") {
-//         commissionAmount = amount;
-//        await AdminEarning.create({
-//           eventId: event._id,
-//           adminId: event.createdBy._id,
-//           organizerId: null,
-//           attendeeName: username,
-//           eventName: ordername,
-//           commissionAmount,
-//           amountFromOrganizers: 0,  
-//           monthName,
-//         });
-//       }
-//       // If Outer Organizer created the event: Admin gets 25%
-//       else if (
-//         event.createdBy.role === "organizer" &&
-//         event.createdBy.membershipType === "outer"
-//       ) {
-//         commissionAmount = (amountinrupees * 25) / 100;
-//         organizerAmount = amountinrupees - commissionAmount;
-
-//        adminEarning = await AdminEarning.create({
-//           eventId: event._id,
-//           adminId: adminId._id,
-//           organizerId: event.createdBy._id,
-//           attendeeName: username,
-//           eventName: ordername,
-//           commissionAmount,
-//           amountFromOrganizers: commissionAmount,  
-//           monthName,
-//         });
-
-//         //  Organizer's earning record
-//      organizerEarning =  await OrganizerEarning.create({
-//           eventId: event._id,
-//           organizerId: event.createdBy._id,
-//           attendeeName: username,
-//           eventName: ordername,
-//           totalAmount: amountinrupees,
-//           amountPaidToAdmin: commissionAmount,
-//           organizerEarning: organizerAmount,
-//           monthName,
-//         });
-//       }
-
-//       return res
-//         .status(200)
-//         .json(
-//           new ApiResponse(
-//             200,
-//             {paymentData,adminEarning,organizerEarning},
-//             "Payment verified & earnings distributed successfully"
-//           )
-//         );
-//     } else {
-//       return res
-//         .status(400)
-//         .json(
-//           new ApiResponse(
-//             400,
-//             paymentData,
-//             "Payment verification failed, saved as failed"
-//           )
-//         );
-//     }
-//   } catch (error) {
-//     throw new ApiError(400, error?.message || "Payment verification failed");
-//   }
-// });
-
-
-
- 
-
-// Generate Entry Code (8-character alphanumeric) 
-// Send entry code to user's email
- 
-
 export const verifyPayment = asynchandler(async (req, res) => {
   try {
     const {
@@ -236,6 +91,8 @@ export const verifyPayment = asynchandler(async (req, res) => {
     } = req.body;
 
     console.log("req.body",req.body)
+
+    
 
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
       throw new ApiError(400, "All payment verification fields are required");
@@ -280,10 +137,15 @@ export const verifyPayment = asynchandler(async (req, res) => {
       );
     }
 
+
     const event = await Event.findById(eventId).populate("createdBy");
+
+     console.log("event",event)
     if (!event) throw new ApiError(404, "Event not found");
 
     const admin = await User.findOne({ role: "admin" }).select("_id");
+
+    console.log("admin",admin)
     let commissionAmount = 0;
     let organizerAmount = 0;
     let adminEarning = null;

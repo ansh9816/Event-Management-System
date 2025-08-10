@@ -17,7 +17,7 @@ interface PaymentModalProps {
   setPaymentData: (data: any) => void
   handleRegisterEvent: (id: string) => void
 }
-
+ 
 declare global {
   interface Window {
     Razorpay: any
@@ -229,12 +229,13 @@ const PaymentModal = ({ eventdata, setPaymentData, handleRegisterEvent }: Paymen
         email:  auth?.email 
       }
 
-      const paymentResponse = await VerifyPayment(verificationData)
-
+       const paymentResponse = await VerifyPayment(verificationData)
+       
+       console.log("paymentResponse", paymentResponse)
       if (paymentResponse?.success || paymentResponse?.statusCode === 200 || paymentResponse?.statuscode === 200) {
         // Register for event
-        await handleRegisterEvent(eventdata?._id)
-
+        await handleRegisterEvent(eventdata?._id,paymentResponse?.data?.paymentData?.entrycode)
+   
         toast({
           title: "Registration Complete!",
           description: "You have successfully registered for the event.",

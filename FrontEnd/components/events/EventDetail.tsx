@@ -62,9 +62,9 @@ export default function EventDetail() {
 
     
 
-  const handleRegisterEvent = async (id: string) => {
+  const handleRegisterEvent = async (id: string,entrycode:string) => {
     try {
-      const response = await addRegisterEvent(id)
+      const response = await addRegisterEvent(id,entrycode)
       if (response?.data) {
         toast({
           title: "Event Registered",
@@ -246,7 +246,6 @@ export default function EventDetail() {
           </div>
         </div>
       </div>
-
       {/* Payment Modal */}
       <PaymentModel eventdata={paymentData} setPaymentData={setPaymentData} handleRegisterEvent={handleRegisterEvent} />
     </>

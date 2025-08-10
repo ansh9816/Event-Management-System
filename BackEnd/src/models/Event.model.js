@@ -58,7 +58,9 @@ const EventSchema = new Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
     },
-
+    entrycode:{
+      type:String
+    },
     image: {
       type: String,
       required: true,
