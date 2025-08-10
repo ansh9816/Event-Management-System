@@ -96,16 +96,11 @@ useEffect(() => {
   handleFavoriteToggle();
 }, [favariteId]);
 
-
-  console.log("auth",auth)
-   const organizationId = auth?.role == "attendee" 
-                          ? ""
-                          :auth?._id
-
+   const organizaionId = auth?._id
  useEffect(() => {
   if (!categoryName) return;
   setLoading(true);
-  filterEvents(organizationId || "", categoryName).then((res) => {
+  filterEvents(organizaionId, categoryName,auth?.role,auth?.membershipType).then((res) => {
     setFilterdata(res?.data);
     setLoading(false);
   });

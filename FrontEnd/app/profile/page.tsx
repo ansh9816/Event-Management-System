@@ -5,16 +5,77 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { User, Mail, Calendar, Heart, Settings, Edit3, MapPin, Clock, Star, Trophy, Gift, Camera } from "lucide-react"
- import { useAuth } from "@/lib/auth/auth-provider"
+import { User, Mail, Calendar, Heart, Settings, Edit3, MapPin, Clock, Star, Trophy, Gift, Camera, Edit, Phone, Shield, Lock, Eye, EyeOff, Loader2 } from "lucide-react"
+import { useAuth } from "@/lib/auth/auth-provider"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { format } from "date-fns"
- import EditProfileModal from "@/components/Profile/EditProfileModel"
 import Link from "next/link"
- import StatsCard from "@/components/Profile/StarCard"
-
+import StatsCard from "@/components/Profile/StarCard"
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
+import { EditUsers } from "@/components/ApiServices/ApiServices"
+import { useToast } from "@/components/ui/use-toast"
+import { useEffect } from "react"
 export default function UserProfile() {
-  const { auth } = useAuth()
-  const [showEditModal, setShowEditModal] = useState(false)
+  const { auth, refreshUser } = useAuth()
+  const { toast } = useToast()
+  const [isSheetOpen, setIsSheetOpen] = useState(false)
+  const [showOldPassword, setShowOldPassword] = useState(false)
+  const [showNewPassword, setShowNewPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const [loader, setLoader] = useState(false)
+  const [editUser, setEditUser] = useState({
+
+  })
+
+
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setEditUser({
+      ...editUser,
+      [name]: value,
+    });
+  }
+
+  const handleSubmit = async () => {
+    try {
+      setLoader(true)
+      const response = await EditUsers(editUser)
+      if (response?.statuscode == 200) {
+        toast({
+          title: "Profile Updated Successfully",
+          description: "Your profile has been updated successfully.",
+          variant: "default",
+        })
+        await refreshUser()
+        setLoader(false)
+        setIsSheetOpen(false)
+      }
+    } catch (error) {
+      setLoader(false)
+      toast({
+        title: "Error",
+        description: error?.response?.data?.message || "Failed to update profile. Please try again.",
+        variant: "destructive",
+      })
+    }
+  }
+
+
+  useEffect(() => {
+    if (auth) {
+      setEditUser({
+        name: auth.name,
+        email: auth.email,
+        phone: auth.phone,
+        address: auth.address,
+        currentPassword: "",
+        newPassword: "",
+      })
+    }
+  }, [auth])
+
 
   if (!auth) {
     return (
@@ -73,7 +134,7 @@ export default function UserProfile() {
                       {auth.name?.charAt(0)?.toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
-                  
+
                 </div>
 
                 {/* User Info */}
@@ -105,7 +166,7 @@ export default function UserProfile() {
                 {/* Action Buttons */}
                 <div className="flex gap-3">
                   <Button
-                    onClick={() => setShowEditModal(true)}
+                    onClick={() => setIsSheetOpen(true)}
                     className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600"
                   >
                     <Edit3 className="w-4 h-4 mr-2" />
@@ -226,7 +287,7 @@ export default function UserProfile() {
                     View Dashboard
                   </Link>
                 </Button>
-                
+
               </CardContent>
             </Card>
 
@@ -271,8 +332,185 @@ export default function UserProfile() {
             </Card>
           </motion.div>
         </div>
+
+        <div className="flex items-center justify-between">
+
+          <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+
+            <SheetContent side="right" className="w-[400px] sm:w-[540px] overflow-y-auto">
+              <div className="p-6">
+                <SheetHeader>
+                  <SheetTitle>Edit Profile</SheetTitle>
+                  <SheetDescription>
+                    Make changes to your profile information and password here.
+                  </SheetDescription>
+                </SheetHeader>
+
+                <div className="mt-8 space-y-8">
+                  {/* Profile Information Section */}
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-semibold text-gray-900 border-b pb-2">Profile Information</h3>
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="name">Full Name</Label>
+                        <Input
+                          id="name"
+                          name="name"
+                          className="px-4 py-3"
+                          defaultValue={editUser?.name}
+                          onChange={handleChange}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="email">Email</Label>
+                        <Input
+                          id="email"
+                          name="email"
+                          className="px-4 py-3"
+                          type="email"
+                          defaultValue={editUser?.email}
+                          onChange={handleChange}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="phone">Phone Number</Label>
+                        <Input
+                          id="phone"
+                          className="px-4 py-3"
+                          name="phone"
+                          defaultValue={editUser?.phone}
+                          onChange={handleChange}
+
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="address">Address</Label>
+                        <Input
+                          id="address"
+                          className="px-4 py-3"
+                          name="address"
+                          defaultValue={editUser?.address}
+                          onChange={handleChange}
+                        />
+                      </div>
+                      <Button
+                        onClick={handleSubmit}
+                        className="w-full mt-4">
+                        {
+                          loader
+                            ? <div className="flex justify-center gap-1">
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                              <span>updating...</span>
+                            </div>
+                            : "Save Profile Changes"
+                        }
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Password Change Section */}
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-semibold text-gray-900 border-b pb-2">Change Password</h3>
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="old-password">Current Password</Label>
+                        <div className="relative">
+                          <Input
+                            id="old-password"
+                            name="currentPassword"
+                            className="px-4 py-3"
+                            type={showOldPassword ? "text" : "password"}
+                            placeholder="Enter current password"
+                            onChange={handleChange}
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                            onClick={() => setShowOldPassword(!showOldPassword)}
+                          >
+                            {showOldPassword ? (
+                              <EyeOff className="h-4 w-4" />
+                            ) : (
+                              <Eye className="h-4 w-4" />
+                            )}
+                          </Button>
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="new-password">New Password</Label>
+                        <div className="relative">
+                          <Input
+                            id="new-password"
+                            name="newPassword"
+                            className="px-4 py-3"
+                            type={showNewPassword ? "text" : "password"}
+                            placeholder="Enter new password"
+                            onChange={handleChange}
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                            onClick={() => setShowNewPassword(!showNewPassword)}
+                          >
+                            {showNewPassword ? (
+                              <EyeOff className="h-4 w-4" />
+                            ) : (
+                              <Eye className="h-4 w-4" />
+                            )}
+                          </Button>
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="confirm-password">Confirm New Password</Label>
+                        <div className="relative">
+                          <Input
+                            id="confirm-password"
+                            className="px-4 py-3"
+                            name="confirmPassword"
+                            type={showConfirmPassword ? "text" : "password"}
+                            placeholder="Confirm new password"
+                            onChange={handleChange}
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                          >
+                            {showConfirmPassword ? (
+                              <EyeOff className="h-4 w-4" />
+                            ) : (
+                              <Eye className="h-4 w-4" />
+                            )}
+                          </Button>
+                        </div>
+                      </div>
+                      <Button
+                        onClick={handleSubmit}
+                        className="w-full mt-4">
+                        <Lock className="h-4 w-4 mr-2" />
+                        {
+                          loader
+                            ? <div className="flex justify-center">
+                              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                              <span>updating...</span>
+                            </div>
+                            : "Update Password"
+                        }
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
       </motion.div>
-      <EditProfileModal isOpen={showEditModal} onClose={() => setShowEditModal(false)} user={auth} />
     </>
   )
 }

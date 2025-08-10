@@ -901,7 +901,7 @@ function UserManagement() {
                 </TableHeader>
                 <TableBody>
                   {paginatedUsers.map((user) => (
-                    <TableRow key={user._id} className="hover:bg-gray-50/50 transition-colors duration-150 group">
+                    <TableRow key={user?._id} className="hover:bg-gray-50/50 transition-colors duration-150 group">
                       <TableCell>
                         <div className="flex items-center space-x-3">
                           <Avatar className="h-10 w-10 ring-1 ring-gray-200">
@@ -936,11 +936,11 @@ function UserManagement() {
                       </TableCell>
                       {/* New Table Cell for User Type */}
                       <TableCell>
-                         {user?.membershipType && (
-                            <Badge className={`${getTypeBadgeColor(user?.membershipType)} transition-all duration-200 text-xs`}>
-                              {user.membershipType}
-                            </Badge>
-                          )} 
+                         {user?.membershipType ? (
+    <Badge className={`${getTypeBadgeColor(user?.membershipType)} transition-all duration-200 text-xs`}>
+      {user.membershipType}
+    </Badge>
+  ) : null}
                       </TableCell>
                       <TableCell>
                         {user.role === "organizer" && user.assignedEvents.length > 0 ? (

@@ -1,7 +1,7 @@
 import {Router} from "express";
 import {isAuth} from "../middleware/Auth.middleware.js";
 import {upload} from "../middleware/Multer.middleware.js";
-import { createEvent,updateEvents,getEvents,deleteEvent, getEventById, filterEvents, Registed_Attendees, Remove_Registered_Event, updateEventStatus,getAllEventsWithoutAuth } from "../controller/Event.controller.js";
+import { createEvent,updateEvents,getEvents,deleteEvent, getEventById, filterEvents, Registed_Attendees, Remove_Registered_Event, updateEventStatus,getAllEventsWithoutAuth, eventAttendance } from "../controller/Event.controller.js";
  const router = Router();
 
  router.post("/create-event", isAuth, upload.single("file"),createEvent)
@@ -16,6 +16,7 @@ import { createEvent,updateEvents,getEvents,deleteEvent, getEventById, filterEve
  router.put('/update-event-status',isAuth,updateEventStatus)
 
  router.get('/get-allevents-without-auth',getAllEventsWithoutAuth)
+ router.get('/update-attendence',isAuth,eventAttendance)
 
  export default router
   

@@ -29,7 +29,8 @@ export default function EventsList({
   const dispatch = useAppDispatch()
   const [searchTerm, setSearchTerm] = useState("")
   const [isRefreshing, setIsRefreshing] = useState(false)
-
+   
+  
 
   useEffect(() => {
     dispatch(getAllEventsThunk(auth?._id))

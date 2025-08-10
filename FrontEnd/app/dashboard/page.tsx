@@ -115,7 +115,7 @@ function AdminDashboard() {
       case "Categoryes":
         return <CategoriesTable />
 
-      case "Enquiry Management":
+      case "EnquiryManagement":
         return <EnquiryTable />
 
         case "BookingDetails":

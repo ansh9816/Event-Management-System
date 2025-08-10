@@ -80,14 +80,7 @@ export default function CTASection() {
                       <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                     </Link>
                   </Button>
-                  <Button
-                    size="lg"
-                    variant="outline"
-                    asChild
-                    className="rounded-full px-8 py-6 text-base h-auto bg-white border-white text-purple-600 hover:bg-purple-700 hover:text-white"
-                  >
-                    <Link href="/login">Sign Up Free</Link>
-                  </Button>
+                  
                 </>
               )}
             </motion.div>

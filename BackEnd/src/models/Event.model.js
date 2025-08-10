@@ -40,6 +40,12 @@ const EventSchema = new Schema(
       enum: ["Upcoming", "Delayed", "Completed", "Cancelled"],
       default: "Upcoming",
     },
+    attendanceStatus: {
+      type: String,
+      enum: ["pending", "attended", "not_attended"],
+      default: "pending",
+    },
+
     Event_update_messege: {
       type: String,
       required: function () {
@@ -52,7 +58,7 @@ const EventSchema = new Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
     },
-    
+
     image: {
       type: String,
       required: true,

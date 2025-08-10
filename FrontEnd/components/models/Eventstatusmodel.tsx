@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Loader2, CheckCircle, AlertTriangle, XCircle, Clock, Sparkles } from "lucide-react"
-import { useToast } from "@/hooks/use-toast"
+ import { useToast } from "../ui/use-toast"
 import { useAuth } from "@/lib/auth/auth-provider"
 import { UpdateEventStaus } from "../ApiServices/ApiServices"
 import { Card, CardContent } from "@/components/ui/card"
@@ -25,10 +25,10 @@ interface EventStatusModalProps {
   isOpen: boolean
   onClose: () => void
   event: any
-  getAssignEvents: () => Promise<any>
+  onStatusUpdate: () => Promise<any>
 }
 
-export function EventStatusModal({ isOpen, onClose, event, getAssignEvents }: EventStatusModalProps) {
+export function EventStatusModal({ isOpen, onClose, event, onStatusUpdate }: EventStatusModalProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [eventStatus, setEventStatus] = useState("")
   const [updateEvenetMsg, setEventUpdateMsg] = useState("")
@@ -53,16 +53,18 @@ export function EventStatusModal({ isOpen, onClose, event, getAssignEvents }: Ev
         Event_update_messege: updateEvenetMsg,
       }
       const response = await UpdateEventStaus(formData)
-      if (response.statuscode == 200) {
+
+       console.log("response",response)
+      if (response?.statuscode == 200) {
+
         toast({
           title: "🎉 Status Updated Successfully!",
           description: response?.message || "Your event status has been updated successfully.",
           variant: "default",
         })
         setIsLoading(false)
-        await getAssignEvents(auth?.createdBy, auth?._id)
+        await onStatusUpdate()
         onClose()
-        // Reset form
         setEventStatus("")
         setEventUpdateMsg("")
       }

@@ -187,12 +187,12 @@ export default function EventDetail() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-4 mb-8">
+              {/* <div className="flex flex-wrap gap-4 mb-8">
                 <Button variant="outline">
                   <Share2 className="mr-2 h-4 w-4" />
                   Share
                 </Button>
-              </div>
+              </div> */}
             </div>
 
             <div className="w-full md:w-80 bg-gray-50 p-6 rounded-lg h-fit">

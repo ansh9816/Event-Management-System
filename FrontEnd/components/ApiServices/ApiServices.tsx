@@ -206,9 +206,9 @@ export const deleteEvent = async (organizationId:string,id: string) => {
    }
 }
 
-export const filterEvents = async (organizationId:string,category:string) => {
+export const filterEvents = async (organizationId:string,category:string,role:string,membershipType:string) => {
    try {
-      const response = await getData(`/event/filter-events?organizationId=${organizationId}&category=${category}`)
+      const response = await getData(`/event/filter-events?organizationId=${organizationId}&category=${category}&role=${role}&membershipType=${membershipType}`)
       return response
    } catch (error) {
       throw error
@@ -533,6 +533,16 @@ export const getAllCategory = async (organizationId:string) => {
       } catch (error) {
          throw error
       }
+   }
+
+
+   export const updateAttendence = async(eventId:string,attendencestatus:string,userId:string) => {
+       try {
+          const response = await getData(`/event/update-attendence?eventId=${eventId}&attendencestatus=${attendencestatus}&userId=${userId}`)
+          return response
+       } catch (error) {
+         throw error
+       }
    }
 
 

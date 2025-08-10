@@ -4,6 +4,7 @@ import ApiResponse from "../utils/ApiResponse/ApiResponse.js";
 import ApiError from "../utils/ApiError/ApiError.js";
 import { uploadOnCloudinery } from "../utils/Cloudinery/uploadCloudinery.js";
 import { User } from "../models/User.model.js";
+import { Payment } from "../models/Payment.model.js";
 
 export const createEvent = asynchandler(async (req, res) => {
   try {
@@ -132,7 +133,10 @@ export const deleteEvent = asynchandler(async (req, res) => {
       throw new ApiError(400, "organizationId is required");
     }
 
-    const event = await Event.findByIdAndDelete({_id:eventId,createdBy:organizationId});
+    const event = await Event.findByIdAndDelete({
+      _id: eventId,
+      createdBy: organizationId,
+    });
     if (!event) {
       throw new ApiError(400, "Event not found");
     }
@@ -163,8 +167,6 @@ export const deleteEvent = asynchandler(async (req, res) => {
 //   }
 // });
 
-
-
 export const getEvents = asynchandler(async (req, res) => {
   try {
     const { organizationId } = req.query;
@@ -172,8 +174,8 @@ export const getEvents = asynchandler(async (req, res) => {
     const filter =
       req.user.role === "attendee"
         ? {}
-        :  req.user.role ==="organizer" && req.user.membershipType==="inner"
-        ?  {}
+        : req.user.role === "organizer" && req.user.membershipType === "inner"
+        ? {}
         : { createdBy: organizationId };
 
     const events = await Event.find(filter)
@@ -181,7 +183,7 @@ export const getEvents = asynchandler(async (req, res) => {
       .populate({ path: "Category" })
       .populate("attendee")
       .sort({
-        createdAt: -1 
+        createdAt: -1,
       });
 
     return res
@@ -191,7 +193,6 @@ export const getEvents = asynchandler(async (req, res) => {
     throw new ApiError(400, error.message);
   }
 });
-
 
 export const getEventById = asynchandler(async (req, res) => {
   try {
@@ -215,7 +216,7 @@ export const getEventById = asynchandler(async (req, res) => {
 
 export const filterEvents = asynchandler(async (req, res) => {
   try {
-    const { organizationId, category,role,membershipType } = req.query;
+    const { organizationId, category, role, membershipType } = req.query;
 
     if (!category) {
       throw new ApiError(400, "Category is required");
@@ -232,10 +233,10 @@ export const filterEvents = asynchandler(async (req, res) => {
     const monthAgo = new Date();
     monthAgo.setMonth(monthAgo.getMonth() - 1);
 
-    let query = role=="admin" || (role=="organizer" && membershipType=="outer" )
-                ? {createdBy : organizationId} 
-                : {}
-
+    let query =
+      role == "admin" || (role == "organizer" && membershipType == "outer")
+        ? { createdBy: organizationId }
+        : {};
 
     //  Apply category filter
     if (category === "Today") {
@@ -437,29 +438,20 @@ export const updateEventStatus = asynchandler(async (req, res) => {
 //   }
 // });
 
-
-
 export const getAllEventsWithoutAuth = asynchandler(async (req, res) => {
   try {
     const events = await Event.aggregate([
       {
         $addFields: {
           isMine: {
-            $cond: [
-              { $eq: ["$createdBy", req.user?._id] },  
-              0,  
-              1   
-            ]
-          }
-        }
+            $cond: [{ $eq: ["$createdBy", req.user?._id] }, 0, 1],
+          },
+        },
       },
-      { $sort: { isMine: 1, createdAt: -1 } } 
+      { $sort: { isMine: 1, createdAt: -1 } },
     ]);
 
-    await Event.populate(events, [
-      { path: "Category" },
-      { path: "organizer" }
-    ]);
+    await Event.populate(events, [{ path: "Category" }, { path: "organizer" }]);
 
     if (!events.length) {
       throw new ApiError(400, "Events not found");
@@ -468,6 +460,49 @@ export const getAllEventsWithoutAuth = asynchandler(async (req, res) => {
     return res
       .status(201)
       .json(new ApiResponse(200, events, "Events found successfully"));
+  } catch (error) {
+    throw new ApiError(400, error.message);
+  }
+});
+
+export const eventAttendance = asynchandler(async (req, res) => {
+  try {
+    const { eventId, attendencestatus, userId } = req.query;
+
+    if (!eventId) {
+      throw new ApiError(400, "Event ID is required");
+    }
+    if (!attendencestatus) {
+      throw new ApiError(400, "Attendance status is required");
+    }
+    if(!userId){
+      throw new ApiError(400, "User ID is required");
+    }
+
+    const validStatuses = ["pending", "attended", "not_attended"];
+    if (!validStatuses.includes(attendencestatus)) {
+      throw new ApiError(400, "Invalid attendance status");
+    }
+
+    const event = await Event.findById(eventId);
+    if (!event) {
+      throw new ApiError(400, "Event not found");
+    }
+
+    const updatedEvent = await Event.findByIdAndUpdate(
+      eventId,
+      { attendanceStatus: attendencestatus },
+      { new: true }
+    );
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(
+          200,
+          { updatedEvent },
+          "Attendance updated successfully"
+        )
+      );
   } catch (error) {
     throw new ApiError(400, error.message);
   }

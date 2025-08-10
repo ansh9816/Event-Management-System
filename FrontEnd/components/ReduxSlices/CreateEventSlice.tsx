@@ -142,6 +142,7 @@ const UserSlice = createSlice({
             state.loading = true
         }),
         builder.addCase(getAllEventsThunk.fulfilled,(state,action)=>{
+            console.log("action.payload.data",action.payload.data)
             state.loading = false
             state.allevents = action.payload.data
         }),

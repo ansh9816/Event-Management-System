@@ -50,7 +50,6 @@ export function CategoryModel({
               <Input
                 id="name"
                 name="name"
-                defaultValue="Pedro Duarte" 
                 type="text"
                 value={action == "add" ? category : editcategory}
                 onChange={(e) => {

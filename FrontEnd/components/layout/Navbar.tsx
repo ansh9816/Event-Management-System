@@ -17,8 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
+ 
 import { useRouter } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
 import { useAppDispatch } from "@/lib/store"
@@ -69,7 +68,6 @@ export default function Navbar() {
   const handlelogoutUser = async () => {
     const response = await dispatch(logoutUserThunk())
     if (response?.payload?.statuscode == 201) {
-
       toast({
         title: "Logout Successful",
         description: "You have successfully logged out.",
@@ -83,7 +81,6 @@ export default function Navbar() {
         variant: "destructive",
       });
     }
-
   }
 
 
@@ -133,9 +130,6 @@ export default function Navbar() {
             </motion.span>
           </Link>
 
-         
-
-
          <nav className="hidden md:flex items-center space-x-8">
   {[
     { label: "Home", path: "/" },
@@ -160,19 +154,19 @@ export default function Navbar() {
   ]
     .filter(Boolean)
     .map((item, i) => {
-      const isLinkActive = pathname === item.path;
+      const isLinkActive = pathname === item?.path;
 
       return (
-        <motion.div key={item.label} custom={i} variants={menuItemVariants}>
+        <motion.div key={item?.label} custom={i} variants={menuItemVariants}>
           <Link
-            href={item.path}
+            href={item?.path}
             className={cn(
               "text-foreground transition-colors relative group",
               isLinkActive ? "text-primary font-medium" : "hover:text-primary",
               pathname === "/" && !isScrolled ? "text-white hover:text-white" : "",
             )}
           >
-            {item.label}
+            {item?.label}
             <span
               className={cn(
                 "absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full",
@@ -211,7 +205,7 @@ export default function Navbar() {
                     <DropdownMenuSeparator />
                     {
                       auth?.role =="attendee" && (
-                         <DropdownMenuItem asChild>
+                        <DropdownMenuItem asChild>
                       <Link href="/profile" className="cursor-pointer">
                         Profile
                       </Link>

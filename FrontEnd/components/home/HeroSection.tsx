@@ -586,7 +586,7 @@ export default function HeroSection() {
             initial="initial"
             animate="animate"
             exit="exit"
-            className="fixed mt-6 top-6 right-6 z-50 w-80 bg-black/80 backdrop-blur-md border border-white/20 rounded-xl p-6 shadow-2xl"
+            className="fixed mt-8 top-6 right-6 z-50 w-80 bg-black/80 backdrop-blur-md border border-white/20 rounded-xl p-6 shadow-2xl"
           >
             {/* Close button */}
             <button
@@ -626,7 +626,6 @@ export default function HeroSection() {
                   <Input
                     id="email"
                     type="email"
-                   
                     value={formData.email}
                     onChange={(e) => handleInputChange("email", e.target.value)}
                     className="mt-1 bg-white/10 border-white/20 text-white placeholder:text-gray-400 focus:border-primary focus:ring-primary"

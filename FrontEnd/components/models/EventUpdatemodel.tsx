@@ -91,7 +91,7 @@ export function EventDetailsModal({ isOpen, onClose, event }: EventDetailsModalP
           </div>
 
           {/* Event Details */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-1 gap-6">
             <div className="space-y-4">
               <h3 className="text-lg font-semibold text-gray-900">Event Information</h3>
 
@@ -124,15 +124,10 @@ export function EventDetailsModal({ isOpen, onClose, event }: EventDetailsModalP
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-3 p-3 bg-purple-50 rounded-lg">
+                {/* <div className="flex items-center space-x-3 p-3 bg-purple-50 rounded-lg">
                   <Users className="w-5 h-5 text-purple-600" />
-                  <div>
-                    <p className="text-sm text-gray-500">Capacity</p>
-                    <p className="font-medium text-gray-900">
-                      {event.registeredCount} / {event.maxCapacity || "Unlimited"} registered
-                    </p>
-                  </div>
-                </div>
+                   {}
+                </div> */}
               </div>
 
               <div className="p-3 bg-gray-50 rounded-lg">
@@ -141,47 +136,7 @@ export function EventDetailsModal({ isOpen, onClose, event }: EventDetailsModalP
               </div>
             </div>
 
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-900">Event Status & Progress</h3>
-
-              <div className="space-y-3">
-                <div className="p-3 bg-gray-50 rounded-lg">
-                  <p className="text-sm text-gray-500 mb-2">Current Status</p>
-                  <div className="flex items-center space-x-2">
-                    {getStatusIcon(event.eventStatus)}
-                    {getStatusBadge(event.eventStatus)}
-                  </div>
-                  {event.delayReason && (
-                    <div className="mt-3 p-2 bg-yellow-50 border-l-4 border-yellow-400 rounded">
-                      <p className="text-sm text-yellow-800">
-                        <strong>Delay Reason:</strong> {event.delayReason}
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                <div className="p-3 bg-gray-50 rounded-lg">
-                  <p className="text-sm text-gray-500 mb-2">Completion Progress</p>
-                  <div className="flex items-center space-x-3">
-                    <div className="flex-1 bg-gray-200 rounded-full h-3">
-                      <div
-                        className={`h-3 rounded-full ${
-                          event.completionPercentage === 100
-                            ? "bg-green-500"
-                            : event.completionPercentage >= 75
-                              ? "bg-blue-500"
-                              : event.completionPercentage >= 50
-                                ? "bg-yellow-500"
-                                : "bg-red-500"
-                        }`}
-                        style={{ width: `${event.completionPercentage}%` }}
-                      ></div>
-                    </div>
-                    <span className="text-sm font-medium text-gray-900">{event.completionPercentage}%</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+            
           </div>
 
           <Separator />
@@ -191,12 +146,7 @@ export function EventDetailsModal({ isOpen, onClose, event }: EventDetailsModalP
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-semibold text-gray-900">Attendees ({event.attendee.length})</h3>
               <div className="flex space-x-2 text-sm">
-                <span className="text-green-600">
-                  ✓ {event.attendee.filter((a) => a.status === "confirmed" || a.status === "attended").length} Confirmed
-                </span>
-                <span className="text-yellow-600">
-                  ⏳ {event.attendee.filter((a) => a.status === "pending").length} Pending
-                </span>
+                
                 {event.attendee.filter((a) => a.status === "no-show").length > 0 && (
                   <span className="text-red-600">
                     ✗ {event.attendee.filter((a) => a.status === "no-show").length} No Show
