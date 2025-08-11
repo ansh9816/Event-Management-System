@@ -19,9 +19,9 @@ import ForgetPasswordModal from "../forgetpassword/forgetPassword"
 import { useToast } from "@/components/ui/use-toast"
 import { useAppDispatch, useAppSelector } from "@/lib/store"
 import { setloginformdata, resetFormData, setFormData, registerUserThunk } from "../ReduxSlices/UserSlice"
-import { Loader2, UserPlus } from 'lucide-react'
+import { Camera, Loader2, Upload, UserPlus, X } from 'lucide-react'
 import { loginUserThunk } from "../ReduxSlices/UserSlice"
-
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 const formSchema = z.object({
   email: z.string().email({
     message: "Please enter a valid email address.",
@@ -41,6 +41,8 @@ export default function LoginForm() {
   const [showAttendeeSignup, setShowAttendeeSignup] = useState(false)
   const dispatch = useAppDispatch()
   const { toast } = useToast()
+    const [avatarFile, setAvatarFile] = useState<File | null>(null)
+      const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -79,63 +81,131 @@ export default function LoginForm() {
     )
   }
 
-  const handleCreateAdmin = async () => {
-    try {
-      const response = await dispatch(registerUserThunk(formdata))
-      if (response.type === "user/registerUserThunk/fulfilled" && response.payload?.statuscode === 201) {
-        toast({
-          title: "Account created",
-          description: response.payload.message || "Your account has been created successfully.",
-        })
-        dispatch(resetFormData())
-      } else {
-        toast({
-          title: "Error",
-          description: response.payload || "Something went wrong while creating your account.",
-          variant: "destructive",
-        })
-      }
-      dispatch(resetFormData())
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Something went wrong while creating your account.",
-        variant: "destructive",
-      })
-    }
-  }
+  // const handleCreateAdmin = async () => {
+  //   try {
+  //     const response = await dispatch(registerUserThunk(formdata))
+  //     if (response.type === "user/registerUserThunk/fulfilled" && response.payload?.statuscode === 201) {
+  //       toast({
+  //         title: "Account created",
+  //         description: response.payload.message || "Your account has been created successfully.",
+  //       })
+  //       dispatch(resetFormData())
+  //     } else {
+  //       toast({
+  //         title: "Error",
+  //         description: response.payload || "Something went wrong while creating your account.",
+  //         variant: "destructive",
+  //       })
+  //     }
+  //     dispatch(resetFormData())
+  //   } catch (error) {
+  //     toast({
+  //       title: "Error",
+  //       description: "Something went wrong while creating your account.",
+  //       variant: "destructive",
+  //     })
+  //   }
+  // }
 
-  const handleCreateAttendee = async () => {
-    try {
-      const attendeeData = {
-        ...formdata,
-        role: "attendee",
-        membershipType: "outer"
+
+  const handleCreateAdmin = async () => {
+    const fd = new FormData();
+    fd.append("file", avatarFile);  
+  
+    
+    Object.entries(formdata).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        fd.append(key, value as string);
       }
-      
-      const response = await dispatch(registerUserThunk(attendeeData))
-      if (response.type === "user/registerUserThunk/fulfilled" && response.payload?.statuscode === 201) {
-        toast({
-          title: "Account created",
-          description: response.payload.message || "Your attendee account has been created successfully.",
-        })
-        dispatch(resetFormData())
-        setShowAttendeeSignup(false)
-      } else {
-        toast({
-          title: "Error",
-          description: response.payload || "Something went wrong while creating your account.",
-          variant: "destructive",
-        })
-      }
-    } catch (error) {
+    });
+  
+    const response: any = await dispatch(registerUserThunk(fd));
+  
+    if (
+      response.type === "user/registerUserThunk/fulfilled" &&
+      response.payload?.statuscode === 201
+    ) {
+      toast({
+        title: "Success",
+        description:
+          response.payload.message || "User created successfully",
+      });
+      dispatch(resetFormData());
+    } else {
       toast({
         title: "Error",
-        description: "Something went wrong while creating your account.",
+        description: response.payload || "Failed to create user",
         variant: "destructive",
-      })
+      });
     }
-  }
+  };
+
+
+  // const handleCreateAttendee = async () => {
+  //   try {
+  //     const attendeeData = {
+  //       ...formdata,
+  //       role: "attendee",
+  //       membershipType: "outer"
+  //     }
+      
+  //     const response = await dispatch(registerUserThunk(attendeeData))
+  //     if (response.type === "user/registerUserThunk/fulfilled" && response.payload?.statuscode === 201) {
+  //       toast({
+  //         title: "Account created",
+  //         description: response.payload.message || "Your attendee account has been created successfully.",
+  //       })
+  //       dispatch(resetFormData())
+  //       setShowAttendeeSignup(false)
+  //     } else {
+  //       toast({
+  //         title: "Error",
+  //         description: response.payload || "Something went wrong while creating your account.",
+  //         variant: "destructive",
+  //       })
+  //     }
+  //   } catch (error) {
+  //     toast({
+  //       title: "Error",
+  //       description: "Something went wrong while creating your account.",
+  //       variant: "destructive",
+  //     })
+  //   }
+  // }
+
+
+   const handleCreateAttendee = async () => {
+    const fd = new FormData();
+    fd.append("file", avatarFile);  
+    fd.append("role", "attendee");
+    fd.append("membershipType", "outer");
+     
+    Object.entries(formdata).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        fd.append(key, value as string);
+      }
+    });
+  
+    const response: any = await dispatch(registerUserThunk(fd));
+  
+    if (
+      response.type === "user/registerUserThunk/fulfilled" &&
+      response.payload?.statuscode === 201
+    ) {
+      toast({
+        title: "Success",
+        description:
+          response.payload.message || "User created successfully",
+      });
+      dispatch(resetFormData());
+    } else {
+      toast({
+        title: "Error",
+        description: response.payload || "Failed to create user",
+        variant: "destructive",
+      });
+    }
+  };
 
   const HandleCloseOtpModel = () => {
     setopenotpModel(false)
@@ -145,6 +215,8 @@ export default function LoginForm() {
     setopenforgetPasswordModal(false)
   }
 
+
+  
   const onSubmit = async (data: FormValues) => {
     try {
       const res = await dispatch(loginUserThunk(data)).unwrap()
@@ -167,6 +239,34 @@ export default function LoginForm() {
       })
     }
   }
+
+    const getInitials = (name: string) => {
+    return name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase()
+  }
+
+
+   const clearAvatarPreview = () => {
+    setAvatarPreview(null)
+    setAvatarFile(null)
+  }
+
+    const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0]
+      if (file) {
+        setAvatarFile(file)
+        const reader = new FileReader()
+        reader.onloadend = () => {
+          setAvatarPreview(reader.result as string)
+        }
+        reader.readAsDataURL(file)
+      }
+    }
+
+
 
   return (
     <>
@@ -286,6 +386,47 @@ export default function LoginForm() {
                   </div>
                   
                   <div className="grid gap-4">
+                      <div className="grid gap-2">
+                                           
+                                          <div className="flex flex-col items-center gap-4">
+                                            <div className="relative">
+                                              <Avatar className="h-20 w-20 ring-2 ring-offset-2 ring-blue-100">
+                                                <AvatarImage src={avatarPreview || undefined} />
+                                                <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white text-lg">
+                                                  {formdata?.name ? getInitials(formdata.name) : <Camera className="h-8 w-8" />}
+                                                </AvatarFallback>
+                                              </Avatar>
+                                              {avatarPreview && (
+                                                <Button
+                                                  type="button"
+                                                  variant="destructive"
+                                                  size="sm"
+                                                  className="absolute -top-2 -right-2 h-6 w-6 rounded-full p-0"
+                                                  onClick={clearAvatarPreview}
+                                                >
+                                                  <X className="h-3 w-3" />
+                                                </Button>
+                                              )}
+                                            </div>
+                                            <div className="flex gap-2">
+                                              <Label htmlFor="avatar-upload" className="cursor-pointer">
+                                                <Button type="button" variant="outline" size="sm" asChild>
+                                                  <span>
+                                                    <Upload className="h-4 w-4 mr-2" />
+                                                    Upload Photo
+                                                  </span>
+                                                </Button>
+                                              </Label>
+                                              <Input
+                                                id="avatar-upload"
+                                                type="file"
+                                                accept="image/*"
+                                                onChange={handleAvatarChange}
+                                                className="hidden"
+                                              />
+                                            </div>
+                                          </div>
+                                        </div>
                     <div className="grid gap-2">
                       <Label htmlFor="attendee-name" className="font-poppins">
                         Full Name *
@@ -381,6 +522,49 @@ export default function LoginForm() {
             </TabsContent>
             <TabsContent value="register" className="space-y-4">
               <div className="space-y-6">
+
+
+                <div className="grid gap-2">
+ 
+                                          <div className="flex flex-col items-center gap-4">
+                                            <div className="relative">
+                                              <Avatar className="h-20 w-20 ring-2 ring-offset-2 ring-blue-100">
+                                                <AvatarImage src={avatarPreview || undefined} />
+                                                <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white text-lg">
+                                                  {formdata?.name ? getInitials(formdata.name) : <Camera className="h-8 w-8" />}
+                                                </AvatarFallback>
+                                              </Avatar>
+                                              {avatarPreview && (
+                                                <Button
+                                                  type="button"
+                                                  variant="destructive"
+                                                  size="sm"
+                                                  className="absolute -top-2 -right-2 h-6 w-6 rounded-full p-0"
+                                                  onClick={clearAvatarPreview}
+                                                >
+                                                  <X className="h-3 w-3" />
+                                                </Button>
+                                              )}
+                                            </div>
+                                            <div className="flex gap-2">
+                                              <Label htmlFor="avatar-upload" className="cursor-pointer">
+                                                <Button type="button" variant="outline" size="sm" asChild>
+                                                  <span>
+                                                    <Upload className="h-4 w-4 mr-2" />
+                                                    Upload Photo
+                                                  </span>
+                                                </Button>
+                                              </Label>
+                                              <Input
+                                                id="avatar-upload"
+                                                type="file"
+                                                accept="image/*"
+                                                onChange={handleAvatarChange}
+                                                className="hidden"
+                                              />
+                                            </div>
+                                          </div>
+                                        </div>
                 <div className="grid gap-4">
                   <div className="grid gap-2">
                     <Label htmlFor="name" className="font-poppins">

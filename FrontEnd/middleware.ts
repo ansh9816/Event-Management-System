@@ -8,7 +8,7 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Publicly accessible routes
-  const publicPaths = ["/", "/login", "/signup", "/contact", "/events"];
+  const publicPaths = ["/", "/login", "/signup", "/contact", "/events","/about"];
 
   //  Allow public pages, dynamic event details, verify-enquiry
   if (

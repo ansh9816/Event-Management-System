@@ -3,7 +3,7 @@ import { registerUser } from "../ApiServices/ApiServices";
 import { loginUser } from "../ApiServices/ApiServices";
 import { logoutUser } from "../ApiServices/ApiServices";
 import {getAllOrganizer,getAllUsers} from "../ApiServices/ApiServices";
-import { all } from "axios";
+ 
 
 export const registerUserThunk = createAsyncThunk(
   'user/registerUserThunk',
@@ -94,7 +94,7 @@ const InitialsState = {
         address:"",
         membershipType:"",
         enquiryId:"",
-        organizationId:""
+        organizationId:"",
       },
       loginformdata:{
         email:"",

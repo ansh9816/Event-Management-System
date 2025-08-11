@@ -41,6 +41,7 @@ export const putDataWIthId = async (url: string, formData: any) => {
 
 
 
+
 export const deleteDataWithId = async (url: string) => {
    try {
       const response = await api.delete(`${url}`)
@@ -121,6 +122,15 @@ export const EditProfile = (formData: any) => {
  export const EditUsers = async (formData: any) => {
    try {
       const response = await putDataWIthId('/user/edit-user-profile', formData,)
+      return response
+   } catch (error) {
+      throw error
+   }
+}
+
+ export const EditUser = async (formData: any) => {
+   try {
+      const response = await putDataWIthId('/user/edit-user', formData,)
       return response
    } catch (error) {
       throw error

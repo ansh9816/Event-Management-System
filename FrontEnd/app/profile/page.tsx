@@ -370,17 +370,12 @@ export default function UserProfile() {
               </CardHeader>
               <CardContent className="space-y-3">
                 <Button asChild variant="outline" className="w-full justify-start bg-transparent">
-                  <Link href="/events">
+                  <Link href="/events" className="hover:text-white">
                     <Calendar className="w-4 h-4 mr-2" />
                     Browse Events
                   </Link>
                 </Button>
-                <Button asChild variant="outline" className="w-full justify-start bg-transparent">
-                  <Link href="/dashboard">
-                    <User className="w-4 h-4 mr-2" />
-                    View Dashboard
-                  </Link>
-                </Button>
+                
               </CardContent>
             </Card>
 

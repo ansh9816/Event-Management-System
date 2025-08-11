@@ -80,16 +80,7 @@ function AdminDashboard() {
               Your account is currently inactive. Please contact support to reactivate your services.
             </p>
 
-            {/* <div className="space-y-3 pt-4">
-              <Button className="w-full bg-red-600 hover:bg-red-700">
-                <Mail className="w-4 h-4 mr-2" />
-                Contact Support
-              </Button>
-              <Button variant="outline" className="w-full border-red-200 text-red-700 hover:bg-red-50 bg-transparent">
-                <Phone className="w-4 h-4 mr-2" />
-                Call Support
-              </Button>
-            </div> */}
+           
           </CardContent>
         </Card>
       </div>
@@ -136,18 +127,23 @@ function AdminDashboard() {
             </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
-                {sidebarItems.map((item) => (
-                  <SidebarMenuItem key={item.id}>
-                    <SidebarMenuButton
-                      onClick={() => setActiveTab(item.id)}
-                      isActive={activeTab === item.id}
-                      className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 data-[active=true]:bg-blue-100 data-[active=true]:text-blue-700"
-                    >
-                      <item.icon className="h-4 w-4" />
-                      <span>{item.title}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
+{sidebarItems.map((item) => (
+  <SidebarMenuItem key={item.id}>
+    <SidebarMenuButton
+      onClick={() => setActiveTab(item.id)}
+      isActive={activeTab === item.id}
+      className={`text-gray-700 
+        transition-colors duration-200 ease-in-out 
+        hover:text-white hover:bg-primary/90 
+        ${activeTab === item.id ? "bg-primary/90 text-white" : ""}
+        font-popins`}
+    >
+      <item.icon className="h-4 w-4" />
+      <span>{item.title}</span>
+    </SidebarMenuButton>
+  </SidebarMenuItem>
+))}
+
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
@@ -161,7 +157,7 @@ function AdminDashboard() {
             <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
           </div>
         </header>
-        <span className="flex-1 p-6 bg-gray-50 overflow-auto">{renderContent()}</span>
+        <span className="flex-1 p-6 bg-gray-50 overflow-auto font-poppins">{renderContent()}</span>
       </SidebarInset>
 
       

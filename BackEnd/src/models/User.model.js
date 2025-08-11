@@ -71,6 +71,9 @@ const UserSchema = new Schema(
     membershipType: {
       type: String,
       enum: ["inner", "outer"],
+      required: function () {
+        this.role === "attendee" || this.role === "organizer";
+      },
     },
 
     otp: {
@@ -79,7 +82,9 @@ const UserSchema = new Schema(
     otpExpiry: {
       type: Date,
     },
-
+    image:{
+      type:String,
+    },
     enquiryId:{
       type:Schema.Types.ObjectId,
       ref:"Enquiry"

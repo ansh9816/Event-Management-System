@@ -1,9 +1,10 @@
 import {Router} from "express"
 import { registerUser,loginUser,logoutUser, getprofile, getAllOrganizer,getAllUsers, toggleFavorite, EditUserProfile, refreshAccessToken, verifyOtp, resendOtp, Emailvarification, changePassword,getAllAdmins, subscriptionStatus, getOrganizerAndAttendee, EditUser, deleteUser, getUserById, updateOrganizerStatus, deleteAdmin } from "../controller/User.controller.js"
 import { isAuth } from "../middleware/Auth.middleware.js"
+import { upload } from "../middleware/Multer.middleware.js"
 const router = Router()
 
-router.post("/register",registerUser)
+router.post("/register",upload.single("file"), registerUser)
 router.post("/login",loginUser)
 router.get("/logout",logoutUser)
 router.get('/getprofile',isAuth,getprofile)
@@ -33,6 +34,6 @@ router.get('/get-userby-id',isAuth,getUserById)
 
 router.delete('/delete-admin',isAuth,deleteAdmin)
 
-router.put('/edit-user-profile',isAuth,EditUserProfile)
+router.put('/edit-user-profile',isAuth,upload.single("file") ,EditUserProfile)
 
 export default router

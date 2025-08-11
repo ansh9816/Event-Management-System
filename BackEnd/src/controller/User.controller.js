@@ -6,6 +6,7 @@ import { createAccessToken } from "../utils/AccessToken/AccessToken.js";
 import { createRefreshToken } from "../utils/RefreshToken/RefreshToken.js";
 import { generateOTP } from "../utils/GenrateOtp/genrateOtp.js";
 import { sendOtpToMail } from "../utils/Nodemailer/NodeMailer.js";
+import {uploadOnCloudinery} from "../utils/Cloudinery/uploadCloudinery.js";
 import bcrypt from "bcrypt";
 
 export const registerUser = asynchandler(async (req, res) => {
@@ -24,9 +25,18 @@ export const registerUser = asynchandler(async (req, res) => {
     } = req.body;
 
     // Basic validations
-    if (!name || !email || !password || !role || !phone || !address || !membershipType) {
+    if (!name || !email || !password || !role || !phone || !address ) {
       throw new ApiError(400, "All fields are required");
     }
+    if(!req.file || !req.file.path){
+      throw new ApiError(400, "Image not found");
+    }
+      
+     const fileUrl = await uploadOnCloudinery(req.file.path);
+    
+        if (!fileUrl) {
+          throw new ApiError(400, "Image not uploaded");
+        }
 
     // If role is admin => organization is required
     if (role === "admin" && !organization) {
@@ -62,11 +72,10 @@ export const registerUser = asynchandler(async (req, res) => {
       role,
       phone,
       address,
-      membershipType,
-       
+      image:fileUrl?.secure_url
     };
 
-    //  Set createdBy only if organizationId exists (inner users/admin)
+     
     if (organizaionId) {
       userData.createdBy = organizaionId;
     }
@@ -78,6 +87,12 @@ export const registerUser = asynchandler(async (req, res) => {
 
     if(role=="organizer" && membershipType=="outer") {
       userData.enquiryId = enquiryId;
+      userData.membershipType = membershipType
+    }
+
+    if(role=="attendee" && membershipType=="inner" || membershipType=="outer") {
+      userData.organization = organizaionId;
+      userData.membershipType = membershipType
     }
 
     // Create user
@@ -105,6 +120,11 @@ export const registerUser = asynchandler(async (req, res) => {
     throw new ApiError(400, error.message);
   }
 });
+
+
+
+
+
 
 
 export const getAllOrganizer = asynchandler(async (req, res) => {
@@ -160,8 +180,11 @@ export const loginUser = asynchandler(async (req, res) => {
     user.otpExpiry = expiry;
     await user.save();
 
+    const finduser = await User.findOne({ email });
+
     // 5️ Send OTP email
     await sendOtpToMail({
+      user: finduser.name,
       email: user.email,
       subject: "Your OTP for Event Login",
       message: `Dear user, your OTP for login is: ${otp}. It is valid for 5 minutes.`,
@@ -188,6 +211,8 @@ export const EditUser = asynchandler(async (req, res) => {
       req.body;
 
     const user = await User.findOne({ _id: userId, createdBy: organizationId });
+
+     console.log("user",user)
     if (!user) {
       throw new ApiError(400, "User not found");
     }
@@ -366,8 +391,50 @@ export const toggleFavorite = asynchandler(async (req, res) => {
 
  
 // Edit Profile with Password Change
+// export const EditUserProfile = asynchandler(async (req, res) => {
+//   try {
+//     const { name, email, phone, address, currentPassword, newPassword } = req.body;
+      
+
+//     console.log("req.body",req.body)
+//     const user = await User.findById(req.user._id);
+
+//     if (!user) {
+//       throw new ApiError(404, "User not found");
+//     }
+   
+//     if (currentPassword && newPassword) {
+//       const isMatch = await bcrypt.compare(currentPassword, user.password);
+       
+//       if (!isMatch) {
+//         throw new ApiError(400, "Current password is incorrect");
+//       }
+
+//       // Hash the new password
+//       const hashedPassword = await bcrypt.hash(newPassword, 10);
+//       user.password = hashedPassword;
+//     }
+
+//     // Update other profile fields
+//     if (name) user.name = name;
+//     if (email) user.email = email;
+//     if (phone) user.phone = phone;
+//     if (address) user.address = address;
+
+//     const updatedUser = await user.save();
+
+//     return res
+//       .status(200)
+//       .json(new ApiResponse(200, updatedUser, "User profile updated successfully"));
+//   } catch (error) {
+//     throw new ApiError(400, error.message);
+//   }
+// });
+
+
 export const EditUserProfile = asynchandler(async (req, res) => {
   try {
+    
     const { name, email, phone, address, currentPassword, newPassword } = req.body;
 
     const user = await User.findById(req.user._id);
@@ -375,20 +442,32 @@ export const EditUserProfile = asynchandler(async (req, res) => {
     if (!user) {
       throw new ApiError(404, "User not found");
     }
-   
+
+    //  If a new avatar file is uploaded
+    if (req.file && req.file.path) {
+      const fileUrl = await uploadOnCloudinery(req.file.path);
+
+      if (!fileUrl) {
+        throw new ApiError(400, "Image not uploaded");
+      }
+
+      // Save the new image URL
+      user.image = fileUrl.secure_url;
+    }
+
+    //  Handle password change
     if (currentPassword && newPassword) {
       const isMatch = await bcrypt.compare(currentPassword, user.password);
-       
+
       if (!isMatch) {
         throw new ApiError(400, "Current password is incorrect");
       }
 
-      // Hash the new password
       const hashedPassword = await bcrypt.hash(newPassword, 10);
       user.password = hashedPassword;
     }
 
-    // Update other profile fields
+    //  Update other profile fields
     if (name) user.name = name;
     if (email) user.email = email;
     if (phone) user.phone = phone;
@@ -396,14 +475,17 @@ export const EditUserProfile = asynchandler(async (req, res) => {
 
     const updatedUser = await user.save();
 
-    return res
-      .status(200)
-      .json(new ApiResponse(200, updatedUser, "User profile updated successfully"));
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        updatedUser,
+        "User profile updated successfully"
+      )
+    );
   } catch (error) {
     throw new ApiError(400, error.message);
   }
 });
-
 
 
 export const refreshAccessToken = asynchandler(async (req, res) => {

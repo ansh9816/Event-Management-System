@@ -17,7 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
- 
+
 import { useRouter } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
 import { useAppDispatch } from "@/lib/store"
@@ -130,67 +130,66 @@ export default function Navbar() {
             </motion.span>
           </Link>
 
-         <nav className="hidden md:flex items-center space-x-8">
-  {[
-    { label: "Home", path: "/" },
-    { label: "Events", path: "/events" },
-    { label: "Contact", path: "/contact" },
-    // ✅ Show dashboard only for admin/organizer roles
-    auth && auth.role !== "attendee"
-      ? {
-          label: "Dashboard",
-          path:
-            auth?.role === "admin"
-              ? "/dashboard"
-              : auth?.role === "organizer" && auth?.membershipType == "outer"
-              ? "/outer/dashboard"
-              : auth?.role === "organizer" && auth?.membershipType == "inner"
-              ? "/organizerdashboard"
-              : null,
-        }
-      : null,
-    //  Show favorites only for attendee role
-    auth?.role === "attendee" ? { label: "Favorites", path: "/favorites" } : null,
-  ]
-    .filter(Boolean)
-    .map((item, i) => {
-      const isLinkActive = pathname === item?.path;
+          <nav className="hidden md:flex items-center space-x-8">
+            {[
+              { label: "Home", path: "/" },
+              { label: "Events", path: "/events" },
+              { label: "Contact", path: "/contact" },
+              { label: "About", path: "/about" },
+              // ✅ Show dashboard only for admin/organizer roles
+              auth && auth.role !== "attendee"
+                ? {
+                  label: "Dashboard",
+                  path:
+                    auth?.role === "admin"
+                      ? "/dashboard"
+                      : auth?.role === "organizer" && auth?.membershipType == "outer"
+                        ? "/outer/dashboard"
+                        : auth?.role === "organizer" && auth?.membershipType == "inner"
+                          ? "/organizerdashboard"
+                          : null,
+                }
+                : null,
+              //  Show favorites only for attendee role
+              auth?.role === "attendee" ? { label: "Favorites", path: "/favorites" } : null,
+            ]
+              .filter(Boolean)
+              .map((item, i) => {
+                const isLinkActive = pathname === item?.path;
 
-      return (
-        <motion.div key={item?.label} custom={i} variants={menuItemVariants}>
-          <Link
-            href={item?.path}
-            className={cn(
-              "text-foreground transition-colors relative group",
-              isLinkActive ? "text-primary font-medium" : "hover:text-primary",
-              pathname === "/" && !isScrolled ? "text-white hover:text-white" : "",
-            )}
-          >
-            {item?.label}
-            <span
-              className={cn(
-                "absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full",
-                isLinkActive ? "w-full" : "",
-              )}
-            ></span>
-          </Link>
-        </motion.div>
-      );
-    })}
-</nav>
+                return (
+                  <motion.div key={item?.label} custom={i} variants={menuItemVariants}>
+                    <Link
+                      href={item?.path}
+                      className={cn(
+                        "text-foreground transition-colors relative group",
+                        isLinkActive ? "text-primary font-medium" : "hover:text-primary",
+                        pathname === "/" && !isScrolled ? "text-white hover:text-white" : "",
+                      )}
+                    >
+                      {item?.label}
+                      <span
+                        className={cn(
+                          "absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full",
+                          isLinkActive ? "w-full" : "",
+                        )}
+                      ></span>
+                    </Link>
+                  </motion.div>
+                );
+              })}
+          </nav>
 
 
 
           <div className="hidden md:flex items-center space-x-4">
-            
-
             {auth ? (
               <>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                       <Avatar className="h-9 w-9 cursor-pointer border-2 border-primary">
-                        <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${auth?.name}`} />
+                        <AvatarImage src={auth?.image || "image"} />
                         <AvatarFallback>{auth?.name ? getInitials(auth?.name) : "U"}</AvatarFallback>
                       </Avatar>
                     </motion.div>
@@ -204,18 +203,18 @@ export default function Navbar() {
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     {
-                      auth?.role =="attendee" && (
+                      auth?.role == "attendee" && (
                         <DropdownMenuItem asChild>
-                      <Link href="/profile" className="cursor-pointer">
-                        Profile
-                      </Link>
-                    </DropdownMenuItem>
+                          <Link href="/profile" className="cursor-pointer data-[highlighted]:text-white data-[highlighted]:bg-accent">
+                            Profile
+                          </Link>
+                        </DropdownMenuItem>
                       )
                     }
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
                       onClick={handlelogoutUser}
-                      className="cursor-pointer text-destructive focus:text-destructive"
+                      className="cursor-pointer text-destructive focus:text-destructive hover:text-white"
                     >
                       <LogOut className="mr-2 h-4 w-4" />
                       <span>Log out</span>
@@ -238,7 +237,7 @@ export default function Navbar() {
                     </Link>
                   </Button>
                 </motion.div>
-                
+
               </>
             )}
           </div>
