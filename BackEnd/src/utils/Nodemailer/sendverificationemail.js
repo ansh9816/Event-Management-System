@@ -44,7 +44,7 @@ export const sendVerificationEmail = async ({ to, subject, name, email, phone, a
                 <td style="padding: 40px 30px;">
                   
                   <p style="margin: 0 0 20px 0; color: #2c3e50; font-size: 16px;">
-                    Hello Admin,
+                    Hello Organizer,
                   </p>
                   
                   <p style="margin: 0 0 30px 0; color: #5a6c7d; font-size: 15px;">

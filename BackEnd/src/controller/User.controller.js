@@ -24,6 +24,8 @@ export const registerUser = asynchandler(async (req, res) => {
       organizaionId,  
     } = req.body;
 
+    console.log("req.body",req.body)
+
     // Basic validations
     if (!name || !email || !password || !role || !phone || !address ) {
       throw new ApiError(400, "All fields are required");
@@ -76,30 +78,33 @@ export const registerUser = asynchandler(async (req, res) => {
     };
 
      
-    if (organizaionId) {
-      userData.createdBy = organizaionId;
-    }
-
     // Admins also store organization info
     if (role === "admin") {
       userData.organization = organization;
     }
 
     if(role=="organizer" && membershipType=="outer") {
+      userData.createdBy = organizaionId;
       userData.enquiryId = enquiryId;
       userData.membershipType = membershipType
     }
 
-    if(role=="attendee" && membershipType=="inner" || membershipType=="outer") {
-      userData.organization = organizaionId;
+    if(role=="organizer" && membershipType=="inner") {
       userData.membershipType = membershipType
     }
 
+    if(role=="attendee" && membershipType=="inner" || membershipType=="outer") {
+      userData.createdBy = organizaionId;
+      userData.membershipType = membershipType
+    }
+   
+     console.log("userData")
     // Create user
     const newUser = await User.create(userData);
 
     // Send login password email
     await sendOtpToMail({
+      user: newUser.name,
       email: newUser.email,
       subject: "Your Password for Event Login",
       message: `Dear user, your PASSWORD for login is: ${password}`,
@@ -181,6 +186,9 @@ export const loginUser = asynchandler(async (req, res) => {
     await user.save();
 
     const finduser = await User.findOne({ email });
+    console.log("finduser",finduser)
+
+ 
 
     // 5️ Send OTP email
     await sendOtpToMail({
@@ -210,12 +218,22 @@ export const EditUser = asynchandler(async (req, res) => {
     const { name, email, phone, address, role, userId, organizationId } =
       req.body;
 
-    const user = await User.findOne({ _id: userId, createdBy: organizationId });
-
-     console.log("user",user)
-    if (!user) {
-      throw new ApiError(400, "User not found");
+    const user = await User.findOne({ _id: userId });
+    if(!user){
+       throw new ApiError(404,"user not found")
     }
+
+    if(req.file && req.file.path){
+          const fileUrl = await uploadOnCloudinery(req.file.path);
+
+      if (!fileUrl) {
+        throw new ApiError(400, "Image not uploaded");
+      }
+
+      // Save the new image URL
+      user.image = fileUrl.secure_url;
+    }
+    
 
     // Update only if values are provided
     if (name) user.name = name;
@@ -238,7 +256,7 @@ export const deleteUser = asynchandler(async (req, res) => {
     if (!organizationId || !userId) {
       throw new ApiError(400, "UserIds not found");
     }
-    const user = await User.findOne({ _id: userId, createdBy: organizationId });
+    const user = await User.findOne({ _id: userId });
     if (!user) {
       throw new ApiError(400, "User not found");
     }
@@ -546,7 +564,7 @@ export const verifyOtp = asynchandler(async (req, res) => {
       maxAge: 24 * 60 * 60 * 1000,
     });
   res.cookie("role", user.role, {
-  httpOnly: false, // Accessible in middleware & browser
+  httpOnly: false,  
   secure: process.env.NODE_ENV === "production",
   sameSite: "strict",
   path: "/",
@@ -720,11 +738,8 @@ export const subscriptionStatus = asynchandler(async (req, res) => {
 export const getOrganizerAndAttendee = asynchandler(async (req, res) => {
   try {
     const { organizaionId } = req.query;
-    if (!organizaionId) {
-      throw new ApiError(400, "OrganizerId not found");
-    }
+    
     const Users = await User.find({
-      createdBy: organizaionId,
       role: { $in: ["organizer", "attendee"] },
     });
 
@@ -750,7 +765,7 @@ export const updateOrganizerStatus = asynchandler(async (req, res) => {
             throw new ApiError(400, "All fields are required");
          }
          
-         const user = await User.findOne({_id:userId,createdBy:organizaionId});
+         const user = await User.findOne({_id:userId});
           if(!user){
             throw new ApiError(400, "User not found");
           }

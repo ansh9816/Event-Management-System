@@ -24,7 +24,7 @@ router.get('/get-all-admins',isAuth,getAllAdmins)
 router.put('/update-status',isAuth,subscriptionStatus)
 
 router.get('/get-organizer-attendee',isAuth,getOrganizerAndAttendee)
-router.put('/edit-user',isAuth,EditUser)
+router.put('/edit-user',isAuth,upload.single('file') ,EditUser)
 
 router.delete('/delete-user',isAuth,deleteUser)
 

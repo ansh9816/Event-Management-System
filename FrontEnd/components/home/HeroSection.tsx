@@ -673,10 +673,10 @@ export default function HeroSection() {
               >
                  <div className="flex justify-center gap-2">
                    {
-                     loading ?  <span>
+                     loading ?  <div className="flex justify-center items-center space-x-2">
                       <Loader2 className="animate-spin h-4 w-4" />
                       <span>Loading...</span> 
-                     </span>: "Submit"
+                     </div>: "Submit"
                    }
                  </div>
               </Button>

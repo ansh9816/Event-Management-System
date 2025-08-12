@@ -1,6 +1,5 @@
-
+ 
 // "use client"
-
 // import type React from "react"
 // import { useEffect, useState } from "react"
 // import { Button } from "@/components/ui/button"
@@ -54,12 +53,14 @@
 //   X,
 //   Plus,
 //   Minus,
+//   Upload,
+//   Camera,
 // } from "lucide-react"
 // import { registerUserThunk, resetFormData, setFormData } from "../ReduxSlices/UserSlice"
 // import { useAppDispatch, useAppSelector } from "@/lib/store"
 // import { useAuth } from "@/lib/auth/auth-provider"
 // import { useToast } from "../ui/use-toast"
-// import { getAllOrganizerAndAttendee, EditUsers, DeleteUser, updateOrganizerStatus } from "../ApiServices/ApiServices"
+// import { getAllOrganizerAndAttendee, EditUsers, DeleteUser, updateOrganizerStatus,EditUser } from "../ApiServices/ApiServices"
 // import { getAllEventsThunk } from "../ReduxSlices/CreateEventSlice"
 // import { AssignEvents, getAssignEvents, getAllEnquiry } from "../ApiServices/ApiServices"
 
@@ -90,6 +91,7 @@
 //   assignedEvents: string[]
 //   status: "Active" | "Inactive"
 //   membershipType?: "Inner" | "Outer" // Added new field
+//   avatar?: string // Added avatar field
 //   createdAt: string
 //   updatedAt: string
 // }
@@ -110,7 +112,7 @@
 //   const [searchTerm, setSearchTerm] = useState("")
 //   const [statusFilter, setStatusFilter] = useState<"all" | "Active" | "Inactive">("all")
 //   const [roleFilter, setRoleFilter] = useState<"all" | "organizer" | "attendee">("all")
-//   const [isAddSheetOpen, setIsAddSheetOpen] = useState(false) 
+//   const [isAddSheetOpen, setIsAddSheetOpen] = useState(false)
 //   const [editingUser, setEditingUser] = useState<Person | null>(null)
 //   const [deleteConfirmUser, setDeleteConfirmUser] = useState<Person | null>(null)
 //   const [deactivateConfirmUser, setDeactivateConfirmUser] = useState<Person | null>(null)
@@ -121,11 +123,35 @@
 //   const [assignedEvents, setAssignedEvents] = useState<string[]>([])
 //   const [isAssigningEvents, setIsAssigningEvents] = useState(false)
 //   const [enquires, setEnquiries] = useState<Enquiry[]>([])
+
+//   // Avatar image states
+//   const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
+//   const [avatarFile, setAvatarFile] = useState<File | null>(null)
+
 //   const dispatch = useAppDispatch()
 //   const { formdata, loading } = useAppSelector((state) => state.user)
 //   const { allevents } = useAppSelector((state) => state.createEvents)
 //   const { auth } = useAuth()
 //   const [selectedEnquiry, setSelectedEnquiry] = useState<Enquiry | null>(null)
+
+//   // Handle avatar image selection
+//   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+//     const file = e.target.files?.[0]
+//     if (file) {
+//       setAvatarFile(file)
+//       const reader = new FileReader()
+//       reader.onloadend = () => {
+//         setAvatarPreview(reader.result as string)
+//       }
+//       reader.readAsDataURL(file)
+//     }
+//   }
+
+//   // Clear avatar preview
+//   const clearAvatarPreview = () => {
+//     setAvatarPreview(null)
+//     setAvatarFile(null)
+//   }
 
 //   useEffect(() => {
 //     const getEnquiry = async () => {
@@ -159,13 +185,10 @@
 //           address: selectedEnquiry.address,
 //           role: formdata.role || "organizer",
 //           membershipType: formdata.membershipType || "outer",
-//           enquiryId:selectedEnquiry?._id,
-//           organizationId:auth?._id
+//           enquiryId: selectedEnquiry?._id,
+//           organizationId: auth?._id,
 //         }),
 //       )
-//     } else {
-//       // Optionally clear form data if no enquiry is selected
-//       // dispatch(resetFormData());
 //     }
 //   }, [selectedEnquiry, dispatch])
 
@@ -218,7 +241,6 @@
 
 //   const handleAssignEvent = async (eventId: string, isAssigning: boolean) => {
 //     if (!eventAssignmentUser) return
-
 //     setIsAssigningEvents(true)
 //     try {
 //       const response = await AssignEvents({
@@ -257,6 +279,10 @@
 
 //   const handleEditUser = (user: Person) => {
 //     setEditingUser(user)
+//     // Set avatar preview if user has an avatar
+//     if (user.image) {
+//       setAvatarPreview(user.image)
+//     }
 //     dispatch(
 //       setFormData({
 //         name: user.name,
@@ -264,23 +290,30 @@
 //         phone: user.phone,
 //         address: user.address,
 //         role: user.role,
-//         membershipType: user.membershipType || " inner", // Populate the new 'type' field
+//         membershipType: user.membershipType || "inner",
 //         enquiryId: user._id,
 //         organizationId: auth?._id,
 //       }),
 //     )
 //   }
 
-   
 
 //   const handleEditedUser = async () => {
 //     setIsLoading(true)
+//     const fd = new FormData();
+//     fd.append("file", avatarFile as File);
+//     fd.append("userId", editingUser?._id as string);
+//     fd.append("organizationId", auth?._id as string);
+
+//      Object.entries(formdata).forEach(([key, value]) => {
+//         if (value !== undefined && value !== null) {
+//           fd.append(key, value as string);
+//         }
+//       });
+
 //     try {
-//       const response = await EditUsers({
-//         ...formdata,
-//         userId: editingUser?._id,
-//         organizationId: auth?._id,
-//       })
+//       const response = await EditUser(fd)
+
 //       if (response?.statuscode == 200) {
 //         await fetchUsers()
 //         toast({
@@ -289,6 +322,7 @@
 //         })
 //         setEditingUser(null)
 //         dispatch(resetFormData())
+//         clearAvatarPreview()
 //       } else {
 //         toast({
 //           title: "Error",
@@ -306,6 +340,10 @@
 //       setIsLoading(false)
 //     }
 //   }
+
+
+
+
 
 //   const handleDeleteUser = async (userId: string) => {
 //     setIsLoading(true)
@@ -364,31 +402,46 @@
 
 //   const handleChangeUser = (e: React.ChangeEvent<HTMLInputElement>) => {
 //     const { name, value } = e.target
-//     dispatch(setFormData({[name]:value}))
+//     dispatch(setFormData({ [name]: value }))
 //   }
 
    
+//  const handleSubmitUser = async () => {
+//   const fd = new FormData();
+//   fd.append("file", avatarFile);  
 
-
-//   const handleSubmitUser = async () => {
-//     const response: any = await dispatch(registerUserThunk(formdata))
-//     if (response.type === "user/registerUserThunk/fulfilled" && response.payload?.statuscode === 201) {
-//       toast({
-//         title: "Success",
-//         description: response.payload.message || "User created successfully",
-//       })
-//       dispatch(resetFormData())
-//       setSelectedEnquiry(null) // Clear selected enquiry after successful creation
-//       await fetchUsers()
-//       setIsAddSheetOpen(false) // Close the sheet
-//     } else {
-//       toast({
-//         title: "Error",
-//         description: response.payload || "Failed to create user",
-//         variant: "destructive",
-//       })
+//   // append all other fields from formdata
+//   Object.entries(formdata).forEach(([key, value]) => {
+//     if (value !== undefined && value !== null) {
+//       fd.append(key, value as string);
 //     }
+//   });
+
+//   const response: any = await dispatch(registerUserThunk(fd));
+
+//   if (
+//     response.type === "user/registerUserThunk/fulfilled" &&
+//     response.payload?.statuscode === 201
+//   ) {
+//     toast({
+//       title: "Success",
+//       description:
+//         response.payload.message || "User created successfully",
+//     });
+//     dispatch(resetFormData());
+//     setSelectedEnquiry(null);
+//     clearAvatarPreview();
+//     await fetchUsers();
+//     setIsAddSheetOpen(false);
+//   } else {
+//     toast({
+//       title: "Error",
+//       description: response.payload || "Failed to create user",
+//       variant: "destructive",
+//     });
 //   }
+// };
+
 
 //   useEffect(() => {
 //     if (auth?._id) {
@@ -453,7 +506,7 @@
 //         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
 //           <Sheet open={isAddSheetOpen} onOpenChange={setIsAddSheetOpen}>
 //             <SheetTrigger asChild>
-//               <Button className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105">
+//               <Button>
 //                 <UserPlus className="w-4 h-4 mr-2" />
 //                 Add New User
 //               </Button>
@@ -464,6 +517,49 @@
 //                 <SheetDescription>Create a new organizer or attendee account</SheetDescription>
 //               </SheetHeader>
 //               <div className="grid gap-4 py-4">
+//                 {/* Avatar Upload Section */}
+//                 <div className="grid gap-2">
+//                   <Label className="text-sm font-medium">Profile Picture</Label>
+//                   <div className="flex flex-col items-center gap-4">
+//                     <div className="relative">
+//                       <Avatar className="h-20 w-20 ring-2 ring-offset-2 ring-blue-100">
+//                         <AvatarImage src={avatarPreview || undefined} />
+//                         <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white text-lg">
+//                           {formdata?.name ? getInitials(formdata.name) : <Camera className="h-8 w-8" />}
+//                         </AvatarFallback>
+//                       </Avatar>
+//                       {avatarPreview && (
+//                         <Button
+//                           type="button"
+//                           variant="destructive"
+//                           size="sm"
+//                           className="absolute -top-2 -right-2 h-6 w-6 rounded-full p-0"
+//                           onClick={clearAvatarPreview}
+//                         >
+//                           <X className="h-3 w-3" />
+//                         </Button>
+//                       )}
+//                     </div>
+//                     <div className="flex gap-2">
+//                       <Label htmlFor="avatar-upload" className="cursor-pointer">
+//                         <Button type="button" variant="outline" size="sm" asChild>
+//                           <span>
+//                             <Upload className="h-4 w-4 mr-2" />
+//                             Upload Photo
+//                           </span>
+//                         </Button>
+//                       </Label>
+//                       <Input
+//                         id="avatar-upload"
+//                         type="file"
+//                         accept="image/*"
+//                         onChange={handleAvatarChange}
+//                         className="hidden"
+//                       />
+//                     </div>
+//                   </div>
+//                 </div>
+
 //                 <div className="grid gap-2">
 //                   <Label htmlFor="enquiry-organizer" className="text-sm font-medium">
 //                     Enquiry Organizer
@@ -582,17 +678,21 @@
 //                   </Label>
 //                   <Select
 //                     value={formdata?.membershipType || ""}
-//                     onValueChange={(value) =>  {
-//                         if(value=="inner"){
-//                           dispatch(setFormData({
-//                              membershipType: value,
-//                              organizaionId:auth?._id
-//                            })); 
-//                         }else{
-//                            dispatch(setFormData({
-//                              membershipType: value,
-//                            })); 
-//                         }
+//                     onValueChange={(value) => {
+//                       if (value == "inner") {
+//                         dispatch(
+//                           setFormData({
+//                             membershipType: value,
+//                             organizaionId: auth?._id,
+//                           }),
+//                         )
+//                       } else {
+//                         dispatch(
+//                           setFormData({
+//                             membershipType: value,
+//                           }),
+//                         )
+//                       }
 //                     }}
 //                   >
 //                     <SelectTrigger
@@ -609,7 +709,13 @@
 //                 </div>
 //               </div>
 //               <SheetFooter>
-//                 <Button variant="outline" onClick={() => setIsAddSheetOpen(false)}>
+//                 <Button
+//                   variant="outline"
+//                   onClick={() => {
+//                     setIsAddSheetOpen(false)
+//                     clearAvatarPreview()
+//                   }}
+//                 >
 //                   Cancel
 //                 </Button>
 //                 <Button onClick={handleSubmitUser} disabled={loading} className="bg-blue-600 hover:bg-blue-700">
@@ -625,11 +731,8 @@
 //               </SheetFooter>
 //             </SheetContent>
 //           </Sheet>
-
-
-
-
 //         </div>
+
 //         {/* Enhanced Stats Cards */}
 //         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
 //           <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200 hover:shadow-lg transition-all duration-300">
@@ -658,6 +761,7 @@
 //               </p>
 //             </CardContent>
 //           </Card>
+
 //           <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200 hover:shadow-lg transition-all duration-300">
 //             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
 //               <CardTitle className="text-sm font-medium text-emerald-700">Attendees</CardTitle>
@@ -672,6 +776,8 @@
 //               </p>
 //             </CardContent>
 //           </Card>
+
+
 //           <Card className="bg-gradient-to-br from-orange-50 to-orange-100 border-orange-200 hover:shadow-lg transition-all duration-300">
 //             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
 //               <CardTitle className="text-sm font-medium text-orange-700">Total Events</CardTitle>
@@ -683,6 +789,7 @@
 //             </CardContent>
 //           </Card>
 //         </div>
+
 //         {/* Enhanced Filters */}
 //         <Card className="bg-white/70 backdrop-blur-sm border-white/20 shadow-lg">
 //           <CardContent className="p-6">
@@ -712,9 +819,9 @@
 //                     <SelectValue />
 //                   </SelectTrigger>
 //                   <SelectContent>
-//                     <SelectItem value="all">All Status</SelectItem>
-//                     <SelectItem value="Active">Active</SelectItem>
-//                     <SelectItem value="Inactive">Inactive</SelectItem>
+//                     <SelectItem className="data-[highlighted]:bg-primary data-[highlighted]:text-white" value="all">All Status</SelectItem>
+//                     <SelectItem className="data-[highlighted]:bg-primary data-[highlighted]:text-white" value="Active">Active</SelectItem>
+//                     <SelectItem className="data-[highlighted]:bg-primary data-[highlighted]:text-white" value="Inactive">Inactive</SelectItem>
 //                   </SelectContent>
 //                 </Select>
 //                 <Select
@@ -729,9 +836,9 @@
 //                     <SelectValue />
 //                   </SelectTrigger>
 //                   <SelectContent>
-//                     <SelectItem value="all">All Roles</SelectItem>
-//                     <SelectItem value="organizer">Organizer</SelectItem>
-//                     <SelectItem value="attendee">Attendee</SelectItem>
+//                     <SelectItem className="data-[highlighted]:bg-primary data-[highlighted]:text-white" value="all">All Roles</SelectItem>
+//                     <SelectItem className="data-[highlighted]:bg-primary data-[highlighted]:text-white" value="organizer">Organizer</SelectItem>
+//                     <SelectItem className="data-[highlighted]:bg-primary data-[highlighted]:text-white" value="attendee">Attendee</SelectItem>
 //                   </SelectContent>
 //                 </Select>
 //               </div>
@@ -740,7 +847,7 @@
 //                   variant={viewMode === "cards" ? "default" : "outline"}
 //                   size="sm"
 //                   onClick={() => setViewMode("cards")}
-//                   className="transition-all duration-200"
+//                   className="transition-all duration-200 hover:text-white"
 //                 >
 //                   <Grid3X3 className="w-4 h-4 mr-2" />
 //                   Cards
@@ -749,7 +856,7 @@
 //                   variant={viewMode === "table" ? "default" : "outline"}
 //                   size="sm"
 //                   onClick={() => setViewMode("table")}
-//                   className="transition-all duration-200"
+//                   className="transition-all duration-200 hover:text-white"
 //                 >
 //                   <List className="w-4 h-4 mr-2" />
 //                   Table
@@ -758,6 +865,7 @@
 //             </div>
 //           </CardContent>
 //         </Card>
+
 //         {/* Users Display */}
 //         {viewMode === "cards" ? (
 //           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -770,7 +878,9 @@
 //                   <div className="flex items-center justify-between">
 //                     <div className="flex items-center space-x-3">
 //                       <Avatar className="ring-2 ring-offset-2 ring-blue-100 group-hover:ring-blue-200 transition-all duration-300 h-12 w-12">
-//                         <AvatarImage src={`/placeholder.svg?height=48&width=48&text=${getInitials(user.name)}`} />
+//                         <AvatarImage
+//                           src={user?.image || `/placeholder.svg?height=48&width=48&text=${getInitials(user.name)}`}
+//                         />
 //                         <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white font-semibold text-lg">
 //                           {getInitials(user.name)}
 //                         </AvatarFallback>
@@ -787,7 +897,9 @@
 //                             {user.role}
 //                           </Badge>
 //                           {user.membershipType && (
-//                             <Badge className={`${getTypeBadgeColor(user?.membershipType)} transition-all duration-200 text-xs`}>
+//                             <Badge
+//                               className={`${getTypeBadgeColor(user?.membershipType)} transition-all duration-200 text-xs`}
+//                             >
 //                               {user.membershipType}
 //                             </Badge>
 //                           )}
@@ -807,32 +919,32 @@
 //                       <DropdownMenuContent align="end" className="w-48">
 //                         <DropdownMenuItem
 //                           onClick={() => handleEditUser(user)}
-//                           className="cursor-pointer hover:bg-blue-50 transition-colors duration-150"
+//                           className="cursor-pointer hover:bg-blue-50 transition-colors duration-150 data-[highlighted]:bg-primary data-[highlighted]:text-white"
 //                         >
-//                           <Edit className="w-4 h-4 mr-2 text-blue-600" />
+//                           <Edit className="w-4 h-4 mr-2 text-blue-600 hover:text-white" />
 //                           Edit User
 //                         </DropdownMenuItem>
 //                         {user.role === "organizer" && (
 //                           <DropdownMenuItem
 //                             onClick={() => handleEventAssignmentUser(user)}
-//                             className="cursor-pointer hover:bg-purple-50 transition-colors duration-150"
+//                             className="cursor-pointer hover:bg-purple-50 transition-colors duration-150  data-[highlighted]:bg-primary data-[highlighted]:text-white"
 //                           >
-//                             <Calendar className="w-4 h-4 mr-2 text-purple-600" />
+//                             <Calendar className="w-4 h-4 mr-2 text-purple-600 hover:text-white" />
 //                             Manage Events
 //                           </DropdownMenuItem>
 //                         )}
 //                         <DropdownMenuItem
 //                           onClick={() => setDeactivateConfirmUser(user)}
-//                           className="cursor-pointer hover:bg-orange-50 transition-colors duration-150"
+//                           className="cursor-pointer hover:bg-orange-50 transition-colors duration-150 data-[highlighted]:bg-primary data-[highlighted]:text-white"
 //                         >
 //                           {user.status === "Active" ? (
 //                             <>
-//                               <UserX className="w-4 h-4 mr-2 text-orange-600" />
+//                               <UserX className="w-4 h-4 mr-2 text-orange-600 hover:text-white" />
 //                               Deactivate
 //                             </>
 //                           ) : (
 //                             <>
-//                               <UserCheck className="w-4 h-4 mr-2 text-green-600" />
+//                               <UserCheck className="w-4 h-4 mr-2 text-green-600 hover:text-white" />
 //                               Activate
 //                             </>
 //                           )}
@@ -840,7 +952,7 @@
 //                         <Separator />
 //                         <DropdownMenuItem
 //                           onClick={() => setDeleteConfirmUser(user)}
-//                           className="cursor-pointer hover:bg-red-50 text-red-600 transition-colors duration-150"
+//                           className="cursor-pointer hover:bg-red-50 text-red-600 transition-colors duration-150 data-[highlighted]:bg-primary data-[highlighted]:text-white"
 //                         >
 //                           <Trash2 className="w-4 h-4 mr-2" />
 //                           Delete User
@@ -894,7 +1006,7 @@
 //                     <TableHead className="font-semibold">User</TableHead>
 //                     <TableHead className="font-semibold">Contact</TableHead>
 //                     <TableHead className="font-semibold">Role & Status</TableHead>
-//                     <TableHead className="font-semibold">User Type</TableHead> {/* New Table Head */}
+//                     <TableHead className="font-semibold">User Type</TableHead>
 //                     <TableHead className="font-semibold">Assigned Events</TableHead>
 //                     <TableHead className="text-right font-semibold">Actions</TableHead>
 //                   </TableRow>
@@ -905,7 +1017,9 @@
 //                       <TableCell>
 //                         <div className="flex items-center space-x-3">
 //                           <Avatar className="h-10 w-10 ring-1 ring-gray-200">
-//                             <AvatarImage src={`/placeholder.svg?height=40&width=40&text=${getInitials(user?.name)}`} />
+//                             <AvatarImage
+//                               src={user?.image || `/placeholder.svg?height=40&width=40&text=${getInitials(user?.name)}`}
+//                             />
 //                             <AvatarFallback className="text-sm bg-gradient-to-br from-blue-500 to-purple-600 text-white">
 //                               {getInitials(user?.name)}
 //                             </AvatarFallback>
@@ -934,13 +1048,14 @@
 //                           </Badge>
 //                         </div>
 //                       </TableCell>
-//                       {/* New Table Cell for User Type */}
 //                       <TableCell>
-//                          {user?.membershipType ? (
-//     <Badge className={`${getTypeBadgeColor(user?.membershipType)} transition-all duration-200 text-xs`}>
-//       {user.membershipType}
-//     </Badge>
-//   ) : null}
+//                         {user?.membershipType ? (
+//                           <Badge
+//                             className={`${getTypeBadgeColor(user?.membershipType)} transition-all duration-200 text-xs`}
+//                           >
+//                             {user.membershipType}
+//                           </Badge>
+//                         ) : null}
 //                       </TableCell>
 //                       <TableCell>
 //                         {user.role === "organizer" && user.assignedEvents.length > 0 ? (
@@ -961,6 +1076,8 @@
 //                         )}
 //                       </TableCell>
 //                       <TableCell className="text-right">
+
+
 //                         <DropdownMenu>
 //                           <DropdownMenuTrigger asChild>
 //                             <Button
@@ -1022,6 +1139,7 @@
 //             </ScrollArea>
 //           </Card>
 //         )}
+
 //         {/* Enhanced Pagination */}
 //         {filteredUsers.length > 0 && (
 //           <Card className="bg-white/70 backdrop-blur-sm border-white/20">
@@ -1104,6 +1222,7 @@
 //             </CardContent>
 //           </Card>
 //         )}
+
 //         {/* Enhanced Event Assignment Dialog */}
 //         <Dialog open={!!eventAssignmentUser} onOpenChange={() => setEventAssignmentUser(null)}>
 //           <DialogContent className="sm:max-w-4xl max-h-[85vh] overflow-hidden">
@@ -1215,14 +1334,64 @@
 //             </DialogFooter>
 //           </DialogContent>
 //         </Dialog>
+
 //         {/* Edit User Sheet */}
-//         <Sheet open={!!editingUser} onOpenChange={() => setEditingUser(null)}>
+//         <Sheet
+//           open={!!editingUser}
+//           onOpenChange={() => {
+//             setEditingUser(null)
+//             clearAvatarPreview()
+//           }}
+//         >
 //           <SheetContent side="right" className="sm:max-w-md max-h-screen overflow-y-auto">
 //             <SheetHeader>
 //               <SheetTitle className="text-xl font-semibold">Edit User</SheetTitle>
 //               <SheetDescription>Update user information and settings</SheetDescription>
 //             </SheetHeader>
 //             <div className="grid gap-4 py-4">
+//               {/* Avatar Upload Section for Edit */}
+//               <div className="grid gap-2">
+//                 <Label className="text-sm font-medium">Profile Picture</Label>
+//                 <div className="flex flex-col items-center gap-4">
+//                   <div className="relative">
+//                     <Avatar className="h-20 w-20 ring-2 ring-offset-2 ring-blue-100">
+//                       <AvatarImage src={avatarPreview || editingUser?.avatar || undefined} />
+//                       <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white text-lg">
+//                         {editingUser?.name ? getInitials(editingUser.name) : <Camera className="h-8 w-8" />}
+//                       </AvatarFallback>
+//                     </Avatar>
+//                     {(avatarPreview || editingUser?.avatar) && (
+//                       <Button
+//                         type="button"
+//                         variant="destructive"
+//                         size="sm"
+//                         className="absolute -top-2 -right-2 h-6 w-6 rounded-full p-0"
+//                         onClick={clearAvatarPreview}
+//                       >
+//                         <X className="h-3 w-3" />
+//                       </Button>
+//                     )}
+//                   </div>
+//                   <div className="flex gap-2">
+//                     <Label htmlFor="edit-avatar-upload" className="cursor-pointer">
+//                       <Button type="button" variant="outline" size="sm" asChild>
+//                         <span>
+//                           <Upload className="h-4 w-4 mr-2" />
+//                           Change Photo
+//                         </span>
+//                       </Button>
+//                     </Label>
+//                     <Input
+//                       id="edit-avatar-upload"
+//                       type="file"
+//                       accept="image/*"
+//                       onChange={handleAvatarChange}
+//                       className="hidden"
+//                     />
+//                   </div>
+//                 </div>
+//               </div>
+
 //               <div className="grid gap-2">
 //                 <Label htmlFor="edit-name" className="text-sm font-medium">
 //                   Full Name
@@ -1294,7 +1463,10 @@
 //                 <Label htmlFor="edit-user-type" className="text-sm font-medium">
 //                   User Type
 //                 </Label>
-//                 <Select value={formdata?.type || ""} onValueChange={(value) => dispatch(setFormData({ type: value }))}>
+//                 <Select
+//                   value={formdata?.membershipType || ""}
+//                   onValueChange={(value) => dispatch(setFormData({ membershipType: value }))}
+//                 >
 //                   <SelectTrigger
 //                     id="edit-user-type"
 //                     className="transition-all duration-200 focus:ring-2 focus:ring-blue-500"
@@ -1302,14 +1474,20 @@
 //                     <SelectValue placeholder="Select user type" />
 //                   </SelectTrigger>
 //                   <SelectContent>
-//                     <SelectItem value="Inner">Inner</SelectItem>
-//                     <SelectItem value="Outer">Outer</SelectItem>
+//                     <SelectItem value="inner">Inner</SelectItem>
+//                     <SelectItem value="outer">Outer</SelectItem>
 //                   </SelectContent>
 //                 </Select>
 //               </div>
 //             </div>
 //             <SheetFooter>
-//               <Button variant="outline" onClick={() => setEditingUser(null)}>
+//               <Button
+//                 variant="outline"
+//                 onClick={() => {
+//                   setEditingUser(null)
+//                   clearAvatarPreview()
+//                 }}
+//               >
 //                 Cancel
 //               </Button>
 //               <Button onClick={handleEditedUser} disabled={isLoading} className="bg-blue-600 hover:bg-blue-700">
@@ -1325,12 +1503,15 @@
 //             </SheetFooter>
 //           </SheetContent>
 //         </Sheet>
+
 //         {/* Delete Confirmation Dialog */}
 //         <Dialog open={!!deleteConfirmUser} onOpenChange={() => setDeleteConfirmUser(null)}>
 //           <DialogContent className="sm:max-w-md">
 //             <div className="flex flex-col items-center justify-center space-y-4 py-4">
 //               <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center">
-//                 <AlertCircle className="w-8 h-8 text-red-600" />
+//                  <AlertCircle className="w-8 h-8 text-red-600" />
+//                 <DialogTitle className="sr-only">Delete User</DialogTitle>
+                
 //               </div>
 //               <div className="text-center space-y-2">
 //                 <h3 className="text-xl font-semibold text-red-600">Delete User</h3>
@@ -1341,8 +1522,8 @@
 //                   ⚠️ This action cannot be undone. All user data will be permanently removed.
 //                 </p>
 //               </div>
-//               <div className="flex gap-3 pt-2">
-//                 <Button variant="outline" onClick={() => setDeleteConfirmUser(null)}>
+//               <div className="flex gap-3 pt-2 ">
+//                 <Button className="hover:text-white" variant="outline" onClick={() => setDeleteConfirmUser(null)}>
 //                   Cancel
 //                 </Button>
 //                 <Button
@@ -1363,9 +1544,11 @@
 //             </div>
 //           </DialogContent>
 //         </Dialog>
+
 //         {/* Deactivate/Activate Confirmation Dialog */}
 //         <Dialog open={!!deactivateConfirmUser} onOpenChange={() => setDeactivateConfirmUser(null)}>
 //           <DialogContent className="sm:max-w-md">
+//              <DialogTitle>""</DialogTitle>
 //             <div className="flex flex-col items-center justify-center space-y-4 py-4">
 //               <div
 //                 className={`w-16 h-16 rounded-full flex items-center justify-center ${
@@ -1397,7 +1580,7 @@
 //                 )}
 //               </div>
 //               <div className="flex gap-3 pt-2">
-//                 <Button variant="outline" onClick={() => setDeactivateConfirmUser(null)}>
+//                 <Button className="hover:text-white" variant="outline" onClick={() => setDeactivateConfirmUser(null)}>
 //                   Cancel
 //                 </Button>
 //                 <Button
@@ -1414,6 +1597,7 @@
 //             </div>
 //           </DialogContent>
 //         </Dialog>
+
 //         {/* Empty State */}
 //         {filteredUsers.length === 0 && (
 //           <Card className="bg-white/80 backdrop-blur-sm border-white/20">
@@ -1451,6 +1635,8 @@
 // }
 
 // export default UserManagement
+
+
 
 
 
@@ -1516,7 +1702,7 @@ import { registerUserThunk, resetFormData, setFormData } from "../ReduxSlices/Us
 import { useAppDispatch, useAppSelector } from "@/lib/store"
 import { useAuth } from "@/lib/auth/auth-provider"
 import { useToast } from "../ui/use-toast"
-import { getAllOrganizerAndAttendee, EditUsers, DeleteUser, updateOrganizerStatus,EditUser } from "../ApiServices/ApiServices"
+import { getAllOrganizerAndAttendee, DeleteUser, updateOrganizerStatus, EditUser } from "../ApiServices/ApiServices"
 import { getAllEventsThunk } from "../ReduxSlices/CreateEventSlice"
 import { AssignEvents, getAssignEvents, getAllEnquiry } from "../ApiServices/ApiServices"
 
@@ -1736,8 +1922,8 @@ function UserManagement() {
   const handleEditUser = (user: Person) => {
     setEditingUser(user)
     // Set avatar preview if user has an avatar
-    if (user.avatar) {
-      setAvatarPreview(user.avatar)
+    if (user.image) {
+      setAvatarPreview(user.image)
     }
     dispatch(
       setFormData({
@@ -1755,13 +1941,19 @@ function UserManagement() {
 
   const handleEditedUser = async () => {
     setIsLoading(true)
+    const fd = new FormData()
+    fd.append("file", avatarFile as File)
+    fd.append("userId", editingUser?._id as string)
+    fd.append("organizationId", auth?._id as string)
+
+    Object.entries(formdata).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        fd.append(key, value as string)
+      }
+    })
+
     try {
-      const response = await EditUser({
-        ...formdata,
-        userId: editingUser?._id,
-        organizationId: auth?._id,
-        image: editingUser?.image,  
-      })
+      const response = await EditUser(fd)
 
       if (response?.statuscode == 200) {
         await fetchUsers()
@@ -1850,43 +2042,37 @@ function UserManagement() {
     dispatch(setFormData({ [name]: value }))
   }
 
-   
- const handleSubmitUser = async () => {
-  const fd = new FormData();
-  fd.append("file", avatarFile);  
+  const handleSubmitUser = async () => {
+    const fd = new FormData()
+    fd.append("file", avatarFile)
 
-  // append all other fields from formdata
-  Object.entries(formdata).forEach(([key, value]) => {
-    if (value !== undefined && value !== null) {
-      fd.append(key, value as string);
+    // append all other fields from formdata
+    Object.entries(formdata).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        fd.append(key, value as string)
+      }
+    })
+
+    const response: any = await dispatch(registerUserThunk(fd))
+
+    if (response.type === "user/registerUserThunk/fulfilled" && response.payload?.statuscode === 201) {
+      toast({
+        title: "Success",
+        description: response.payload.message || "User created successfully",
+      })
+      dispatch(resetFormData())
+      setSelectedEnquiry(null)
+      clearAvatarPreview()
+      await fetchUsers()
+      setIsAddSheetOpen(false)
+    } else {
+      toast({
+        title: "Error",
+        description: response.payload || "Failed to create user",
+        variant: "destructive",
+      })
     }
-  });
-
-  const response: any = await dispatch(registerUserThunk(fd));
-
-  if (
-    response.type === "user/registerUserThunk/fulfilled" &&
-    response.payload?.statuscode === 201
-  ) {
-    toast({
-      title: "Success",
-      description:
-        response.payload.message || "User created successfully",
-    });
-    dispatch(resetFormData());
-    setSelectedEnquiry(null);
-    clearAvatarPreview();
-    await fetchUsers();
-    setIsAddSheetOpen(false);
-  } else {
-    toast({
-      title: "Error",
-      description: response.payload || "Failed to create user",
-      variant: "destructive",
-    });
   }
-};
-
 
   useEffect(() => {
     if (auth?._id) {
@@ -1946,17 +2132,21 @@ function UserManagement() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
-      <div className="container mx-auto p-6 space-y-8">
+      <div className="container mx-auto p-3 sm:p-6 space-y-6 sm:space-y-8">
         {/* Enhanced Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex flex-col space-y-4 sm:flex-row sm:items-center sm:justify-between sm:space-y-0 gap-4">
+          <div className="flex-1">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">User Management</h1>
+            <p className="text-sm text-gray-600 mt-1">Manage organizers and attendees</p>
+          </div>
           <Sheet open={isAddSheetOpen} onOpenChange={setIsAddSheetOpen}>
             <SheetTrigger asChild>
-              <Button className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105">
+              <Button className="w-full sm:w-auto">
                 <UserPlus className="w-4 h-4 mr-2" />
                 Add New User
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="sm:max-w-md max-h-screen overflow-y-auto">
+            <SheetContent side="right" className="w-full sm:max-w-md max-h-screen overflow-y-auto">
               <SheetHeader>
                 <SheetTitle className="text-xl font-semibold">Add New User</SheetTitle>
                 <SheetDescription>Create a new organizer or attendee account</SheetDescription>
@@ -1985,7 +2175,7 @@ function UserManagement() {
                         </Button>
                       )}
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex gap-2 w-full justify-center">
                       <Label htmlFor="avatar-upload" className="cursor-pointer">
                         <Button type="button" variant="outline" size="sm" asChild>
                           <span>
@@ -2153,17 +2343,22 @@ function UserManagement() {
                   </Select>
                 </div>
               </div>
-              <SheetFooter>
+              <SheetFooter className="flex-col space-y-2 sm:flex-row sm:space-y-0 sm:space-x-2">
                 <Button
                   variant="outline"
                   onClick={() => {
                     setIsAddSheetOpen(false)
                     clearAvatarPreview()
                   }}
+                  className="w-full sm:w-auto"
                 >
                   Cancel
                 </Button>
-                <Button onClick={handleSubmitUser} disabled={loading} className="bg-blue-600 hover:bg-blue-700">
+                <Button
+                  onClick={handleSubmitUser}
+                  disabled={loading}
+                  className="bg-blue-600 hover:bg-blue-700 w-full sm:w-auto"
+                >
                   {loading ? (
                     <div className="flex items-center">
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -2179,14 +2374,14 @@ function UserManagement() {
         </div>
 
         {/* Enhanced Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200 hover:shadow-lg transition-all duration-300">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-blue-700">Total Users</CardTitle>
               <Users className="h-5 w-5 text-blue-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-blue-800">{users.length}</div>
+              <div className="text-2xl sm:text-3xl font-bold text-blue-800">{users.length}</div>
               <p className="text-xs text-blue-600 mt-1">
                 {users.filter((u) => u.status === "Active").length} active users
               </p>
@@ -2198,7 +2393,7 @@ function UserManagement() {
               <Users className="h-5 w-5 text-purple-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-purple-800">
+              <div className="text-2xl sm:text-3xl font-bold text-purple-800">
                 {users.filter((u) => u.role === "organizer").length}
               </div>
               <p className="text-xs text-purple-600 mt-1">
@@ -2206,13 +2401,14 @@ function UserManagement() {
               </p>
             </CardContent>
           </Card>
+
           <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200 hover:shadow-lg transition-all duration-300">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-emerald-700">Attendees</CardTitle>
               <Users className="h-5 w-5 text-emerald-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-emerald-800">
+              <div className="text-2xl sm:text-3xl font-bold text-emerald-800">
                 {users.filter((u) => u.role === "attendee").length}
               </div>
               <p className="text-xs text-emerald-600 mt-1">
@@ -2220,13 +2416,14 @@ function UserManagement() {
               </p>
             </CardContent>
           </Card>
+
           <Card className="bg-gradient-to-br from-orange-50 to-orange-100 border-orange-200 hover:shadow-lg transition-all duration-300">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-orange-700">Total Events</CardTitle>
               <Calendar className="h-5 w-5 text-orange-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-orange-800">{allevents?.length || 0}</div>
+              <div className="text-2xl sm:text-3xl font-bold text-orange-800">{allevents?.length || 0}</div>
               <p className="text-xs text-orange-600 mt-1">Available events</p>
             </CardContent>
           </Card>
@@ -2234,10 +2431,10 @@ function UserManagement() {
 
         {/* Enhanced Filters */}
         <Card className="bg-white/70 backdrop-blur-sm border-white/20 shadow-lg">
-          <CardContent className="p-6">
-            <div className="flex flex-col lg:flex-row gap-4 items-center justify-between">
-              <div className="flex flex-col sm:flex-row gap-4 items-center flex-wrap">
-                <div className="relative">
+          <CardContent className="p-4 sm:p-6">
+            <div className="flex flex-col space-y-4 lg:flex-row lg:space-y-0 lg:gap-4 lg:items-center lg:justify-between">
+              <div className="flex flex-col space-y-4 sm:flex-row sm:space-y-0 sm:gap-4 sm:items-center flex-wrap">
+                <div className="relative w-full sm:w-64">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
                   <Input
                     placeholder="Search users..."
@@ -2246,50 +2443,76 @@ function UserManagement() {
                       setSearchTerm(e.target.value)
                       handleFilterChange()
                     }}
-                    className="pl-10 w-64 transition-all duration-200 focus:ring-2 focus:ring-blue-500"
+                    className="pl-10 w-full transition-all duration-200 focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
-                <Select
-                  value={statusFilter}
-                  onValueChange={(value: "all" | "Active" | "Inactive") => {
-                    setStatusFilter(value)
-                    handleFilterChange()
-                  }}
-                >
-                  <SelectTrigger className="w-40">
-                    <Filter className="w-4 h-4 mr-2" />
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Status</SelectItem>
-                    <SelectItem value="Active">Active</SelectItem>
-                    <SelectItem value="Inactive">Inactive</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Select
-                  value={roleFilter}
-                  onValueChange={(value: "all" | "organizer" | "attendee") => {
-                    setRoleFilter(value)
-                    handleFilterChange()
-                  }}
-                >
-                  <SelectTrigger className="w-40">
-                    <Users className="w-4 h-4 mr-2" />
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Roles</SelectItem>
-                    <SelectItem value="organizer">Organizer</SelectItem>
-                    <SelectItem value="attendee">Attendee</SelectItem>
-                  </SelectContent>
-                </Select>
+                <div className="flex flex-col space-y-4 sm:flex-row sm:space-y-0 sm:gap-4 w-full sm:w-auto">
+                  <Select
+                    value={statusFilter}
+                    onValueChange={(value: "all" | "Active" | "Inactive") => {
+                      setStatusFilter(value)
+                      handleFilterChange()
+                    }}
+                  >
+                    <SelectTrigger className="w-full sm:w-40">
+                      <Filter className="w-4 h-4 mr-2" />
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem className="data-[highlighted]:bg-primary data-[highlighted]:text-white" value="all">
+                        All Status
+                      </SelectItem>
+                      <SelectItem
+                        className="data-[highlighted]:bg-primary data-[highlighted]:text-white"
+                        value="Active"
+                      >
+                        Active
+                      </SelectItem>
+                      <SelectItem
+                        className="data-[highlighted]:bg-primary data-[highlighted]:text-white"
+                        value="Inactive"
+                      >
+                        Inactive
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Select
+                    value={roleFilter}
+                    onValueChange={(value: "all" | "organizer" | "attendee") => {
+                      setRoleFilter(value)
+                      handleFilterChange()
+                    }}
+                  >
+                    <SelectTrigger className="w-full sm:w-40">
+                      <Users className="w-4 h-4 mr-2" />
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem className="data-[highlighted]:bg-primary data-[highlighted]:text-white" value="all">
+                        All Roles
+                      </SelectItem>
+                      <SelectItem
+                        className="data-[highlighted]:bg-primary data-[highlighted]:text-white"
+                        value="organizer"
+                      >
+                        Organizer
+                      </SelectItem>
+                      <SelectItem
+                        className="data-[highlighted]:bg-primary data-[highlighted]:text-white"
+                        value="attendee"
+                      >
+                        Attendee
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-2 w-full sm:w-auto">
                 <Button
                   variant={viewMode === "cards" ? "default" : "outline"}
                   size="sm"
                   onClick={() => setViewMode("cards")}
-                  className="transition-all duration-200"
+                  className="transition-all duration-200 hover:text-white flex-1 sm:flex-none"
                 >
                   <Grid3X3 className="w-4 h-4 mr-2" />
                   Cards
@@ -2298,7 +2521,7 @@ function UserManagement() {
                   variant={viewMode === "table" ? "default" : "outline"}
                   size="sm"
                   onClick={() => setViewMode("table")}
-                  className="transition-all duration-200"
+                  className="transition-all duration-200 hover:text-white flex-1 sm:flex-none"
                 >
                   <List className="w-4 h-4 mr-2" />
                   Table
@@ -2310,28 +2533,29 @@ function UserManagement() {
 
         {/* Users Display */}
         {viewMode === "cards" ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          /* Improved responsive grid for user cards */
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
             {paginatedUsers.map((user) => (
               <Card
                 key={user?._id}
                 className="bg-white/80 backdrop-blur-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 group border-white/20"
               >
                 <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                      <Avatar className="ring-2 ring-offset-2 ring-blue-100 group-hover:ring-blue-200 transition-all duration-300 h-12 w-12">
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-start space-x-3 flex-1 min-w-0">
+                      <Avatar className="ring-2 ring-offset-2 ring-blue-100 group-hover:ring-blue-200 transition-all duration-300 h-12 w-12 flex-shrink-0">
                         <AvatarImage
-                          src={user.avatar || `/placeholder.svg?height=48&width=48&text=${getInitials(user.name)}`}
+                          src={user?.image || `/placeholder.svg?height=48&width=48&text=${getInitials(user.name)}`}
                         />
                         <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white font-semibold text-lg">
                           {getInitials(user.name)}
                         </AvatarFallback>
                       </Avatar>
-                      <div>
-                        <CardTitle className="text-lg group-hover:text-blue-600 transition-colors duration-200">
+                      <div className="flex-1 min-w-0">
+                        <CardTitle className="text-base sm:text-lg group-hover:text-blue-600 transition-colors duration-200 truncate">
                           {user.name}
                         </CardTitle>
-                        <div className="flex flex-wrap gap-2 mt-2">
+                        <div className="flex flex-wrap gap-1 sm:gap-2 mt-2">
                           <Badge className={`${getStatusBadgeColor(user?.status)} transition-all duration-200 text-xs`}>
                             {user.status}
                           </Badge>
@@ -2353,7 +2577,7 @@ function UserManagement() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-gray-100 rounded-full"
+                          className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-300 hover:bg-gray-100 rounded-full flex-shrink-0"
                         >
                           <MoreHorizontal className="w-4 h-4" />
                         </Button>
@@ -2361,32 +2585,32 @@ function UserManagement() {
                       <DropdownMenuContent align="end" className="w-48">
                         <DropdownMenuItem
                           onClick={() => handleEditUser(user)}
-                          className="cursor-pointer hover:bg-blue-50 transition-colors duration-150"
+                          className="cursor-pointer hover:bg-blue-50 transition-colors duration-150 data-[highlighted]:bg-primary data-[highlighted]:text-white"
                         >
-                          <Edit className="w-4 h-4 mr-2 text-blue-600" />
+                          <Edit className="w-4 h-4 mr-2 text-blue-600 hover:text-white" />
                           Edit User
                         </DropdownMenuItem>
                         {user.role === "organizer" && (
                           <DropdownMenuItem
                             onClick={() => handleEventAssignmentUser(user)}
-                            className="cursor-pointer hover:bg-purple-50 transition-colors duration-150"
+                            className="cursor-pointer hover:bg-purple-50 transition-colors duration-150  data-[highlighted]:bg-primary data-[highlighted]:text-white"
                           >
-                            <Calendar className="w-4 h-4 mr-2 text-purple-600" />
+                            <Calendar className="w-4 h-4 mr-2 text-purple-600 hover:text-white" />
                             Manage Events
                           </DropdownMenuItem>
                         )}
                         <DropdownMenuItem
                           onClick={() => setDeactivateConfirmUser(user)}
-                          className="cursor-pointer hover:bg-orange-50 transition-colors duration-150"
+                          className="cursor-pointer hover:bg-orange-50 transition-colors duration-150 data-[highlighted]:bg-primary data-[highlighted]:text-white"
                         >
                           {user.status === "Active" ? (
                             <>
-                              <UserX className="w-4 h-4 mr-2 text-orange-600" />
+                              <UserX className="w-4 h-4 mr-2 text-orange-600 hover:text-white" />
                               Deactivate
                             </>
                           ) : (
                             <>
-                              <UserCheck className="w-4 h-4 mr-2 text-green-600" />
+                              <UserCheck className="w-4 h-4 mr-2 text-green-600 hover:text-white" />
                               Activate
                             </>
                           )}
@@ -2394,7 +2618,7 @@ function UserManagement() {
                         <Separator />
                         <DropdownMenuItem
                           onClick={() => setDeleteConfirmUser(user)}
-                          className="cursor-pointer hover:bg-red-50 text-red-600 transition-colors duration-150"
+                          className="cursor-pointer hover:bg-red-50 text-red-600 transition-colors duration-150 data-[highlighted]:bg-primary data-[highlighted]:text-white"
                         >
                           <Trash2 className="w-4 h-4 mr-2" />
                           Delete User
@@ -2422,7 +2646,10 @@ function UserManagement() {
                         <span className="font-medium text-muted-foreground">Assigned Events:</span>
                         <div className="mt-2 space-y-1">
                           {user.assignedEvents.slice(0, 2).map((eventId) => (
-                            <div key={eventId} className="text-xs bg-blue-50 text-blue-700 px-2 py-1 rounded-md">
+                            <div
+                              key={eventId}
+                              className="text-xs bg-blue-50 text-blue-700 px-2 py-1 rounded-md truncate"
+                            >
                               {getEventTitle(eventId)}
                             </div>
                           ))}
@@ -2440,143 +2667,151 @@ function UserManagement() {
             ))}
           </div>
         ) : (
-          <Card className="bg-white/80 backdrop-blur-sm shadow-lg border-white/20">
-            <ScrollArea className="h-[600px]">
-              <Table>
-                <TableHeader>
-                  <TableRow className="hover:bg-gray-50/50">
-                    <TableHead className="font-semibold">User</TableHead>
-                    <TableHead className="font-semibold">Contact</TableHead>
-                    <TableHead className="font-semibold">Role & Status</TableHead>
-                    <TableHead className="font-semibold">User Type</TableHead>
-                    <TableHead className="font-semibold">Assigned Events</TableHead>
-                    <TableHead className="text-right font-semibold">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {paginatedUsers.map((user) => (
-                    <TableRow key={user?._id} className="hover:bg-gray-50/50 transition-colors duration-150 group">
-                      <TableCell>
-                        <div className="flex items-center space-x-3">
-                          <Avatar className="h-10 w-10 ring-1 ring-gray-200">
-                            <AvatarImage
-                              src={user.avatar || `/placeholder.svg?height=40&width=40&text=${getInitials(user?.name)}`}
-                            />
-                            <AvatarFallback className="text-sm bg-gradient-to-br from-blue-500 to-purple-600 text-white">
-                              {getInitials(user?.name)}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div>
-                            <span className="font-medium group-hover:text-blue-600 transition-colors duration-200">
-                              {user?.name}
-                            </span>
-                            <div className="text-sm text-muted-foreground">{user?.address}</div>
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="space-y-1">
-                          <div className="text-sm">{user?.email}</div>
-                          <div className="text-sm text-muted-foreground">{user?.phone}</div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="space-y-2">
-                          <Badge className={`${getRoleBadgeColor(user?.role)} transition-all duration-200`}>
-                            {user?.role}
-                          </Badge>
-                          <Badge className={`${getStatusBadgeColor(user?.status)} transition-all duration-200`}>
-                            {user?.status}
-                          </Badge>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        {user?.membershipType ? (
-                          <Badge
-                            className={`${getTypeBadgeColor(user?.membershipType)} transition-all duration-200 text-xs`}
-                          >
-                            {user.membershipType}
-                          </Badge>
-                        ) : null}
-                      </TableCell>
-                      <TableCell>
-                        {user.role === "organizer" && user.assignedEvents.length > 0 ? (
-                          <div className="space-y-1">
-                            {user.assignedEvents.slice(0, 2).map((eventId) => (
-                              <div key={eventId} className="text-xs bg-blue-50 text-blue-700 px-2 py-1 rounded-md">
-                                {getEventTitle(eventId)}
-                              </div>
-                            ))}
-                            {user.assignedEvents.length > 2 && (
-                              <div className="text-xs text-muted-foreground">
-                                +{user.assignedEvents.length - 2} more
-                              </div>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-muted-foreground text-sm">No events assigned</span>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-gray-100"
-                            >
-                              <MoreHorizontal className="w-4 h-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-48">
-                            <DropdownMenuItem
-                              onClick={() => handleEditUser(user)}
-                              className="cursor-pointer hover:bg-blue-50 transition-colors duration-150"
-                            >
-                              <Edit className="w-4 h-4 mr-2 text-blue-600" />
-                              Edit User
-                            </DropdownMenuItem>
-                            {user.role === "organizer" && (
-                              <DropdownMenuItem
-                                onClick={() => handleEventAssignmentUser(user)}
-                                className="cursor-pointer hover:bg-purple-50 transition-colors duration-150"
-                              >
-                                <Calendar className="w-4 h-4 mr-2 text-purple-600" />
-                                Manage Events
-                              </DropdownMenuItem>
-                            )}
-                            <DropdownMenuItem
-                              onClick={() => setDeactivateConfirmUser(user)}
-                              className="cursor-pointer hover:bg-orange-50 transition-colors duration-150"
-                            >
-                              {user.status === "Active" ? (
-                                <>
-                                  <UserX className="w-4 h-4 mr-2 text-orange-600" />
-                                  Deactivate
-                                </>
-                              ) : (
-                                <>
-                                  <UserCheck className="w-4 h-4 mr-2 text-green-600" />
-                                  Activate
-                                </>
-                              )}
-                            </DropdownMenuItem>
-                            <Separator />
-                            <DropdownMenuItem
-                              onClick={() => setDeleteConfirmUser(user)}
-                              className="cursor-pointer hover:bg-red-50 text-red-600 transition-colors duration-150"
-                            >
-                              <Trash2 className="w-4 h-4 mr-2" />
-                              Delete User
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
+          /* Made table responsive with horizontal scroll on mobile */
+          <Card className="bg-white/80 backdrop-blur-sm shadow-lg border-white/20 w-">
+            <div className="">
+              <ScrollArea className="h-auto">
+                <Table className="w-full">
+                  <TableHeader>
+                    <TableRow className="hover:bg-gray-50/50">
+                      <TableHead className="font-semibold min-w-[200px]">User</TableHead>
+                      <TableHead className="font-semibold min-w-[180px]">Contact</TableHead>
+                      <TableHead className="font-semibold min-w-[120px]">Role & Status</TableHead>
+                      <TableHead className="font-semibold min-w-[100px]">User Type</TableHead>
+                      <TableHead className="font-semibold min-w-[200px]">Assigned Events</TableHead>
+                      <TableHead className="text-right font-semibold min-w-[100px]">Actions</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </ScrollArea>
+                  </TableHeader>
+                  <TableBody>
+                    {paginatedUsers.map((user) => (
+                      <TableRow key={user?._id} className="hover:bg-gray-50/50 transition-colors duration-150 group">
+                        <TableCell className="min-w-[200px]">
+                          <div className="flex items-center space-x-3">
+                            <Avatar className="h-10 w-10 ring-1 ring-gray-200 flex-shrink-0">
+                              <AvatarImage
+                                src={
+                                  user?.image || `/placeholder.svg?height=40&width=40&text=${getInitials(user?.name)}`
+                                }
+                              />
+                              <AvatarFallback className="text-sm bg-gradient-to-br from-blue-500 to-purple-600 text-white">
+                                {getInitials(user?.name)}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="min-w-0 flex-1">
+                              <span className="font-medium group-hover:text-blue-600 transition-colors duration-200 block truncate">
+                                {user?.name}
+                              </span>
+                              <div className="text-sm text-muted-foreground truncate">{user?.address}</div>
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell className="min-w-[180px]">
+                          <div className="space-y-1">
+                            <div className="text-sm truncate">{user?.email}</div>
+                            <div className="text-sm text-muted-foreground">{user?.phone}</div>
+                          </div>
+                        </TableCell>
+                        <TableCell className="min-w-[120px]">
+                          <div className="space-y-2">
+                            <Badge className={`${getRoleBadgeColor(user?.role)} transition-all duration-200`}>
+                              {user?.role}
+                            </Badge>
+                            <Badge className={`${getStatusBadgeColor(user?.status)} transition-all duration-200`}>
+                              {user?.status}
+                            </Badge>
+                          </div>
+                        </TableCell>
+                        <TableCell className="min-w-[100px]">
+                          {user?.membershipType ? (
+                            <Badge
+                              className={`${getTypeBadgeColor(user?.membershipType)} transition-all duration-200 text-xs`}
+                            >
+                              {user.membershipType}
+                            </Badge>
+                          ) : null}
+                        </TableCell>
+                        <TableCell className="min-w-[200px]">
+                          {user.role === "organizer" && user.assignedEvents.length > 0 ? (
+                            <div className="space-y-1">
+                              {user.assignedEvents.slice(0, 2).map((eventId) => (
+                                <div
+                                  key={eventId}
+                                  className="text-xs bg-blue-50 text-blue-700 px-2 py-1 rounded-md truncate"
+                                >
+                                  {getEventTitle(eventId)}
+                                </div>
+                              ))}
+                              {user.assignedEvents.length > 2 && (
+                                <div className="text-xs text-muted-foreground">
+                                  +{user.assignedEvents.length - 2} more
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground text-sm">No events assigned</span>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right min-w-[100px]">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-300 hover:bg-gray-100"
+                              >
+                                <MoreHorizontal className="w-4 h-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-48">
+                              <DropdownMenuItem
+                                onClick={() => handleEditUser(user)}
+                                className="cursor-pointer hover:bg-blue-50 transition-colors duration-150"
+                              >
+                                <Edit className="w-4 h-4 mr-2 text-blue-600" />
+                                Edit User
+                              </DropdownMenuItem>
+                              {user.role === "organizer" && (
+                                <DropdownMenuItem
+                                  onClick={() => handleEventAssignmentUser(user)}
+                                  className="cursor-pointer hover:bg-purple-50 transition-colors duration-150"
+                                >
+                                  <Calendar className="w-4 h-4 mr-2 text-purple-600" />
+                                  Manage Events
+                                </DropdownMenuItem>
+                              )}
+                              <DropdownMenuItem
+                                onClick={() => setDeactivateConfirmUser(user)}
+                                className="cursor-pointer hover:bg-orange-50 transition-colors duration-150"
+                              >
+                                {user.status === "Active" ? (
+                                  <>
+                                    <UserX className="w-4 h-4 mr-2 text-orange-600" />
+                                    Deactivate
+                                  </>
+                                ) : (
+                                  <>
+                                    <UserCheck className="w-4 h-4 mr-2 text-green-600" />
+                                    Activate
+                                  </>
+                                )}
+                              </DropdownMenuItem>
+                              <Separator />
+                              <DropdownMenuItem
+                                onClick={() => setDeleteConfirmUser(user)}
+                                className="cursor-pointer hover:bg-red-50 text-red-600 transition-colors duration-150"
+                              >
+                                <Trash2 className="w-4 h-4 mr-2" />
+                                Delete User
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </ScrollArea>
+            </div>
           </Card>
         )}
 
@@ -2584,8 +2819,8 @@ function UserManagement() {
         {filteredUsers.length > 0 && (
           <Card className="bg-white/70 backdrop-blur-sm border-white/20">
             <CardContent className="p-4">
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <div className="flex flex-col space-y-4 sm:flex-row sm:items-center sm:justify-between sm:space-y-0 gap-4">
+                <div className="flex items-center gap-2 text-sm text-muted-foreground justify-center sm:justify-start">
                   <span>Show</span>
                   <Select
                     value={itemsPerPage.toString()}
@@ -2604,9 +2839,10 @@ function UserManagement() {
                       <SelectItem value="50">50</SelectItem>
                     </SelectContent>
                   </Select>
-                  <span>of {filteredUsers.length} users</span>
+                  <span className="hidden sm:inline">of {filteredUsers.length} users</span>
+                  <span className="sm:hidden">of {filteredUsers.length}</span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 justify-center">
                   <Button
                     variant="outline"
                     size="sm"
@@ -2615,7 +2851,7 @@ function UserManagement() {
                     className="transition-all duration-200 hover:bg-blue-50"
                   >
                     <ChevronLeft className="w-4 h-4" />
-                    Previous
+                    <span className="hidden sm:inline ml-1">Previous</span>
                   </Button>
                   <div className="flex items-center gap-1">
                     {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
@@ -2651,11 +2887,11 @@ function UserManagement() {
                     disabled={currentPage === totalPages}
                     className="transition-all duration-200 hover:bg-blue-50"
                   >
-                    Next
+                    <span className="hidden sm:inline mr-1">Next</span>
                     <ChevronRight className="w-4 h-4" />
                   </Button>
                 </div>
-                <div className="text-sm text-muted-foreground">
+                <div className="text-sm text-muted-foreground text-center sm:text-right">
                   Page {currentPage} of {totalPages}
                 </div>
               </div>
@@ -2665,18 +2901,18 @@ function UserManagement() {
 
         {/* Enhanced Event Assignment Dialog */}
         <Dialog open={!!eventAssignmentUser} onOpenChange={() => setEventAssignmentUser(null)}>
-          <DialogContent className="sm:max-w-4xl max-h-[85vh] overflow-hidden">
+          <DialogContent className="w-full max-w-4xl max-h-[85vh] overflow-hidden mx-4">
             <DialogHeader>
-              <DialogTitle className="text-xl font-semibold flex items-center gap-2">
+              <DialogTitle className="text-lg sm:text-xl font-semibold flex items-center gap-2">
                 <Calendar className="w-5 h-5 text-purple-600" />
-                Manage Events for {eventAssignmentUser?.name}
+                <span className="truncate">Manage Events for {eventAssignmentUser?.name}</span>
               </DialogTitle>
               <DialogDescription>
                 Assign or unassign events for this organizer. Changes are applied immediately.
               </DialogDescription>
             </DialogHeader>
             <div className="py-4">
-              <ScrollArea className="h-[500px] pr-4">
+              <ScrollArea className="h-[400px] sm:h-[500px] pr-4">
                 <div className="space-y-4">
                   {allevents && allevents.length > 0 ? (
                     allevents.map((event) => {
@@ -2684,15 +2920,15 @@ function UserManagement() {
                       return (
                         <Card
                           key={event._id}
-                          className={`p-4 transition-all duration-300 hover:shadow-md ${
+                          className={`p-3 sm:p-4 transition-all duration-300 hover:shadow-md ${
                             isAssigned
                               ? "bg-gradient-to-r from-green-50 to-emerald-50 border-green-200"
                               : "bg-white hover:bg-gray-50 border-gray-200"
                           }`}
                         >
-                          <div className="flex items-start justify-between">
-                            <div className="flex items-start space-x-4 flex-1">
-                              <div className="flex items-center pt-1">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex items-start space-x-3 sm:space-x-4 flex-1 min-w-0">
+                              <div className="flex items-center pt-1 flex-shrink-0">
                                 <Button
                                   variant={isAssigned ? "default" : "outline"}
                                   size="sm"
@@ -2714,24 +2950,26 @@ function UserManagement() {
                                 </Button>
                               </div>
                               <div className="flex-1 min-w-0">
-                                <div className="flex items-center justify-between mb-2">
-                                  <h3 className="text-base font-semibold text-gray-900 truncate">
+                                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-2 gap-2">
+                                  <h3 className="text-sm sm:text-base font-semibold text-gray-900 truncate">
                                     {event.Event_title}
                                   </h3>
-                                  <div className="flex items-center gap-2">
+                                  <div className="flex items-center gap-2 flex-shrink-0">
                                     {isAssigned && (
-                                      <Badge className="bg-green-100 text-green-800 border-green-200">
+                                      <Badge className="bg-green-100 text-green-800 border-green-200 text-xs">
                                         <CheckCircle2 className="w-3 h-3 mr-1" />
                                         Assigned
                                       </Badge>
                                     )}
-                                    <Badge variant="outline" className="text-blue-600 border-blue-200">
+                                    <Badge variant="outline" className="text-blue-600 border-blue-200 text-xs">
                                       ₹{event.Price}
                                     </Badge>
                                   </div>
                                 </div>
-                                <p className="text-sm text-gray-600 mb-3 line-clamp-2">{event.Description}</p>
-                                <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500">
+                                <p className="text-xs sm:text-sm text-gray-600 mb-3 line-clamp-2">
+                                  {event.Description}
+                                </p>
+                                <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs text-gray-500">
                                   <span className="flex items-center gap-1">
                                     <Calendar className="w-3 h-3" />
                                     {formatDate(event.Date)}
@@ -2740,9 +2978,9 @@ function UserManagement() {
                                     <Clock className="w-3 h-3" />
                                     {event.Time}
                                   </span>
-                                  <span className="flex items-center gap-1">
-                                    <MapPin className="w-3 h-3" />
-                                    {event.location}
+                                  <span className="flex items-center gap-1 truncate">
+                                    <MapPin className="w-3 h-3 flex-shrink-0" />
+                                    <span className="truncate">{event.location}</span>
                                   </span>
                                 </div>
                               </div>
@@ -2762,11 +3000,15 @@ function UserManagement() {
               </ScrollArea>
             </div>
             <DialogFooter className="border-t pt-4">
-              <div className="flex items-center justify-between w-full">
-                <div className="text-sm text-gray-600">
+              <div className="flex flex-col sm:flex-row items-center justify-between w-full gap-3">
+                <div className="text-sm text-gray-600 order-2 sm:order-1">
                   {assignedEvents.length} of {allevents?.length || 0} events assigned
                 </div>
-                <Button variant="outline" onClick={() => setEventAssignmentUser(null)} className="hover:bg-gray-50">
+                <Button
+                  variant="outline"
+                  onClick={() => setEventAssignmentUser(null)}
+                  className="hover:bg-gray-50 w-full sm:w-auto order-1 sm:order-2"
+                >
                   <X className="w-4 h-4 mr-2" />
                   Close
                 </Button>
@@ -2783,7 +3025,7 @@ function UserManagement() {
             clearAvatarPreview()
           }}
         >
-          <SheetContent side="right" className="sm:max-w-md max-h-screen overflow-y-auto">
+          <SheetContent side="right" className="w-full sm:max-w-md max-h-screen overflow-y-auto">
             <SheetHeader>
               <SheetTitle className="text-xl font-semibold">Edit User</SheetTitle>
               <SheetDescription>Update user information and settings</SheetDescription>
@@ -2812,7 +3054,7 @@ function UserManagement() {
                       </Button>
                     )}
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 w-full justify-center">
                     <Label htmlFor="edit-avatar-upload" className="cursor-pointer">
                       <Button type="button" variant="outline" size="sm" asChild>
                         <span>
@@ -2920,17 +3162,22 @@ function UserManagement() {
                 </Select>
               </div>
             </div>
-            <SheetFooter>
+            <SheetFooter className="flex-col space-y-2 sm:flex-row sm:space-y-0 sm:space-x-2">
               <Button
                 variant="outline"
                 onClick={() => {
                   setEditingUser(null)
                   clearAvatarPreview()
                 }}
+                className="w-full sm:w-auto"
               >
                 Cancel
               </Button>
-              <Button onClick={handleEditedUser} disabled={isLoading} className="bg-blue-600 hover:bg-blue-700">
+              <Button
+                onClick={handleEditedUser}
+                disabled={isLoading}
+                className="bg-blue-600 hover:bg-blue-700 w-full sm:w-auto"
+              >
                 {isLoading ? (
                   <div className="flex items-center">
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -2946,28 +3193,33 @@ function UserManagement() {
 
         {/* Delete Confirmation Dialog */}
         <Dialog open={!!deleteConfirmUser} onOpenChange={() => setDeleteConfirmUser(null)}>
-          <DialogContent className="sm:max-w-md">
+          <DialogContent className="w-full max-w-md mx-4">
             <div className="flex flex-col items-center justify-center space-y-4 py-4">
               <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center">
                 <AlertCircle className="w-8 h-8 text-red-600" />
+                <DialogTitle className="sr-only">Delete User</DialogTitle>
               </div>
               <div className="text-center space-y-2">
                 <h3 className="text-xl font-semibold text-red-600">Delete User</h3>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-gray-600 px-4">
                   Are you sure you want to delete <span className="font-semibold">{deleteConfirmUser?.name}</span>?
                 </p>
-                <p className="text-xs text-red-600 bg-red-50 p-2 rounded-md">
+                <p className="text-xs text-red-600 bg-red-50 p-2 rounded-md mx-4">
                   ⚠️ This action cannot be undone. All user data will be permanently removed.
                 </p>
               </div>
-              <div className="flex gap-3 pt-2">
-                <Button variant="outline" onClick={() => setDeleteConfirmUser(null)}>
+              <div className="flex flex-col sm:flex-row gap-3 pt-2 w-full px-4">
+                <Button
+                  className="hover:text-white flex-1 bg-transparent"
+                  variant="outline"
+                  onClick={() => setDeleteConfirmUser(null)}
+                >
                   Cancel
                 </Button>
                 <Button
                   onClick={() => deleteConfirmUser && handleDeleteUser(deleteConfirmUser._id)}
                   disabled={isLoading}
-                  className="bg-red-600 hover:bg-red-700"
+                  className="bg-red-600 hover:bg-red-700 flex-1"
                 >
                   {isLoading ? (
                     <div className="flex items-center">
@@ -2985,7 +3237,8 @@ function UserManagement() {
 
         {/* Deactivate/Activate Confirmation Dialog */}
         <Dialog open={!!deactivateConfirmUser} onOpenChange={() => setDeactivateConfirmUser(null)}>
-          <DialogContent className="sm:max-w-md">
+          <DialogContent className="w-full max-w-md mx-4">
+            <DialogTitle>""</DialogTitle>
             <div className="flex flex-col items-center justify-center space-y-4 py-4">
               <div
                 className={`w-16 h-16 rounded-full flex items-center justify-center ${
@@ -3006,27 +3259,31 @@ function UserManagement() {
                 >
                   {deactivateConfirmUser?.status === "Active" ? "Deactivate" : "Activate"} User
                 </h3>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-gray-600 px-4">
                   Are you sure you want to {deactivateConfirmUser?.status === "Active" ? "deactivate" : "activate"}{" "}
                   <span className="font-semibold">{deactivateConfirmUser?.name}</span>?
                 </p>
                 {deactivateConfirmUser?.status === "Active" && (
-                  <p className="text-xs text-orange-600 bg-orange-50 p-2 rounded-md">
+                  <p className="text-xs text-orange-600 bg-orange-50 p-2 rounded-md mx-4">
                     ⚠️ This user will lose access to the system until reactivated.
                   </p>
                 )}
               </div>
-              <div className="flex gap-3 pt-2">
-                <Button variant="outline" onClick={() => setDeactivateConfirmUser(null)}>
+              <div className="flex flex-col sm:flex-row gap-3 pt-2 w-full px-4">
+                <Button
+                  className="hover:text-white flex-1 bg-transparent"
+                  variant="outline"
+                  onClick={() => setDeactivateConfirmUser(null)}
+                >
                   Cancel
                 </Button>
                 <Button
                   onClick={() => deactivateConfirmUser && handleToggleUserStatus()}
-                  className={
+                  className={`flex-1 ${
                     deactivateConfirmUser?.status === "Active"
                       ? "bg-orange-600 hover:bg-orange-700"
                       : "bg-green-600 hover:bg-green-700"
-                  }
+                  }`}
                 >
                   {deactivateConfirmUser?.status === "Active" ? "Deactivate" : "Activate"}
                 </Button>
@@ -3038,12 +3295,12 @@ function UserManagement() {
         {/* Empty State */}
         {filteredUsers.length === 0 && (
           <Card className="bg-white/80 backdrop-blur-sm border-white/20">
-            <CardContent className="p-12 text-center">
+            <CardContent className="p-8 sm:p-12 text-center">
               <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Users className="w-10 h-10 text-gray-400" />
               </div>
               <h3 className="text-xl font-semibold mb-2 text-gray-700">No users found</h3>
-              <p className="text-gray-500 mb-4 max-w-md mx-auto">
+              <p className="text-gray-500 mb-4 max-w-md mx-auto text-sm sm:text-base">
                 {searchTerm || statusFilter !== "all" || roleFilter !== "all"
                   ? "No users match your current search and filter criteria. Try adjusting your filters or search terms."
                   : "Get started by adding your first user to the system."}
@@ -3057,7 +3314,7 @@ function UserManagement() {
                     setRoleFilter("all")
                     setCurrentPage(1)
                   }}
-                  className="mt-2"
+                  className="mt-2 w-full sm:w-auto"
                 >
                   <X className="w-4 h-4 mr-2" />
                   Clear All Filters

@@ -170,7 +170,7 @@ function EventManagement() {
     <div className="space-y-6 p-6 bg-gray-50 min-h-screen">
       {/* header */}
       <div className="flex justify-between items-center">
-        <Button onClick={() => router.push("/events/create")} className="bg-blue-600 hover:bg-blue-700">
+        <Button onClick={() => router.push("/events/create")} >
           <Plus className="mr-2 h-4 w-4" />
           Create Event
         </Button>
@@ -179,15 +179,16 @@ function EventManagement() {
       {/* quick stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {[
-          { label: "Total Events", val: totals.events, icon: <Calendar className="h-4 w-4 text-blue-600" /> },
+          { label: "Total Events", val: totals.events, icon: <Calendar className="h-4 w-4 text-blue-600" />,className:"bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200 hover:shadow-lg transition-all duration-300" },
           {
             label: "Total Attendees",
             val: totals.attendees.toLocaleString(),
             icon: <Users className="h-4 w-4 text-green-600" />,
+            className:"bg-gradient-to-br from-orange-50 to-orange-100 border-orange-200 hover:shadow-lg transition-all duration-300"
           },
           
         ].map((c) => (
-          <Card key={c.label} className="bg-white shadow-sm border-0">
+          <Card key={c.label} className={`${c.className}`}>
             <CardHeader className="flex flex-row justify-between items-center space-y-0 pb-2">
               <CardTitle className="text-sm text-gray-600">{c.label}</CardTitle>
               {c.icon}
@@ -220,9 +221,11 @@ function EventManagement() {
                   <SelectValue placeholder="Category" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Categories</SelectItem>
+                  <SelectItem className="data-[highlighted]:bg-primary data-[highlighted]:text-white"
+ value="all">All Categories</SelectItem>
                   {categories.map((category) => (
-                    <SelectItem key={category} value={category}>
+                    <SelectItem className="data-[highlighted]:bg-primary data-[highlighted]:text-white"
+ key={category} value={category}>
                       {category}
                     </SelectItem>
                   ))}
@@ -233,11 +236,16 @@ function EventManagement() {
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="delayed">Delayed</SelectItem>
-                  <SelectItem value="Upcoming">Upcoming</SelectItem>
-                  <SelectItem value="completed">Completed</SelectItem>
-                  <SelectItem value="cancelled">Cancelled</SelectItem>
+                  <SelectItem value="all" className="data-[highlighted]:bg-primary data-[highlighted]:text-white"
+>All Status</SelectItem>
+                  <SelectItem value="delayed" className="data-[highlighted]:bg-primary data-[highlighted]:text-white"
+>Delayed</SelectItem>
+                  <SelectItem value="Upcoming" className="data-[highlighted]:bg-primary data-[highlighted]:text-white"
+>Upcoming</SelectItem>
+                  <SelectItem value="completed" className="data-[highlighted]:bg-primary data-[highlighted]:text-white"
+>Completed</SelectItem>
+                  <SelectItem value="cancelled" className="data-[highlighted]:bg-primary data-[highlighted]:text-white"
+>Cancelled</SelectItem>
                 </SelectContent>
               </Select>
               {/* view switch + export */}
@@ -284,7 +292,7 @@ function EventManagement() {
                 : "Get started by creating your first event"}
             </p>
             {!search && cat === "all" && status === "all" && (
-              <Button onClick={() => router.push("/events/create")} className="bg-blue-600 hover:bg-blue-700">
+              <Button onClick={() => router.push("/events/create")} >
                 <Plus className="mr-2 h-4 w-4" />
                 Create Event
               </Button>
@@ -295,7 +303,7 @@ function EventManagement() {
 
       {/* events list */}
       {!loading && filtered.length > 0 && (
-        <Tabs value={view} onValueChange={(v) => setView(v as "grid" | "table")}>
+        <Tabs value={view} onValueChange={(v) => setView(v as "grid" | "table")} className="overflow-hidden">
           {/* GRID ------------------------------------------------------------- */}
           <TabsContent value="grid" className="space-y-6">
             {/* cards */}
@@ -387,105 +395,130 @@ function EventManagement() {
           </TabsContent>
 
           {/* TABLE ------------------------------------------------------------ */}
-          <TabsContent value="table">
-            <Card className="bg-white shadow-sm border-0">
-              <CardContent className="p-0">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="bg-gray-50">
-                      {["Event Details", "Category", "Date & Time", "Price", "Attendees", "Status", "Actions"].map(
-                        (h) => (
-                          <TableHead key={h} className="font-semibold text-gray-900">
-                            {h}
-                          </TableHead>
-                        ),
-                      )}
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {current.map((e) => (
-                      <TableRow key={e._id} className="hover:bg-gray-50">
-                        <TableCell>
-                          <div className="flex items-center space-x-3">
-                            <img
-                              src={e?.image || "/placeholder.svg"}
-                              alt={e?.Event_title}
-                              className="w-12 h-12 object-cover rounded"
-                              onError={(ev) => {
-                                ;(ev.target as HTMLImageElement).src =
-                                  `/placeholder.svg?height=48&width=48&query=${encodeURIComponent(e?.Event_title)}`
-                              }}
-                            />
-                            <div>
-                              <p className="font-medium text-gray-900">{e?.Event_title}</p>
-                              <p className="text-xs text-gray-600 flex items-center">
-                                <MapPin className="h-3 w-3 mr-1" />
-                                {e?.location}
-                              </p>
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
-                            {e.Category?.Category_name}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <p className="font-medium text-gray-900">{formatDate(e.Date)}</p>
-                          <p className="text-xs text-gray-600">{e.Time}</p>
-                        </TableCell>
-                        <TableCell className="font-semibold text-gray-900">{formatCurrency(e?.Price || 0)}</TableCell>
-                        <TableCell className="flex items-center">
-                          <Users className="h-4 w-4 mr-2 text-gray-400" />
-                          {e.attendee?.length || 0}
-                        </TableCell>
-                        <TableCell>
-                          <Badge className={statusColor(e?.eventstatus)}>{e?.eventstatus}</Badge>
-                        </TableCell>
-                        <TableCell>
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="sm">
-                                <Settings className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-48">
-                              <DropdownMenuItem>
-                                <Link href={`/events/${e._id}`} className="flex items-center">
-                                  <Eye className="mr-2 h-4 w-4" />
-                                  <span>View</span>
-                                </Link>
-                              </DropdownMenuItem>
-                              <DropdownMenuItem>
-                                <Link href={`/events/edit/${e._id}`} className="flex items-center">
-                                  <Edit className="mr-2 h-4 w-4" />
-                                  <span>Edit</span>
-                                </Link>
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => setDeleteUser(e)} className="text-red-600">
-                                <XCircle className="h-4 w-4 mr-2" />
-                                Delete
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </CardContent>
-            </Card>
-            {/* pagination for table */}
-            {totalPages > 1 && (
-              <Pager
-                page={page}
-                setPage={setPage}
-                total={totalPages}
-                totalItems={filtered.length}
-                pageSize={pageSize}
-              />
-            )}
-          </TabsContent>
+  <TabsContent value="table max-w-4xl">
+  <Card className="bg-black shadow-sm border-0">
+    <CardContent className="p-0">
+      {/* Make table scrollable on small screens */}
+      <div className="overflow-x-auto">
+        <Table className="min-w-[800px]">
+          <TableHeader>
+            <TableRow className="bg-gray-50">
+              {["Event Details", "Category", "Date & Time", "Price", "Attendees", "Status", "Actions"].map(
+                (h) => (
+                  <TableHead
+                    key={h}
+                    className="font-semibold text-gray-900 whitespace-nowrap"
+                  >
+                    {h}
+                  </TableHead>
+                ),
+              )}
+            </TableRow>
+          </TableHeader>
+
+          <TableBody>
+            {current.map((e) => (
+              <TableRow key={e._id} className="hover:bg-gray-50">
+                <TableCell>
+                  <div className="flex items-center space-x-3 min-w-[200px]">
+                    <img
+                      src={e?.image || "/placeholder.svg"}
+                      alt={e?.Event_title}
+                      className="w-12 h-12 object-cover rounded"
+                      onError={(ev) => {
+                        (ev.target as HTMLImageElement).src = `/placeholder.svg?height=48&width=48&query=${encodeURIComponent(
+                          e?.Event_title,
+                        )}`;
+                      }}
+                    />
+                    <div>
+                      <p className="font-medium text-gray-900">{e?.Event_title}</p>
+                      <p className="text-xs text-gray-600 flex items-center">
+                        <MapPin className="h-3 w-3 mr-1" />
+                        {e?.location}
+                      </p>
+                    </div>
+                  </div>
+                </TableCell>
+
+                <TableCell>
+                  <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+                    {e.Category?.Category_name}
+                  </Badge>
+                </TableCell>
+
+                <TableCell>
+                  <p className="font-medium text-gray-900">{formatDate(e.Date)}</p>
+                  <p className="text-xs text-gray-600">{e.Time}</p>
+                </TableCell>
+
+                <TableCell className="font-semibold text-gray-900">
+                  {formatCurrency(e?.Price || 0)}
+                </TableCell>
+
+                <TableCell className="flex items-center">
+                  <Users className="h-4 w-4 mr-2 text-gray-400" />
+                  {e.attendee?.length || 0}
+                </TableCell>
+
+                <TableCell>
+                  <Badge className={statusColor(e?.eventstatus)}>
+                    {e?.eventstatus}
+                  </Badge>
+                </TableCell>
+
+                <TableCell>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="sm">
+                        <Settings className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-48">
+                      <DropdownMenuItem>
+                        <Link href={`/events/${e._id}`} className="flex items-center">
+                          <Eye className="mr-2 h-4 w-4" />
+                          <span>View</span>
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem>
+                        <Link href={`/events/edit/${e._id}`} className="flex items-center">
+                          <Edit className="mr-2 h-4 w-4" />
+                          <span>Edit</span>
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => setDeleteUser(e)}
+                        className="text-red-600"
+                      >
+                        <XCircle className="h-4 w-4 mr-2" />
+                        Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </CardContent>
+  </Card>
+
+  {/* Pagination */}
+  {totalPages > 1 && (
+    <Pager
+      page={page}
+      setPage={setPage}
+      total={totalPages}
+      totalItems={filtered.length}
+      pageSize={pageSize}
+    />
+  )}
+  </TabsContent>
+
+
+
         </Tabs>
       )}
 

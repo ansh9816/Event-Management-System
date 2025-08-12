@@ -46,7 +46,7 @@ export default function Home() {
           }
         } catch (error) {
           setIsLoading(false)
-          console.error("Failed to fetch events:", error);
+          setEvents([]);
         }
       };
       getAllEventsWithoutAuth();

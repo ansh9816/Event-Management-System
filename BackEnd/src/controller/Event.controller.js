@@ -385,12 +385,12 @@ export const updateEventStatus = asynchandler(async (req, res) => {
       throw new ApiError(400, "eventId is required");
     }
 
-    if (!organizationId) {
-      throw new ApiError(400, "OrganizationId is required");
-    }
+    // if (!organizationId) {
+    //   throw new ApiError(400, "OrganizationId is required");
+    // }
 
     const foundEvent = await Event.findOne({
-      createdBy: organizationId,
+      
       _id: eventId,
     });
     if (!foundEvent) {
@@ -427,22 +427,7 @@ export const updateEventStatus = asynchandler(async (req, res) => {
   }
 });
 
-// export const getAllEventsWithoutAuth = asynchandler(async (req, res) => {
-//   try {
-//     const events = await Event.find({})
-//       .populate({ path: "Category" })
-//       .populate("organizer");
-//     if (!events) {
-//       throw new ApiError(400, "Events not found");
-//     }
-//     return res
-//       .status(201)
-//       .json(new ApiResponse(200, events, "Events found successfully"));
-//   } catch (error) {
-//     throw new ApiError(400, error.message);
-//   }
-// });
-
+ 
 export const getAllEventsWithoutAuth = asynchandler(async (req, res) => {
   try {
     const events = await Event.aggregate([

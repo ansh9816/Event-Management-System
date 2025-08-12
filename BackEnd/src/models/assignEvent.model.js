@@ -5,7 +5,6 @@ const assignEventSchema = new mongoose.Schema(
         organizationId: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
-            required: true,
         },
         userId: {
             type: mongoose.Schema.Types.ObjectId,

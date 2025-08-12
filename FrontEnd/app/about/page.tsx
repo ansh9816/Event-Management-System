@@ -91,10 +91,10 @@ export default function AboutUs() {
                 Fast Delivery
               </Badge>
             </div>
-            <Button size="lg" className="bg-white text-blue-600 hover:bg-blue-50 shadow-xl">
+            {/* <Button size="lg" className="bg-white text-blue-600 hover:bg-blue-50 shadow-xl">
               <Mail className="h-5 w-5 mr-2" />
               Let's Connect
-            </Button>
+            </Button> */}
           </div>
         </div>
       </section>
@@ -218,7 +218,7 @@ export default function AboutUs() {
           <div className="flex flex-wrap justify-center gap-6 mb-8">
             <div className="flex items-center gap-2">
               <Mail className="h-5 w-5" />
-              <span>your.email@example.com</span>
+              <span>webxlearner07@gmail.com</span>
             </div>
             <div className="flex items-center gap-2">
               <Phone className="h-5 w-5" />
@@ -230,10 +230,10 @@ export default function AboutUs() {
             </div>
           </div>
 
-          <Button size="lg" variant="secondary" className="text-blue-600 hover:text-blue-700">
+          {/* <Button size="lg" variant="secondary" className="text-blue-600 hover:text-blue-700">
             <Mail className="h-4 w-4 mr-2" />
             Get In Touch
-          </Button>
+          </Button> */}
         </div>
       </section>
     </div>

@@ -302,7 +302,7 @@ export default function EventForm() {
                   </FormControl>
                   <SelectContent>
                     {allcategory?.map((category: { id: string, Category_name: string }) => (
-                      <SelectItem key={category?._id} value={category?._id}>
+                      <SelectItem className="hover:text-white" key={category?._id} value={category?._id}>
                         {category?.Category_name}
                       </SelectItem>
                     ))}

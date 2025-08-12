@@ -54,16 +54,14 @@ export function EventStatusModal({ isOpen, onClose, event, onStatusUpdate }: Eve
       }
       const response = await UpdateEventStaus(formData)
 
-       console.log("response",response)
       if (response?.statuscode == 200) {
-
         toast({
           title: "🎉 Status Updated Successfully!",
           description: response?.message || "Your event status has been updated successfully.",
           variant: "default",
         })
+        await onStatusUpdate(auth.createdBy, auth._id)
         setIsLoading(false)
-        await onStatusUpdate()
         onClose()
         setEventStatus("")
         setEventUpdateMsg("")
