@@ -24,7 +24,7 @@ const [editdata, setEditData] = useState({
   Organizer: "",
   image: null,
 });
-    
+     
 useEffect(() => {
   const fetchEventData = async () => {
     const res = await dispatch(updateEventsThunk({
@@ -47,7 +47,7 @@ useEffect(() => {
       image: event?.image || null,
     });
   };
-
+  
   fetchEventData();
 }, [dispatch, param.id]);
 

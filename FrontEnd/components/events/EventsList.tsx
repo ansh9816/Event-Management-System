@@ -82,16 +82,7 @@ export default function EventsList({
             <Badge variant="secondary" className="text-sm">
               {allevents?.length || 0} Events
             </Badge>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleRefresh}
-              disabled={isRefreshing}
-              className="gap-2 bg-transparent"
-            >
-              <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
-              Refresh
-            </Button>
+            
           </div>
         </motion.div>
       </div>

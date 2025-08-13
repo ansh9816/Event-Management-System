@@ -148,24 +148,7 @@ export const deleteEvent = asynchandler(async (req, res) => {
   }
 });
 
-// export const getEvents = asynchandler(async (req, res) => {
-//   try {
-//     const { organizationId } = req.query;
-
-//     const authId =
-//       req.user.role == "attendee" ? {} : { createdBy: organizationId };
-
-//     const evets = await Event.find(authId).populate("createdBy")
-//       .populate({ path: "Category" })
-//       .populate("attendee");
-
-//     return res
-//       .status(201)
-//       .json(new ApiResponse(201, evets, "Events fetched successfully"));
-//   } catch (error) {
-//     throw new ApiError(400, error.message);
-//   }
-// });
+ 
 
 export const getEvents = asynchandler(async (req, res) => {
   try {

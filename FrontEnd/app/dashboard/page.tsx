@@ -116,22 +116,22 @@ function AdminDashboard() {
   }
 
   return (
-    <SidebarProvider className="mt-[50px]">
-      <Sidebar className="border-r border-gray-200 bg-white">
+    <SidebarProvider className=" ">
+      <Sidebar className="mt-10 border-r font-poppins border-gray-200 bg-white">
         <SidebarContent className="bg-white">
           <SidebarGroup>
             <SidebarGroupLabel className="text-gray-900 text-lg font-bold px-4 py-6">
               Admin Control Panel
             </SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu>
+              <SidebarMenu className="space-y-2">
                 {sidebarItems.map((item) => (
                   <SidebarMenuItem key={item.id}>
                     <SidebarMenuButton
                       onClick={() => setActiveTab(item.id)}
                       isActive={activeTab === item.id}
                       className={`text-gray-700 
-         transition-colors duration-200 ease-in-out 
+         transition-colors font-poppins duration-200 ease-in-out 
         hover:text-white hover:bg-primary/90 
         ${activeTab === item.id ? "bg-primary/90 text-white" : ""}
         font-popins`}

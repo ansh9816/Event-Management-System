@@ -49,21 +49,25 @@ export default function EventsHeader({setCategoryName,setSearchTerm,searchTerm}:
 
           <div className="mt-6 flex flex-wrap gap-2 justify-center">
             <Button 
+            className="hover:text-white"
              onClick={()=>setCategoryName("All Events")}
               variant="outline" size="sm">
               All Events
             </Button>
             <Button
+            className="hover:text-white"
              onClick={()=>setCategoryName("Today")}
-            variant="outline" size="sm">
+             variant="outline" size="sm">
               Today
             </Button>
             <Button
+            className="hover:text-white"
              onClick={()=>setCategoryName("This Weekend")}
             variant="outline" size="sm">
               This Weekend
             </Button>
             <Button 
+            className="hover:text-white"
              onClick={()=>setCategoryName("This Month")}
             variant="outline" size="sm">
               This Month
@@ -71,6 +75,7 @@ export default function EventsHeader({setCategoryName,setSearchTerm,searchTerm}:
              {
               allcategory.map((category) => (
                 <Button
+                className="hover:text-white"
                 onClick={() => setCategoryName(category?.Category_name)}
                 key={category?._id} variant="outline" size="sm">
                   {category?.Category_name}

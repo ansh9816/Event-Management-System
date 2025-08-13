@@ -2507,33 +2507,14 @@ function UserManagement() {
                   </Select>
                 </div>
               </div>
-              <div className="flex gap-2 w-full sm:w-auto">
-                <Button
-                  variant={viewMode === "cards" ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setViewMode("cards")}
-                  className="transition-all duration-200 hover:text-white flex-1 sm:flex-none"
-                >
-                  <Grid3X3 className="w-4 h-4 mr-2" />
-                  Cards
-                </Button>
-                <Button
-                  variant={viewMode === "table" ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setViewMode("table")}
-                  className="transition-all duration-200 hover:text-white flex-1 sm:flex-none"
-                >
-                  <List className="w-4 h-4 mr-2" />
-                  Table
-                </Button>
-              </div>
+              
             </div>
           </CardContent>
         </Card>
 
         {/* Users Display */}
-        {viewMode === "cards" ? (
-          /* Improved responsive grid for user cards */
+        
+        
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
             {paginatedUsers.map((user) => (
               <Card
@@ -2666,154 +2647,7 @@ function UserManagement() {
               </Card>
             ))}
           </div>
-        ) : (
-          /* Made table responsive with horizontal scroll on mobile */
-          <Card className="bg-white/80 backdrop-blur-sm shadow-lg border-white/20 w-">
-            <div className="">
-              <ScrollArea className="h-auto">
-                <Table className="w-full">
-                  <TableHeader>
-                    <TableRow className="hover:bg-gray-50/50">
-                      <TableHead className="font-semibold min-w-[200px]">User</TableHead>
-                      <TableHead className="font-semibold min-w-[180px]">Contact</TableHead>
-                      <TableHead className="font-semibold min-w-[120px]">Role & Status</TableHead>
-                      <TableHead className="font-semibold min-w-[100px]">User Type</TableHead>
-                      <TableHead className="font-semibold min-w-[200px]">Assigned Events</TableHead>
-                      <TableHead className="text-right font-semibold min-w-[100px]">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {paginatedUsers.map((user) => (
-                      <TableRow key={user?._id} className="hover:bg-gray-50/50 transition-colors duration-150 group">
-                        <TableCell className="min-w-[200px]">
-                          <div className="flex items-center space-x-3">
-                            <Avatar className="h-10 w-10 ring-1 ring-gray-200 flex-shrink-0">
-                              <AvatarImage
-                                src={
-                                  user?.image || `/placeholder.svg?height=40&width=40&text=${getInitials(user?.name)}`
-                                }
-                              />
-                              <AvatarFallback className="text-sm bg-gradient-to-br from-blue-500 to-purple-600 text-white">
-                                {getInitials(user?.name)}
-                              </AvatarFallback>
-                            </Avatar>
-                            <div className="min-w-0 flex-1">
-                              <span className="font-medium group-hover:text-blue-600 transition-colors duration-200 block truncate">
-                                {user?.name}
-                              </span>
-                              <div className="text-sm text-muted-foreground truncate">{user?.address}</div>
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell className="min-w-[180px]">
-                          <div className="space-y-1">
-                            <div className="text-sm truncate">{user?.email}</div>
-                            <div className="text-sm text-muted-foreground">{user?.phone}</div>
-                          </div>
-                        </TableCell>
-                        <TableCell className="min-w-[120px]">
-                          <div className="space-y-2">
-                            <Badge className={`${getRoleBadgeColor(user?.role)} transition-all duration-200`}>
-                              {user?.role}
-                            </Badge>
-                            <Badge className={`${getStatusBadgeColor(user?.status)} transition-all duration-200`}>
-                              {user?.status}
-                            </Badge>
-                          </div>
-                        </TableCell>
-                        <TableCell className="min-w-[100px]">
-                          {user?.membershipType ? (
-                            <Badge
-                              className={`${getTypeBadgeColor(user?.membershipType)} transition-all duration-200 text-xs`}
-                            >
-                              {user.membershipType}
-                            </Badge>
-                          ) : null}
-                        </TableCell>
-                        <TableCell className="min-w-[200px]">
-                          {user.role === "organizer" && user.assignedEvents.length > 0 ? (
-                            <div className="space-y-1">
-                              {user.assignedEvents.slice(0, 2).map((eventId) => (
-                                <div
-                                  key={eventId}
-                                  className="text-xs bg-blue-50 text-blue-700 px-2 py-1 rounded-md truncate"
-                                >
-                                  {getEventTitle(eventId)}
-                                </div>
-                              ))}
-                              {user.assignedEvents.length > 2 && (
-                                <div className="text-xs text-muted-foreground">
-                                  +{user.assignedEvents.length - 2} more
-                                </div>
-                              )}
-                            </div>
-                          ) : (
-                            <span className="text-muted-foreground text-sm">No events assigned</span>
-                          )}
-                        </TableCell>
-                        <TableCell className="text-right min-w-[100px]">
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-300 hover:bg-gray-100"
-                              >
-                                <MoreHorizontal className="w-4 h-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-48">
-                              <DropdownMenuItem
-                                onClick={() => handleEditUser(user)}
-                                className="cursor-pointer hover:bg-blue-50 transition-colors duration-150"
-                              >
-                                <Edit className="w-4 h-4 mr-2 text-blue-600" />
-                                Edit User
-                              </DropdownMenuItem>
-                              {user.role === "organizer" && (
-                                <DropdownMenuItem
-                                  onClick={() => handleEventAssignmentUser(user)}
-                                  className="cursor-pointer hover:bg-purple-50 transition-colors duration-150"
-                                >
-                                  <Calendar className="w-4 h-4 mr-2 text-purple-600" />
-                                  Manage Events
-                                </DropdownMenuItem>
-                              )}
-                              <DropdownMenuItem
-                                onClick={() => setDeactivateConfirmUser(user)}
-                                className="cursor-pointer hover:bg-orange-50 transition-colors duration-150"
-                              >
-                                {user.status === "Active" ? (
-                                  <>
-                                    <UserX className="w-4 h-4 mr-2 text-orange-600" />
-                                    Deactivate
-                                  </>
-                                ) : (
-                                  <>
-                                    <UserCheck className="w-4 h-4 mr-2 text-green-600" />
-                                    Activate
-                                  </>
-                                )}
-                              </DropdownMenuItem>
-                              <Separator />
-                              <DropdownMenuItem
-                                onClick={() => setDeleteConfirmUser(user)}
-                                className="cursor-pointer hover:bg-red-50 text-red-600 transition-colors duration-150"
-                              >
-                                <Trash2 className="w-4 h-4 mr-2" />
-                                Delete User
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </ScrollArea>
-            </div>
-          </Card>
-        )}
+      
 
         {/* Enhanced Pagination */}
         {filteredUsers.length > 0 && (

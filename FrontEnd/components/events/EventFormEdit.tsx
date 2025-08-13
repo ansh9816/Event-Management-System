@@ -135,7 +135,7 @@ export default function EventFormEdit({ editdata, setEditData, id }: Props) {
         title: "Event Updated",
         description: "Your event has been successfully updated.",
       });
-      dispatch(getAllEventsThunk());
+      dispatch(getAllEventsThunk(auth?._id));
     } else {
       toast({
         title: "Error",

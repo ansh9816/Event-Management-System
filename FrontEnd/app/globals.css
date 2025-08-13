@@ -155,7 +155,7 @@ iframe[src*="razorpay"] {
 }
 
 .btn-hover-slide:hover::after {
-  @apply w-full;
+  @apply w-full
 }
 
 /* 3D card effect */

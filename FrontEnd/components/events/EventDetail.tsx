@@ -27,6 +27,7 @@ export default function EventDetail() {
   const { auth, refreshUser } = useAuth()
   const [paymentData, setPaymentData] = useState({})
 
+  
   useEffect(() => {
     if (id) {
       getEventById(id).then((data) => {

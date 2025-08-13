@@ -311,16 +311,7 @@ export default function AssignEvents() {
     }
   }
 
-  const handleRefreshData = async () => {
-    setIsRefreshing(true)
-    await loadUserData()
-    await checkUserStatus()
-    setIsRefreshing(false)
-    toast({
-      title: "✅ Data Refreshed",
-      description: "Your dashboard has been updated with the latest information.",
-    })
-  }
+  
 
   const handleProfileUpdate = async (profileData: any) => {
     try {
@@ -367,19 +358,19 @@ export default function AssignEvents() {
 
   const getStatusBadge = (status: string) => {
     const statusConfig = {
-      completed: {
+      Completed: {
         className: "bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border-emerald-300",
         text: "Completed",
       },
-      delayed: {
+      Delayed: {
         className: "bg-amber-100 text-amber-800 hover:bg-amber-200 border-amber-300",
         text: "Delayed",
       },
-      cancelled: {
+      Cancelled: {
         className: "bg-red-100 text-red-800 hover:bg-red-200 border-red-300",
         text: "Cancelled",
       },
-      upcoming: {
+      Upcoming: {
         className: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-300",
         text: "Upcoming",
       },
@@ -390,19 +381,7 @@ export default function AssignEvents() {
     return <Badge className={`${config.className} border font-medium`}>{config.text}</Badge>
   }
 
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case "completed":
-        return <CheckCircle className="w-4 h-4 text-emerald-600" />
-      case "delayed":
-        return <AlertTriangle className="w-4 h-4 text-amber-600" />
-      case "cancelled":
-        return <XCircle className="w-4 h-4 text-red-600" />
-      case "upcoming":
-      default:
-        return <Clock className="w-4 h-4 text-blue-600" />
-    }
-  }
+ 
 
 
 

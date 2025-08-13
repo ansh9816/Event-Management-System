@@ -671,7 +671,7 @@ export default function MonthlyRevenueDashboard({ monthlyRevenue }: any) {
   }
 
   return (
-    <div className=" bg-gray-50 p-4">
+ 
       <div className="max-w-7xl mx-auto space-y-8">
         {!hasData ? (
           /* No Data Available Card */
@@ -855,7 +855,7 @@ export default function MonthlyRevenueDashboard({ monthlyRevenue }: any) {
           </div>
         )}
       </div>
-    </div>
+    
   )
 }
 

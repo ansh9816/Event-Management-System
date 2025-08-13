@@ -36,7 +36,7 @@ export function EventStatusModal({ isOpen, onClose, event, onStatusUpdate }: Eve
   const { toast } = useToast()
 
   const handleEventUpdateStatus = async () => {
-    if ((eventStatus === "delayed" || eventStatus === "cancelled") && !updateEvenetMsg.trim()) {
+    if ((eventStatus === "Delayed" || eventStatus === "Cancelled") && !updateEvenetMsg.trim()) {
       toast({
         title: "⚠️ Missing Information",
         description: "Please provide a reason for this status change.",
@@ -78,7 +78,7 @@ export function EventStatusModal({ isOpen, onClose, event, onStatusUpdate }: Eve
 
   const statusOptions = [
     {
-      value: "upcoming",
+      value: "Upcoming",
       label: "Upcoming",
       description: "Event is scheduled and ready to go",
       icon: <Clock className="w-6 h-6 text-blue-600" />,
@@ -88,7 +88,7 @@ export function EventStatusModal({ isOpen, onClose, event, onStatusUpdate }: Eve
       emoji: "🚀",
     },
     {
-      value: "delayed",
+      value: "Delayed",
       label: "Delayed",
       description: "Event needs to be postponed",
       icon: <AlertTriangle className="w-6 h-6 text-amber-600" />,
@@ -98,7 +98,7 @@ export function EventStatusModal({ isOpen, onClose, event, onStatusUpdate }: Eve
       emoji: "⏰",
     },
     {
-      value: "completed",
+      value: "Completed",
       label: "Completed",
       description: "Event finished successfully",
       icon: <CheckCircle className="w-6 h-6 text-emerald-600" />,
@@ -108,7 +108,7 @@ export function EventStatusModal({ isOpen, onClose, event, onStatusUpdate }: Eve
       emoji: "✅",
     },
     {
-      value: "cancelled",
+      value: "Cancelled",
       label: "Cancelled",
       description: "Event has been cancelled",
       icon: <XCircle className="w-6 h-6 text-red-600" />,
@@ -210,17 +210,17 @@ export function EventStatusModal({ isOpen, onClose, event, onStatusUpdate }: Eve
             </RadioGroup>
           </div>
 
-          {(eventStatus === "delayed" || eventStatus === "cancelled") && (
+          {(eventStatus === "Delayed" || eventStatus === "Cancelled") && (
             <div className="space-y-3">
               <Label htmlFor="reason" className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                 <AlertTriangle className="w-5 h-5 text-amber-600" />
-                Reason for {eventStatus === "delayed" ? "Delay" : "Cancellation"} *
+                Reason for {eventStatus === "Delayed" ? "Delay" : "Cancellation"} *
               </Label>
               <Textarea
                 id="reason"
                 value={updateEvenetMsg}
                 onChange={(e) => setEventUpdateMsg(e.target.value)}
-                placeholder={`Please provide a detailed reason for ${eventStatus === "delayed" ? "delaying" : "cancelling"} this event. This will help attendees understand the situation better.`}
+                placeholder={`Please provide a detailed reason for ${eventStatus === "Delayed" ? "delaying" : "cancelling"} this event. This will help attendees understand the situation better.`}
                 rows={4}
                 className="resize-none border-2 focus:border-blue-300 focus:ring-2 focus:ring-blue-100 rounded-lg"
               />
@@ -233,7 +233,7 @@ export function EventStatusModal({ isOpen, onClose, event, onStatusUpdate }: Eve
             </div>
           )}
 
-          {eventStatus === "completed" && (
+          {eventStatus === "Cancelled" && (
             <div className="bg-green-50 border border-green-200 rounded-lg p-4">
               <div className="flex items-center space-x-2">
                 <CheckCircle className="w-5 h-5 text-green-600" />
@@ -260,7 +260,7 @@ export function EventStatusModal({ isOpen, onClose, event, onStatusUpdate }: Eve
             disabled={
               isLoading ||
               !eventStatus ||
-              ((eventStatus === "delayed" || eventStatus === "cancelled") && !updateEvenetMsg.trim())
+              ((eventStatus === "Delayed" || eventStatus === "Cancelled") && !updateEvenetMsg.trim())
             }
             className="px-8 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition-all duration-200"
           >
