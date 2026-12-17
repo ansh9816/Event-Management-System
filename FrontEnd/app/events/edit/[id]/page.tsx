@@ -2,7 +2,7 @@
 import { Suspense } from "react"
 import EventFormEdit from "@/components/events/EventFormEdit"
 import EventFormLoading from "@/components/events/EventFormLoading"
-import { updateEventsThunk } from "@/components/ReduxSlices/CreateEventSlice"
+import { getEventById } from "@/components/ApiServices/ApiServices"
 import { useAppDispatch,useAppSelector } from "@/lib/store"
 import { useAuth } from "@/lib/auth/auth-provider"
 import { useState,useEffect } from "react"
@@ -13,7 +13,7 @@ export default function EditEventPage() {
     const { auth } = useAuth()
       const param = useParams()
 
-const [editdata, setEditData] = useState({
+const [editdata, setEditData] = useState<any>({
   Event_title: "",
   Description: "",
   eventdate: "",
@@ -27,29 +27,29 @@ const [editdata, setEditData] = useState({
      
 useEffect(() => {
   const fetchEventData = async () => {
-    const res = await dispatch(updateEventsThunk({
-     id: param.id,
-     formData: {
-     
-     }  
-}))
-
-    const event = res?.payload?.data
-    setEditData({
-      Event_title: event?.Event_title || "",
-      Description: event?.Description || "",
-      eventdate: event?.Date || "",
-      Time: event?.Time || "",
-      location: event?.location || "",
-      Category: event?.Category || "",
-      Price: event?.Price || "",
-      Organizer: event?.Organizer || "",
-      image: event?.image || null,
-    });
+    if (param.id) {
+      try {
+        const res = await getEventById(param.id as string)
+        const event = res?.data
+        setEditData({
+          Event_title: event?.Event_title || "",
+          Description: event?.Description || "",
+          eventdate: event?.Date || "",
+          Time: event?.Time || "",
+          location: event?.location || "",
+          Category: event?.Category?._id || event?.Category || "",
+          Price: event?.Price || "",
+          Organizer: event?.Organizer || "",
+          image: event?.image || null,
+        });
+      } catch (err) {
+        console.error("Error fetching event for edit:", err)
+      }
+    }
   };
   
   fetchEventData();
-}, [dispatch, param.id]);
+}, [param.id]);
 
  
   return (
@@ -58,7 +58,7 @@ useEffect(() => {
         <div className="max-w-3xl mx-auto">
           <h1 className="text-3xl font-bold mb-8">Edit Event</h1>
           <Suspense fallback={<EventFormLoading />}>
-            <EventFormEdit   editdata={editdata} setEditdata={setEditData} id={param.id}/>
+            <EventFormEdit editdata={editdata} setEditData={setEditData} id={param.id as string}/>
           </Suspense>
         </div>
       </div>

@@ -15,24 +15,13 @@ import type { Event } from "@/lib/types"
 
 
 interface EventCardProps {
-  Event_title: string
-  Description: string
-  Date: string
-  Time: string
-  location: string
-  Category: string
-  Price: number
-  Organizer: string
-  _id: string
-  event: {}
+  event: any
   onDelete?: (id: string) => void
   onToggleFavorite?: (event: Event) => void
   isFavorite?: boolean
-  image: string,
-  setFavariteId:()=>void,
-  setPendingEvent:()=>void
+  setFavariteId: (event: any) => void
+  setPendingEvent: (event: any) => void
 }
-
 export default function EventCard({ event, onDelete,setFavariteId,setPendingEvent, onToggleFavorite, isFavorite = false }: EventCardProps) {
   const { auth } = useAuth()
   
@@ -62,7 +51,7 @@ export default function EventCard({ event, onDelete,setFavariteId,setPendingEven
       className="bg-white rounded-xl shadow-md overflow-hidden border border-gray-100 transition-shadow hover:shadow-lg"
     >
       <div className="relative">
-        <Link href={`/events/${event._id}`}>
+        <Link href={`/events/create`}>
           <div className="relative h-48 w-full overflow-hidden">
             <Image
               src={event?.image || "/placeholder.svg"}
@@ -91,16 +80,15 @@ export default function EventCard({ event, onDelete,setFavariteId,setPendingEven
           onClick={()=>{setFavariteId(event),setPendingEvent(event)}}
         >
           <Heart
-            className={`h-full w-full transition-colors ${auth?.favorate_events?.some((favid:string) => favid?._id === event._id) ? "fill-red-500 text-red-500" : "text-gray-600"}`}
-          />
+            className={`h-full w-full transition-colors ${(auth as any)?.favorate_events?.some((favid: any) => favid?._id === event._id) ? "fill-red-500 text-red-500" : "text-gray-600"}`}          />
         </Button>)
         }
       </div>
-      <div className="p-5">
-        <Link href={`/events/${event._id}`}>
-          <h3 className="text-xl font-bold mb-2 hover:text-primary transition-colors line-clamp-1">{event.title}</h3>
+           <div className="p-5">
+        <Link href={`/events/create`}>
+          <h3 className="text-xl font-bold mb-2 hover:text-primary transition-colors line-clamp-1">{event.Event_title || event.title}</h3>
         </Link>
-        <p className="text-gray-600 mb-4 line-clamp-2">{event.description}</p>
+        <p className="text-gray-600 mb-4 line-clamp-2">{event.Description || event.description}</p>
         <div className="space-y-2 text-sm">
           <div className="flex items-center text-gray-700">
             <Calendar className="h-4 w-4 mr-2 text-primary" />

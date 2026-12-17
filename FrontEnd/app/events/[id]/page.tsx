@@ -6,9 +6,9 @@ import EventDetailLoading from "@/components/events/EventDetailLoading"
  
 
 interface EventPageProps {
-  params: {
+  params: Promise<{
     id: string
-  }
+  }>
 }
 
 export default function EventPage({ params }: EventPageProps) {

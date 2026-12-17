@@ -24,27 +24,27 @@ const satisfy = Satisfy({
 export const metadata: Metadata = {
   title: "EventHub - Host. Join. Celebrate.",
   description: "Modern event management system for all your celebration needs",
-    generator: 'v0.dev'
+    generator: 'Webx Learner'
 }
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
-}>)
-  
-{
+}>) {
   return (
-    <html lang="en">
-      <body className={`${poppins.variable} ${satisfy.variable} font-poppins`}>
-         <StoreProvider> 
-            <AuthProvider>
-              <LayoutShell>{children}</LayoutShell>
-          <Toaster />
-        </AuthProvider>
+    <html lang="en" suppressHydrationWarning>
+      <body
+        suppressHydrationWarning
+        className={`${poppins.variable} ${satisfy.variable} font-poppins`}
+      >
+        <StoreProvider>
+          <AuthProvider>
+            <LayoutShell>{children}</LayoutShell>
+            <Toaster />
+          </AuthProvider>
         </StoreProvider>
-        
       </body>
     </html>
-  )
+  );
 }

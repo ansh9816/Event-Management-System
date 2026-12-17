@@ -1,7 +1,6 @@
 import { createAsyncThunk,createSlice } from "@reduxjs/toolkit";
 import {getAllCategory,createCategory,updateCategory,deleteCategory} from "../ApiServices/ApiServices";
  
-
     export const createCategoryThunk = createAsyncThunk(
      'createEvents/createCategoryThunk',
      async (formData: any, { rejectWithValue }) => {

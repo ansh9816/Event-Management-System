@@ -124,11 +124,6 @@ function OrganizerDashboardHome() {
 
   if (loading) {
     return (
-      // <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      //   <div className="text-center">
-      //     <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto"></div>
-      //   </div>
-      // </div>
       <CommonLoader/>
     )
   }
@@ -150,11 +145,7 @@ function OrganizerDashboardHome() {
     <div className="text-3xl font-bold text-white">
       {formatCurrency(totalOrganizerrevenue?.totalRevenue)}
     </div>
-    {/* <div className="flex items-center mt-2">
-      <ArrowUpRight className="h-4 w-4 text-white/80 mr-1" />
-      <span className="text-sm text-white/90 font-medium">+14.2%</span>
-      <span className="text-sm text-white/70 ml-2">from last month</span>
-    </div> */}
+   
   </CardContent>
 </Card>
 
@@ -170,11 +161,7 @@ function OrganizerDashboardHome() {
             </CardHeader>
             <CardContent>
               <div className="text-3xl font-bold text-white">{formatCurrency(totalOrganizerrevenue?.totalAmountFromOrganizers)}</div>
-              {/* <div className="flex items-center mt-2">
-                <ArrowUpRight className="h-4 w-4 text-white/80 mr-1" />
-                <span className="text-sm text-white/90 font-medium">+14.2%</span>
-                <span className="text-sm text-white/70 ml-2">from last month</span>
-              </div> */}
+           
             </CardContent>
           </Card>
 

@@ -13,7 +13,7 @@ import { useToast } from "../ui/use-toast"
 
 type Step = "email" | "loading" | "reset"
 
-export default function ForgetPasswordModal({ openforgetPasswordModal, HandleCloseForgetPasswordModel }: { openforgetPasswordModal: boolean, HandleCloseForgetPasswordModel: () => boolean }) {
+export default function ForgetPasswordModal({ openforgetPasswordModal, HandleCloseForgetPasswordModel }: { openforgetPasswordModal: boolean, HandleCloseForgetPasswordModel: (open?: any) => void }) {
   const [step, setStep] = useState<Step>("email")
   const [email, setEmail] = useState("")
   const [newpassword, setNewPassword] = useState("")

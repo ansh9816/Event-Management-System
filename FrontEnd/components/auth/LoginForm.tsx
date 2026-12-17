@@ -53,7 +53,7 @@ export default function LoginForm() {
   })
 
   const handleloginFormChange = (field: string, value: string) => {
-    form.setValue(field, value)
+    form.setValue(field as any, value)
     dispatch(setloginformdata({ [field]: value }))
   }
 
@@ -81,36 +81,11 @@ export default function LoginForm() {
     )
   }
 
-  // const handleCreateAdmin = async () => {
-  //   try {
-  //     const response = await dispatch(registerUserThunk(formdata))
-  //     if (response.type === "user/registerUserThunk/fulfilled" && response.payload?.statuscode === 201) {
-  //       toast({
-  //         title: "Account created",
-  //         description: response.payload.message || "Your account has been created successfully.",
-  //       })
-  //       dispatch(resetFormData())
-  //     } else {
-  //       toast({
-  //         title: "Error",
-  //         description: response.payload || "Something went wrong while creating your account.",
-  //         variant: "destructive",
-  //       })
-  //     }
-  //     dispatch(resetFormData())
-  //   } catch (error) {
-  //     toast({
-  //       title: "Error",
-  //       description: "Something went wrong while creating your account.",
-  //       variant: "destructive",
-  //     })
-  //   }
-  // }
-
-
   const handleCreateAdmin = async () => {
     const fd = new FormData();
-    fd.append("file", avatarFile);  
+    if (avatarFile) {
+      fd.append("file", avatarFile);  
+    }
   
     
     Object.entries(formdata).forEach(([key, value]) => {
@@ -176,7 +151,9 @@ export default function LoginForm() {
 
    const handleCreateAttendee = async () => {
     const fd = new FormData();
-    fd.append("file", avatarFile);  
+    if (avatarFile) {
+      fd.append("file", avatarFile);  
+    }
     fd.append("role", "attendee");
     fd.append("membershipType", "outer");
      

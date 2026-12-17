@@ -68,6 +68,8 @@ export default function EventForm() {
   const router = useRouter()
   const { toast } = useToast()
   const { auth } = useAuth();
+  console.log("Auth:", auth);
+console.log("Organization ID:", auth?._id);
 
   const dispatch = useAppDispatch();
   const { allOrganizer } = useAppSelector((state) => state.user);
@@ -106,29 +108,40 @@ export default function EventForm() {
   };
 
    
-  const onSubmit = () => {
-    const formDate = new FormData()
-    formDate.append("Event_title", createEventFormData?.Event_title)
-    formDate.append("Description", createEventFormData?.Description)
-    formDate.append("eventdate", createEventFormData?.eventdate)
-    formDate.append("Time", createEventFormData?.Time)
-    formDate.append("location", createEventFormData?.location)
-    formDate.append("Category", createEventFormData?.Category)
-    formDate.append("Price", createEventFormData?.Price)
-    formDate.append("Organizer", createEventFormData?.Organizer)
-    formDate.append("file", imagefile as File)
-    formDate.append("organizationId", auth?._id)
-    dispatch(createEventsThunk(formDate)).then((res) => {
+ const onSubmit = async (data: FormValues) => {
+  const formData = new FormData();
 
-      if (res.meta.requestStatus === "fulfilled") {
-        toast({
-          title: "Event created",
-          description: "Your event has been successfully created.",
-        })
-      }
-    })
-    dispatch(resetFormData())
+  formData.append("Event_title", createEventFormData?.Event_title);
+  formData.append("Description", createEventFormData?.Description);
+  formData.append("eventdate", createEventFormData?.eventdate);
+  formData.append("Time", createEventFormData?.Time);
+  formData.append("location", createEventFormData?.location);
+  formData.append("Category", createEventFormData?.Category);
+  formData.append("Price", createEventFormData?.Price);
+  formData.append("Organizer", createEventFormData?.Organizer);
+  formData.append("file", imagefile as File);
+  formData.append("organizationId", auth?._id);
+
+  const res = await dispatch(createEventsThunk(formData));
+
+  if (res.meta.requestStatus === "fulfilled") {
+    toast({
+      title: "Event created",
+      description: "Your event has been successfully created.",
+    });
+
+    dispatch(resetFormData());
+
+    // Redirect after successful creation
+    router.push("/dashboard/events"); // Change this route if your Event Management page is different
+  } else {
+    toast({
+      title: "Failed",
+      description: "Unable to create event.",
+      variant: "destructive",
+    });
   }
+};
 
   return (
     <Form {...form}>
@@ -343,45 +356,6 @@ export default function EventForm() {
               </FormItem>
             )}
           />
-
-
-          {/* <FormField
-            control={form.control}
-            name="Organizer"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Organizer</FormLabel>
-                <Select
-                  name="Organizer"
-                  onValueChange={(value) => {
-                    field.onChange(value);
-                    handleChangeInput({
-                      target: {
-                        name: "Organizer",
-                        value: value,
-                      },
-                    })
-                  }} defaultValue={field.value}>
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a Organizer" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {
-                      allOrganizer?.data?.map((organizer) => (
-                        <SelectItem key={organizer?._id} value={organizer._id}>
-                          {organizer.name}
-                        </SelectItem>
-                      ))
-                    }
-                  </SelectContent>
-                </Select>
-                <FormDescription>Select the category that best describes your event.</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          /> */}
         </div>
 
         <FormField

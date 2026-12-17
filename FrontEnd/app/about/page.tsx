@@ -91,10 +91,6 @@ export default function AboutUs() {
                 Fast Delivery
               </Badge>
             </div>
-            {/* <Button size="lg" className="bg-white text-blue-600 hover:bg-blue-50 shadow-xl">
-              <Mail className="h-5 w-5 mr-2" />
-              Let's Connect
-            </Button> */}
           </div>
         </div>
       </section>
@@ -209,26 +205,38 @@ export default function AboutUs() {
         </div>
       </section>
 
-      {/* Contact Section */}
       <section className="py-16 px-4 bg-gradient-to-r from-blue-600 to-purple-600">
-        <div className="max-w-4xl mx-auto text-center text-white">
-          <h2 className="text-3xl font-bold mb-4">Let's Work Together</h2>
-          <p className="text-xl mb-8 opacity-90">Ready to bring your ideas to life? Let's discuss your next project!</p>
+  <div className="max-w-4xl mx-auto text-center text-white">
+    <h2 className="text-3xl font-bold mb-4">Let's Work Together</h2>
 
-          <div className="flex flex-wrap justify-center gap-6 mb-8">
-            <div className="flex items-center gap-2">
-              <Mail className="h-5 w-5" />
-              <span>webxlearner07@gmail.com</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Phone className="h-5 w-5" />
-              <span>+91 9027130674</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <MapPin className="h-5 w-5" />
-              <span>India</span>
-            </div>
-          </div>
+    <p className="text-xl mb-8 opacity-90">
+      Ready to bring your ideas to life? Let's discuss your next project!
+    </p>
+
+    <div className="flex flex-wrap justify-center gap-6 mb-8">
+      <div className="flex items-center gap-2">
+        <Mail className="h-5 w-5" />
+        <span>dhimananshul824@gmail.com</span>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <Phone className="h-5 w-5" />
+        <span>+91 8580799578</span>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <MapPin className="h-5 w-5" />
+        <span>V.P.O. Bari, Tehsil Jaswan, District Kangra (H.P.) - 176502</span>
+      </div>
+    </div>
+
+    <Button size="lg" variant="secondary" asChild>
+      <a href="mailto:dhimananshul824@gmail.com">
+        <Mail className="h-4 w-4 mr-2" />
+        Contact Me
+      </a>
+    </Button>
+  
 
           {/* <Button size="lg" variant="secondary" className="text-blue-600 hover:text-blue-700">
             <Mail className="h-4 w-4 mr-2" />

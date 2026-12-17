@@ -1,5 +1,4 @@
 "use client"
-
 import { useState, useEffect } from "react"
 import Image from "next/image"
 import { PlusCircle, Edit, Trash2, MoreHorizontal } from "lucide-react"

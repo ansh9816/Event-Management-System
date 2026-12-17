@@ -1,5 +1,4 @@
 "use client"
-
 import { useState } from "react"
 import { CalendarDays, TrendingUp, Users, Eye, EyeOff, IndianRupee } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"

@@ -483,9 +483,22 @@ export const fetchAttendeeStats = async (attendeeId: string) => {
 }
 
 export const submitContactForm = async (formData: any): Promise<void> => {
-  // Simulate API delay
-  await new Promise((resolve) => setTimeout(resolve, 1500))
+  const response = await fetch(
+    "http://localhost:4000/api/v1/enquiry/create-enquire",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(formData),
+    }
+  );
 
-  // In a real app, this would send the form data to your API
-  console.log("Form submitted:", formData)
-}
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to send message");
+  }
+
+  console.log(data);
+};

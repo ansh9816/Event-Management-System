@@ -1,60 +1,69 @@
-import crypto from "crypto";
- import {Enquiry} from "../models/Enquiry.model.js";
- import { sendVerificationEmail } from "../utils/Nodemailer/sendverificationemail.js";
- import { asynchandler } from "../utils/AsyncHandler/AsyncHandler.js";
- import ApiResponse from "../utils/ApiResponse/ApiResponse.js";
+import { Enquiry } from "../models/Enquiry.model.js";
+import { sendVerificationEmail } from "../utils/Nodemailer/sendverificationemail.js";
+import { asynchandler } from "../utils/AsyncHandler/AsyncHandler.js";
+import ApiResponse from "../utils/ApiResponse/ApiResponse.js";
 import ApiError from "../utils/ApiError/ApiError.js";
-
-const pendingEnquiries = {};  
 
 export const createEnquiry = async (req, res) => {
   try {
-    const { name, email, phone, address } = req.body;
-    if (!name || !email || !phone || !address) {
-      return res.status(400).json({ message: "All fields are required" });
-    }
-    const token = crypto.randomBytes(32).toString("hex");
-    pendingEnquiries[token] = { name, email, phone, address };
+    const { name, email, phone, address, subject, message } = req.body;
 
-    const verificationLink = `${process.env.FRONTEND_URL}/verify-enquiry/${token}`;
-    await sendVerificationEmail({ 
-      to: email,
-      subject: "New Enquiry Confirmation",
-      name, email, phone, address, link: verificationLink 
+    if (!name || !email || !phone || (!message && !address)) {
+      return res.status(400).json({
+        success: false,
+        message: "Name, email, phone and message are required",
+      });
+    }
+
+    const enquirySubject = subject || "Event Hosting Enquiry";
+    const enquiryMessage = message || address;
+
+    const enquiry = await Enquiry.create({
+      name,
+      email,
+      phone,
+      ...(address ? { address } : {}),
+      subject: enquirySubject,
+      message: enquiryMessage,
     });
 
+    await sendVerificationEmail({
+      to: process.env.SMTP_EMAIL,
+      subject: enquirySubject,
+      name,
+      email,
+      phone,
+      message: enquiryMessage,
+    });
 
-    return res.status(200).json({ message: "Verification link send your Email" });
+    return res.status(201).json({
+      success: true,
+      message: "Your enquiry has been submitted successfully.",
+      enquiry,
+    });
   } catch (error) {
-    return res.status(500).json({ message: error.message });
+    console.error("Create enquiry error:", error);
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
-
-
 
 export const verifyEnquiry = async (req, res) => {
-  try {
-    const { token } = req.params;
-    const enquiryData = pendingEnquiries[token];
-    if (!enquiryData) return res.status(400).json({ message: "Invalid or expired token" });
-
-    const enquiry = await Enquiry.create(enquiryData);
-    delete pendingEnquiries[token];
-
-    return res.status(201).json({ message: "Enquiry saved successfully", enquiry });
-  } catch (error) {
-    return res.status(500).json({ message: error.message });
-  }
+  return res.status(200).json({
+    message: "Verification is disabled.",
+  });
 };
 
- export const getAllEnquiry = asynchandler(async (req, res) => {
-   try {
-     const getAllEnquiry = await Enquiry.find();
-     if(!getAllEnquiry){
-       throw new ApiError(400,"Enquiry not found")
-     }
-     return res.status(201).json(new ApiResponse(200,getAllEnquiry,"Enquiry found successfully"))
-   } catch (error) {
-      throw new ApiError(400,error.message)
-   }
- })
+export const getAllEnquiry = asynchandler(async (req, res) => {
+  const enquiries = await Enquiry.find();
+
+  if (!enquiries) {
+    throw new ApiError(400, "Enquiry not found");
+  }
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, enquiries, "Enquiries fetched successfully"));
+});

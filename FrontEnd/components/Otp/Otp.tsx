@@ -11,7 +11,7 @@ import { useEffect } from "react"
 import { Smartphone } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/lib/auth/auth-provider"
-const OtpModel = ({ openotpModel, HandleCloseOtpModel }: { openotpModel: boolean, HandleCloseOtpModel: () => boolean }) => {
+const OtpModel = ({ openotpModel, HandleCloseOtpModel }: { openotpModel: boolean, HandleCloseOtpModel: (open?: any) => void }) => {
 
     const [email, setEmail] = useState("")
     const [otp, setOtp] = useState("")

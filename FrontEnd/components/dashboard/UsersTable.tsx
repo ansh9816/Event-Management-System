@@ -55,14 +55,14 @@ const mockUsers: UserType[] = [
   },
   {
     id: "4",
-    name: "John Smith",
+    name: "Juned Khan",
     email: "john@example.com",
     role: "organizer",
   },
   {
     id: "5",
-    name: "Emily Johnson",
-    email: "emily@example.com",
+    name: "Anisha Patel",
+    email: "anisha@example.com",
     role: "attendee",
   },
   {

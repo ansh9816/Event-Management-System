@@ -1,33 +1,70 @@
 export interface User {
-  id: string
+  _id?: string
+  id?: string
   name: string
   email: string
+  phone?: string | number
+  address?: string
   role: "admin" | "organizer" | "attendee"
+  status?: "Active" | "inActive" | "Expiry Soon" | "Expired"
+  membershipType?: "inner" | "outer"
+  image?: string | File | null
+  assignedEvents?: any[]
+  favorate_events?: any[]
+  registered_attendees?: any[]
+  createdAt?: string
+  updatedAt?: string
+  createdBy?: any
 }
 
 export interface Event {
-  id: string
-  title: string
-  description: string
-  date: string
-  location: string
-  category: string
-  price: number
-  image: string
-  organizer: string
-  organizerId: string
-  attendees: number
+  _id?: string
+  id?: string
+  title?: string
+  Event_title?: string
+  description?: string
+  Description?: string
+  date?: string | Date
+  Date?: string | Date
+  time?: string
+  Time?: string
+  location?: string
+  Category?: any
+  category?: any
+  Price?: number | string
+  price?: number | string
+  image?: any
+  organizer?: any
+  organizerId?: string
+  attendees?: number
+  attendee?: any[]
+  status?: "active" | "inactive" | "postpond"
+  eventstatus?: "Upcoming" | "Delayed" | "Completed" | "Cancelled"
+  attendanceStatus?: "pending" | "attended" | "not_attended"
+  Event_update_messege?: string
+  createdBy?: any
+  isFeatured?: boolean
+  createdAt?: string
+  updatedAt?: string
+  entrycode?: string
 }
 
 export interface Category {
-  id: string
-  name: string
-  slug: string
-  image: string
+  _id?: string
+  id?: string
+  name?: string
+  Category_name?: string
+  description?: string
+  slug?: string
+  image?: string
+  icon?: string
+  eventCount?: number
+  createdBy?: any
 }
 
 export interface Booking {
-  id: string
+  _id?: string
+  id?: string
   userId: string
   eventId: string
   bookingDate: string
@@ -36,9 +73,12 @@ export interface Booking {
 }
 
 export interface Testimonial {
-  id: string
+  _id?: string
+  id?: string
   name: string
   role: string
   content: string
   avatar: string
+  rating?: number
 }
+

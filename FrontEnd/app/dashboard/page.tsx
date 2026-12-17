@@ -1,23 +1,18 @@
-
 "use client"
+
 import { useEffect, useState } from "react"
 import {
   Users,
   Calendar,
   DollarSign,
-  Bell,
   BarChart3,
-  Plus,
-  Send,
-  Mail,
   Lock,
-  Phone,
-  MessageCircleQuestion, CalendarCheck, Grid,
-  Settings
+  MessageCircleQuestion,
+  CalendarCheck,
+  Grid,
+  Settings,
 } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-
-
 import UserManagement from "@/components/Admindashboard/UserManagement"
 import AdmindashboardHome from "@/components/Admindashboard/homedashboard"
 import EventManagement from "@/components/Admindashboard/eventmanagement"
@@ -36,33 +31,42 @@ import {
   SidebarProvider,
   SidebarTrigger,
   SidebarInset,
-  
 } from "@/components/ui/sidebar"
 import CategoriesTable from "@/components/dashboard/CategoriesTable"
 import EnquiryTable from "@/components/Admindashboard/EnquirySection"
 import BookingDetailsTable from "@/components/organizerdashboard/Bookingdetails"
 import UserProfile from "@/components/organizerdashboard/Profile"
 
-
 const sidebarItems = [
   { title: "Dashboard", icon: BarChart3, id: "dashboard" },
   { title: "Events Management", icon: Calendar, id: "events" },
   { title: "Users Management", icon: Users, id: "users" },
   { title: "Revenue Analytics", icon: DollarSign, id: "revenue" },
-
   { title: "Categoryes", icon: Grid, id: "Categoryes" },
   { title: "Enquiry Management", icon: MessageCircleQuestion, id: "EnquiryManagement" },
   { title: "Booking Details", icon: CalendarCheck, id: "BookingDetails" },
   { title: "Setting", icon: Settings, id: "Seeting" },
 ]
 
-
 function AdminDashboard() {
   const [activeTab, setActiveTab] = useState("dashboard")
-
   const { auth } = useAuth()
 
-  if (auth?.status == "inActive") {
+  useEffect(() => {
+    if (!auth) return
+
+    const fetchEnquiries = async () => {
+      try {
+        await getAllEnquiry()
+      } catch (error) {
+        console.error("Failed to fetch enquiries:", error)
+      }
+    }
+
+    fetchEnquiries()
+  }, [auth])
+
+  if (auth?.status === "inActive") {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
         <div className="w-full max-w-md">
@@ -87,10 +91,6 @@ function AdminDashboard() {
     )
   }
 
-  useEffect(() => {
-    getAllEnquiry()
-  }, [auth])
-
   const renderContent = () => {
     switch (activeTab) {
       case "dashboard":
@@ -103,20 +103,19 @@ function AdminDashboard() {
         return <RevenueDashboard />
       case "Categoryes":
         return <CategoriesTable />
-
       case "EnquiryManagement":
         return <EnquiryTable />
-
       case "BookingDetails":
         return <BookingDetailsTable />
       case "Seeting":
         return <UserProfile />
-
+      default:
+        return <AdmindashboardHome />
     }
   }
 
   return (
-    <SidebarProvider className=" ">
+    <SidebarProvider>
       <Sidebar className="mt-10 border-r font-poppins border-gray-200 bg-white">
         <SidebarContent className="bg-white">
           <SidebarGroup>
@@ -130,42 +129,35 @@ function AdminDashboard() {
                     <SidebarMenuButton
                       onClick={() => setActiveTab(item.id)}
                       isActive={activeTab === item.id}
-                      className={`text-gray-700 
-         transition-colors font-poppins duration-200 ease-in-out 
-        hover:text-white hover:bg-primary/90 
-        ${activeTab === item.id ? "bg-primary/90 text-white" : ""}
-        font-popins`}
+                      className={`text-gray-700 transition-colors font-poppins duration-200 ease-in-out hover:text-white hover:bg-primary/90 ${
+                        activeTab === item.id ? "bg-primary/90 text-white" : ""
+                      }`}
                     >
                       <item.icon className="h-4 w-4" />
                       <span>{item.title}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
-
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
 
-      <SidebarInset>
+      <SidebarInset className="mt-12">
         <header className="flex h-16 shrink-0 items-center gap-2 border-b px-6 bg-white">
           <SidebarTrigger className="-ml-1" />
           <div className="flex items-center justify-between w-full">
             <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
+            <p className="text-muted-foreground">Manage events, users, and view analytics</p>
           </div>
         </header>
-        <span className="flex-1 p-6 bg-gray-50 overflow-auto font-poppins">{renderContent()}</span>
+        <div className="flex-1 p-6 bg-gray-50 overflow-auto font-poppins">
+          {renderContent()}
+        </div>
       </SidebarInset>
-
-
     </SidebarProvider>
   )
 }
 
 export default AdminDashboard
-
-
-
-
-

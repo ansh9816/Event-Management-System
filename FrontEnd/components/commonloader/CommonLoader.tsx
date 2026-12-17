@@ -11,8 +11,7 @@ const CommonLoader = () => {
                   style={{ animationDirection: "reverse", animationDuration: "1.5s" }}
                 ></div>
               </div>
-              {/* <p className="text-gray-600 font-medium">Verifying your enquiry...</p>
-              <p className="text-gray-400 text-sm mt-1">Please wait a moment</p> */}
+            
             </div>
           </div>
   )

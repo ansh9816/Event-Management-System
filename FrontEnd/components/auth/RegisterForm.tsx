@@ -69,34 +69,9 @@ export default function RegisterForm() {
   });
 
   const handleFormChange = (field: string, value: string) => {
-    form.setValue(field, value);
+    form.setValue(field as any, value);
     dispatch(setFormData({ [field]: value }));
   };
-
-  // const onSubmit = async (data: FormValues) => {
-  //   try {
-  //     localStorage.setItem("user", JSON.stringify(data));
-  //      dispatch(registerUserThunk(data)).then(()=>{
-  //     toast({
-  //       title: "Account created",
-  //       description: "Your account has been created successfully.",
-  //     });
-  //       router.push("/login");
-  //   }).catch (Error) {
-  //     console.error("Error registering:", Error);
-  //   }
-
-  //   } catch (error) {
-  //     console.error("Error registering:", error);
-  //     toast({
-  //       title: "Error",
-  //       description: "Failed to create your account. Please try again.",
-  //       variant: "destructive",
-  //     });
-  //   } finally {
-  //     setIsSubmitting(false);
-  //   }
-  // };
 
   const onSubmit = (data: FormValues) => {
     dispatch(registerUserThunk(data))

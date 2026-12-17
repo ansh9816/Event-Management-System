@@ -9,16 +9,8 @@ import {
   type ReactNode,
   useCallback,
 } from "react"
-import { getCurrentUser } from "@/components/ApiServices/ApiServices"
+import type { User } from "@/lib/types"
 import axios from "axios"
-
-interface User {
-  _id: string
-  name: string
-  email: string
-  role: string
-  membershipType?: string 
-}
 
 interface AuthContextType {
   auth: User | null
@@ -45,7 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else {
         setAuth(null)
       }
-    } catch (error) {
+    } catch (error: any) {
        console.log("error123",error)
        if (error?.response?.status === 401 || error?.response?.status === 403) {
         setAuth(null);

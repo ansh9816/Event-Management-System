@@ -1,7 +1,5 @@
- 
 
 "use client"
-
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -33,6 +31,7 @@ export default function Navbar() {
   const pathname = usePathname()
   const [users, setUsers] = useState(null)
   const { auth, refreshUser } = useAuth()
+
 
   const dispatch = useAppDispatch()
 
@@ -173,9 +172,6 @@ export default function Navbar() {
                         )}
                       ></span>
                     </Link>
-
-
-                    
                   </motion.div>
                 )
               })}
@@ -229,7 +225,7 @@ export default function Navbar() {
                     variant="ghost"
                     asChild
                     className={cn(
-                      pathname === "/" && !isScrolled ? "text-white hover:text-white hover:bg-white/20" : "",
+                      pathname === "/" && !isScrolled ? "text-white hover:text-white hover:bg-white/20" : "text-foreground hover:text-white hover:bg-primary",
                     )}
                   >
                     <Link href="/login">Login</Link>

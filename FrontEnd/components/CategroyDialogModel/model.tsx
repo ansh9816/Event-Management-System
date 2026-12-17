@@ -27,15 +27,15 @@ export function CategoryModel({
   handleSubmitCategory
 }: {
   open: boolean,
-  setOpen: () => React.SetStateAction<boolean>,
-  loading: Boolean,
-  setCategory: () => React.SetStateAction<string>,
+  setOpen: React.Dispatch<React.SetStateAction<boolean>> | ((val: boolean) => void),
+  loading: boolean,
+  setCategory: React.Dispatch<React.SetStateAction<string>> | ((val: string) => void),
   action: string
-  setAction: () => React.SetStateAction<string>,
+  setAction?: React.Dispatch<React.SetStateAction<string>> | ((val: string) => void),
   editcategory: string,
-  setEditCategory: () => React.SetStateAction<string>,
+  setEditCategory: React.Dispatch<React.SetStateAction<string>> | ((val: string) => void),
   category: string,
-  handleSubmitCategory: () => void
+  handleSubmitCategory: (e: any) => void
 }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>

@@ -29,49 +29,6 @@ export default function FavoritesList() {
     const[favariteId,setFavariteId] = useState("")
 
   
-
-
-  //  useEffect(() => {
-  //    const handleFavoriteToggle = async () => {
-  //      if (!favariteId) return;
-  //      try {
-  //        setLoading(true);
-  //        const res = await AddTofaverate(favariteId._id);
-  //        if (res?.data) {
-  //          toast({
-  //            title: "Event Added to Favorites",
-  //            description: res?.message,
-  //          });
-   
-  //          setfavorate(res.data);
-  //          setAuth((prev)=>({
-  //               ...prev,
-  //               favorate_events:res?.data?.favorate_events
-  //          }))
-  //          setLoading(false);
-  //        } else {
-  //          toast({
-  //            title: "Error",
-  //            description: res?.data?.message || "Something went wrong while toggling favorite.",
-  //            variant: "destructive",
-  //          });
-  //        }
-  //      } catch (err) {
-  //        toast({
-  //          title: "Error",
-  //          description: err?.response?.data?.message || "Something went wrong.",
-  //          variant: "destructive",
-  //        });
-  //      } finally {
-  //        setLoading(false);
-  //      }
-  //    };
-   
-  //    handleFavoriteToggle();
-  //  }, [favariteId?._id]);
-
-
-
   useEffect(() => {
   const handleRemoveFavorite = async () => {
     if (!favariteId) return;
@@ -79,7 +36,7 @@ export default function FavoritesList() {
     try {
       setLoading(true);
 
-      const res = await AddTofaverate(favariteId._id); // toggle = remove here
+      const res = await AddTofaverate(favariteId._id); 
 
       if (res?.data) {
         toast({
